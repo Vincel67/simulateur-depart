@@ -5,18 +5,21 @@
 
 const nombre = (s) => Number(String(s).replace(/\s/g, "").replace(",", "."));
 const sansSeparateurs = (l) => l.replace(/\s*\|\s*/g, " ").replace(/\s+/g, " ").trim();
+// Régimes calculés par le simulateur : régime général (salariés), salariés agricoles, Agirc-Arrco.
+const REGIMES_PRIS_EN_CHARGE = /Assurance retraite|artistes-auteurs|Agirc-Arrco|^MSA/i;
 const NATURES_ASSIMILEES = /^(CHÔMAGE|CHOMAGE|MALADIE|MATERNIT|INVALIDIT|SERVICE NATIONAL|ACCIDENT)/i;
 
 /**
  * @param {string[]} lignes
  * @returns {{ok: boolean, erreurs: string[], edition?: string, trimestres?: number, trimestresRequis?: number,
  *   points?: number, annees: {annee: number, trimestres: number, points: number}[], derniereAnnee?: number,
- *   periodesAssimilees: number}}
+ *   periodesAssimilees: number, regimes: string[], horsPerimetre: string[], trimestresRegimeGeneral?: number,
+ *   avertissements: string[]}}
  */
 export function lireReleve(lignes) {
   const plates = lignes.map(sansSeparateurs);
   const erreurs = [];
-  const r = { annees: [], periodesAssimilees: 0 };
+  const r = { annees: [], periodesAssimilees: 0, avertissements: [] };
 
   if (!plates.some((l) => /Relevé de carrière/i.test(l))) erreurs.push("Ce document ne ressemble pas à un relevé de carrière info-retraite.");
 
@@ -30,15 +33,30 @@ export function lireReleve(lignes) {
   const requis = plates.map((l) => l.match(/(\d{3}) trimestres sont requis/)).find(Boolean);
   if (requis) r.trimestresRequis = Number(requis[1]);
 
-  // Points Agirc-Arrco : sur la ligne « Total des points » ou sur l'une des suivantes.
-  const iPoints = plates.findIndex((l) => /Agirc-Arrco.*Total des points|Total des points/i.test(l));
-  if (iPoints >= 0) {
-    for (const l of plates.slice(iPoints, iPoints + 4)) {
-      const m = l.match(/(?:^|points\s)(\d[\d\s]*(?:,\d+)?)$/);
+  // Points Agirc-Arrco : bloc « Agirc-Arrco | Total des points », nombre sur l'une des lignes suivantes.
+  // (Un relevé peut contenir plusieurs blocs « Total des points » : indépendants, CARMF, Ircantec…)
+  const iAgirc = plates.findIndex((l) => /Agirc-Arrco Total des points/i.test(l));
+  if (iAgirc >= 0) {
+    for (const l of plates.slice(iAgirc + 1, iAgirc + 5)) {
+      const m = l.match(/(?:^|\s)(\d[\d\s]*(?:,\d+)?)$/);
       if (m) { r.points = nombre(m[1]); break; }
     }
+    if (r.points == null) erreurs.push("Total des points Agirc-Arrco illisible.");
+  } else {
+    r.points = 0;
+    r.avertissements.push("Aucun point Agirc-Arrco sur ce relevé.");
   }
-  if (r.points == null) erreurs.push("Total des points Agirc-Arrco introuvable.");
+
+  // Régimes présents (blocs « Mes régimes ») et régimes que le simulateur ne sait pas calculer.
+  r.regimes = [...new Set(plates.map((l) => l.match(/^(.+?) Total des (?:trimestres|points)/)?.[1]).filter(Boolean))];
+  r.horsPerimetre = r.regimes.filter((nom) => !REGIMES_PRIS_EN_CHARGE.test(nom));
+  const iRg = plates.findIndex((l) => /Assurance retraite Total des trimestres/i.test(l));
+  if (iRg >= 0) {
+    for (const l of plates.slice(iRg + 1, iRg + 4)) {
+      const m = l.match(/(?:Salarié(?:, Indépendant)?\s*:\s*|^)(\d{1,3})$/);
+      if (m) { r.trimestresRegimeGeneral = Number(m[1]); break; }
+    }
+  }
 
   // Détail par année : « 1997 | 4 trim. | Agirc-Arrco | 101,23 pts ».
   for (const l of plates) {
@@ -56,6 +74,9 @@ export function lireReleve(lignes) {
   const somme = r.annees.reduce((s, a) => s + a.trimestres, 0);
   if (r.trimestres != null && r.annees.length && somme !== r.trimestres)
     erreurs.push(`Le détail par année (${somme} trimestres) ne correspond pas au total (${r.trimestres}).`);
+
+  if (r.horsPerimetre.length)
+    r.avertissements.push(`Régimes non pris en charge par le simulateur : ${r.horsPerimetre.join(", ")}. Les montants de retraite ne seront pas calculés.`);
 
   r.ok = erreurs.length === 0;
   r.erreurs = erreurs;

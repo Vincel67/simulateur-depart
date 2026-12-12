@@ -144,7 +144,7 @@
         trimestres: Number($("trim").value) || 0, trimestresCotises: Number($("trimCot").value) || undefined,
         points: Number($("points").value) || 0, sam: Number($("sam").value) || undefined,
         enfants: Number($("enfants").value) || 0, beneficiaireEnfants: $("benef").value,
-        ...(releveImporte && $("modeRetraite").value === "pdf" ? { anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees } : {}),
+        ...(releveImporte && $("modeRetraite").value === "pdf" ? { anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees, horsPerimetre: releveImporte.horsPerimetre } : {}),
       },
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
@@ -256,14 +256,14 @@
     if (!t) return "";
     let h = `<h2 style="margin-top:20px">Retraite</h2>`;
     if (t.statut !== "resultat") return h + `<p>${esc(t.motif)}</p>`;
-    const fiab = { faible: "faible (estimation rapide)", moyenne: "moyenne", bonne: "bonne" }[t.fiabilite];
+    const fiab = { faible: "faible (estimation rapide)", moyenne: "moyenne", bonne: "bonne", "hors-perimetre": "montants non calculés (régimes non pris en charge)" }[t.fiabilite];
     h += `<p class="aide">Fiabilité : <b>${fiab}</b>. Trimestres requis pour ta génération : ${t.generation.trimestres}.</p>`;
     h += `<table><tr><td><b>Départ</b></td><td><b>Net par mois</b></td></tr>`;
     for (const x of t.resultats) {
       const age = `${x.age} ans${x.ageMois ? " " + x.ageMois + " mois" : ""}`;
       const titre = x.libelle === `${x.age} ans` ? age : `${x.libelle}, ${age}`;
       const detail = `${x.trimestres} trimestres${x.decote ? ` · décote de ${x.decote} trimestres` : " · taux plein"}`;
-      h += `<tr class="${x.motif === "carriere-longue" ? "retenu" : ""}"><td>${esc(titre)}<br><span class="aide">le ${frDate(x.depart)} · ${detail}</span></td><td>${eur(x.netMensuel)}<br><span class="aide">${eur(x.brutMensuel)} brut</span></td></tr>`;
+      h += `<tr class="${x.motif === "carriere-longue" ? "retenu" : ""}"><td>${esc(titre)}<br><span class="aide">le ${frDate(x.depart)} · ${detail}</span></td><td>${t.montantsCalcules ? `${eur(x.netMensuel)}<br><span class="aide">${eur(x.brutMensuel)} brut</span>` : "<span class='aide'>non calculé</span>"}</td></tr>`;
     }
     h += `</table>`;
     if (t.notes.length) h += `<ul class="aide" style="padding-left:18px;margin:8px 0 0">${t.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
@@ -289,7 +289,7 @@
         $("points").value = Math.round(r.points);
         const date = r.edition ? r.edition.split("-").reverse().join("/") : "date inconnue";
         etat.innerHTML = `Relevé du ${date} lu : <b>${r.trimestres} trimestres</b> et <b>${Math.round(r.points).toLocaleString("fr-FR")} points</b> au 31/12/${r.derniereAnnee}. Vérifie-les ci-dessous et corrige si besoin.`
-          + (r.erreurs.length ? ` <b>Attention :</b> ${esc(r.erreurs.join(" "))}` : "");
+          + (r.erreurs.length || r.avertissements.length ? ` <b>Attention :</b> ${esc([...r.erreurs, ...r.avertissements].join(" "))}` : "");
       }
     } catch (err) {
       console.error(err);

@@ -234,8 +234,12 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
   notes.push("Hypothèse : aucune reprise d'emploi après la fin du contrat. Retravailler, même quelques années, augmente les trimestres et la pension.");
   notes.push("Montants en euros d'aujourd'hui, sans revalorisation future ni surcote.");
 
+  const horsPerimetre = e.horsPerimetre ?? [];
+  if (horsPerimetre.length)
+    notes.unshift(`Carrière en partie dans des régimes non pris en charge (${horsPerimetre.join(", ")}) : seuls les trimestres, l'âge de départ et la décote sont indiqués ; les montants ne sont pas calculés.`);
   return {
-    statut: "resultat", generation: gen, fiabilite: situation.fiabilite,
+    statut: "resultat", generation: gen, fiabilite: horsPerimetre.length ? "hors-perimetre" : situation.fiabilite,
+    montantsCalcules: horsPerimetre.length === 0,
     situation: { trimestres: situation.trimestres, points: situation.points, sam: Math.round(situation.sam) },
     resultats, notes,
   };

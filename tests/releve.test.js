@@ -57,3 +57,31 @@ test("Relevé importé → carrière longue à 60 ans (génération 1969, borne 
   assert.equal(cl.depart, "2029-06-01"); // 60 ans le 10/05/2029 → 1er juin 2029
   assert.equal(cl.decote, 0);
 });
+
+const liberal = readFileSync(new URL("./fixtures/releve-fictif-liberal.txt", import.meta.url), "utf8").split("\n");
+
+test("Relevé à plusieurs régimes : bons points Agirc-Arrco malgré les autres blocs « Total des points »", () => {
+  const r = lireReleve(liberal);
+  assert.deepEqual(r.erreurs, []);
+  assert.equal(r.trimestres, 70);
+  assert.equal(r.trimestresRegimeGeneral, 14);
+  assert.equal(r.points, 12.5);
+  assert.deepEqual(r.horsPerimetre, ["CAISSE LIBERALE FICTIVE"]);
+  assert.match(r.avertissements.join(" "), /non pris en charge/);
+});
+
+test("Régimes hors périmètre : pas de montants, mais trimestres et décote", () => {
+  const r = lireReleve(liberal);
+  const est = estimerRetraite({
+    mode: "releve", naissance: "1972-05-10", finContrat: "2030-12-31", salaireAnnuel: 60000,
+    trimestres: r.trimestres, points: r.points, anneeReleve: r.derniereAnnee, anneesReleve: r.annees,
+    horsPerimetre: r.horsPerimetre, enfants: 0, beneficiaireEnfants: "non",
+  }, null, "2026-12-12");
+  assert.equal(est.montantsCalcules, false);
+  assert.equal(est.fiabilite, "hors-perimetre");
+  assert.ok(est.resultats[0].trimestres > 70);
+});
+
+test("Relevé simple : aucun régime hors périmètre", () => {
+  assert.deepEqual(lireReleve(lignes).horsPerimetre, []);
+});
