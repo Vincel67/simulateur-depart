@@ -77,8 +77,86 @@ export function valeurA(liste, dateIso) {
   return (applicables.length ? applicables[applicables.length - 1] : liste[0]).valeur;
 }
 
+// ---------- Retraite ----------
+// Même principe : source et date de vérification pour chaque valeur.
+export const RETRAITE = {
+  // Âge légal et trimestres requis par date de naissance, après la suspension de la réforme
+  // de 2023 (LFSS 2026) jusqu'au 01/01/2028. Le calendrier au-delà reste à fixer par la loi.
+  generations: {
+    valeur: [
+      { nesDepuis: "1961-09-01", age: [62, 3], trimestres: 169 },
+      { nesDepuis: "1962-01-01", age: [62, 6], trimestres: 169 },
+      { nesDepuis: "1963-01-01", age: [62, 9], trimestres: 170 },
+      { nesDepuis: "1965-04-01", age: [63, 0], trimestres: 171 },
+      { nesDepuis: "1966-01-01", age: [63, 3], trimestres: 172 },
+      { nesDepuis: "1967-01-01", age: [63, 6], trimestres: 172 },
+      { nesDepuis: "1968-01-01", age: [63, 9], trimestres: 172 },
+      { nesDepuis: "1969-01-01", age: [64, 0], trimestres: 172 },
+    ],
+    source: "LFSS 2026 (suspension) ; tableaux par génération Assurance retraite / Service-Public",
+    verifie: "2026-12-12",
+  },
+  ageTauxPlein: { valeur: 67, source: "Code de la sécurité sociale, inchangé par la suspension", verifie: "2026-12-12" },
+  tauxPlein: { valeur: 0.5, source: "Régime général", verifie: "2026-12-12" },
+  decoteParTrimestre: { valeur: 0.00625, source: "Régime général : 0,625 point par trimestre", verifie: "2026-12-12" },
+  decoteMaxTrimestres: { valeur: 20, source: "Régime général", verifie: "2026-12-12" },
+  pass: { valeur: 48060, source: "Arrêté du 22/12/2025 (PASS 2026)", verifie: "2026-12-12" },
+  salaireTrimestre: { valeur: 1803, source: "150 h × Smic horaire 2026 (12,02 €)", verifie: "2026-12-12" },
+
+  // Agirc-Arrco
+  valeurPoint: { valeur: 1.4587, source: "Agirc-Arrco, depuis le 01/11/2026", verifie: "2026-12-12" },
+  prixAchatPoint: { valeur: 20.1877, source: "Agirc-Arrco, 2026", verifie: "2026-12-12" },
+  tauxAcquisition: { valeur: { t1: 0.062, t2: 0.17 }, source: "Agirc-Arrco, taux contractuels tranches 1 et 2", verifie: "2026-12-12" },
+  // Minoration en cas de départ sans taux plein, selon les années manquantes (interpolée par trimestre).
+  minorationAgircArrco: {
+    valeur: [1, 0.96, 0.92, 0.88, 0.83, 0.78],
+    source: "Agirc-Arrco, coefficients d'anticipation (1 à 5 ans)",
+    verifie: "2026-12-12",
+  },
+
+  // Enfants
+  trimestresParEnfant: { valeur: { tous: 8, partiel: 4 }, source: "4 maternité/adoption + 4 éducation (partageables)", verifie: "2026-12-12" },
+  majorationTroisEnfants: { valeur: { taux: 0.1, plafondAgircArrco: 2367.48 }, source: "R351-30 CSS ; plafond Agirc-Arrco 2026", verifie: "2026-12-12" },
+
+  // Chômage et retraite
+  joursParTrimestreChomage: { valeur: 50, source: "Assurance retraite : 1 trimestre par 50 jours", verifie: "2026-12-12" },
+  chomageNonIndemnise: {
+    valeur: { trimestres: 4, trimestresSenior: 20, ageSenior: 55, cotisesSenior: 80 },
+    source: "Assurance retraite / Unédic : 1 an, ou 5 ans dès 55 ans avec 20 ans de cotisation",
+    verifie: "2026-12-12",
+  },
+
+  // Carrière longue (générations 1966 et suivantes ; avant, à vérifier sur info-retraite).
+  carriereLongue: {
+    valeur: {
+      depuisGeneration: 1966,
+      bornes: [
+        { debutAvant: 16, age: [58, 0] },
+        { debutAvant: 18, age: [60, 0] },
+        { debutAvant: 20, ageParGeneration: { 1966: [60, 9], 1967: [61, 0], 1968: [61, 3], 1969: [61, 6], 1970: [61, 9] }, age: [62, 0] },
+        { debutAvant: 21, age: [63, 0] },
+      ],
+      chomageCotiseMax: 4,
+      enfantsCotisesMax: 2,
+    },
+    source: "Assurance retraite, carrière longue après la suspension (décret du 07/05/2026)",
+    verifie: "2026-12-12",
+  },
+
+  // Prélèvements sur les pensions (taux plein) : CSG 8,3 % + CRDS 0,5 % + Casa 0,3 % ; +1 % maladie sur la complémentaire.
+  prelevements: { valeur: { base: 0.091, complementaire: 0.101 }, source: "Taux normaux 2026", verifie: "2026-12-12" },
+
+  // Hypothèses du mode rapide (pas des règles : estimations à afficher comme telles).
+  hypothesesRapide: {
+    valeur: { samSalaire: 0.9, samPass: 0.95, pointsPasses: 0.6 },
+    source: "Hypothèses du projet : salaire annuel moyen ≈ 90 % du salaire actuel (95 % du PASS au plus), points passés ≈ 60 % du rythme actuel",
+    verifie: "2026-12-12",
+  },
+};
+
 /** Date de vérification la plus ancienne des paramètres : « règles à jour au » affiché sur le site. */
-export const DATE_PARAMETRES = Object.values(CHOMAGE)
+export const DATE_PARAMETRES = [...Object.values(CHOMAGE), ...Object.values(RETRAITE)]
   .map((p) => p.verifie)
   .sort()
   .shift();
+

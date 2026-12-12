@@ -5,6 +5,7 @@
 import modelesSocial from "@socialgouv/modeles-social";
 import { ajouterMois, ajouterJours, moisEntiers } from "./dates.js";
 import { droitsChomage } from "./chomage.js";
+import { estimerRetraite } from "./retraite.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
 export { DATE_PARAMETRES };
@@ -413,7 +414,11 @@ export function simuler(e) {
     motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
     salaireAnnuel, supraLegal, congesPayes,
   });
-  return { ...r, congesPayes, supplement, supraLegal, chomage };
+  // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
+  const retraite = e.retraite && e.naissance
+    ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel }, chomage)
+    : null;
+  return { ...r, congesPayes, supplement, supraLegal, chomage, retraite };
 }
 
 /** Ancien nom, gardé pour les tests : licenciement pour motif personnel ou inaptitude professionnelle. */

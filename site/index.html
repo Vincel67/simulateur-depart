@@ -8,6 +8,7 @@
 <style>
   :root { --ink:#10231b; --mute:#55655d; --bg:#f6f8f7; --card:#fff; --acc:#0b7a4b; --warn:#fdecef; --line:#c8d3cd; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
   h1 { font-size:26px; margin:0 0 4px; }
@@ -35,7 +36,7 @@
 </head>
 <body>
 <main>
-  <h1>Fin de contrat : indemnités et chômage</h1>
+  <h1>Fin de contrat : indemnités, chômage, retraite</h1>
   <p class="note"><b>Version de test.</b> CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
 
   <form id="f" class="carte" onsubmit="return false">
@@ -60,6 +61,40 @@
     <label id="lig-supplement">Somme négociée au-delà du minimum (€) <input type="number" id="supplement" value="0" min="0" step="any" inputmode="decimal">
       <span class="aide">Indemnité supplémentaire, transactionnelle ou de rupture conventionnelle. Elle retarde le début du chômage.</span></label>
     <label class="check" id="lig-dispense"><input type="checkbox" id="dispense"> <span id="lib-dispense">L'employeur me dispense d'effectuer mon préavis</span></label>
+  </form>
+
+  <form id="fr" class="carte" onsubmit="return false">
+    <label class="check"><input type="checkbox" id="avecRetraite"> <b>Estimer aussi ma retraite</b></label>
+    <div id="blocRetraite" hidden style="display:grid;gap:14px">
+      <label>Comment veux-tu renseigner ta carrière ?
+        <select id="modeRetraite">
+          <option value="rapide">Estimation rapide, sans relevé</option>
+          <option value="releve">Avec mon relevé de carrière info-retraite.fr</option>
+        </select>
+      </label>
+      <label>Âge à ton premier emploi <input type="number" id="ageDebut" value="22" min="14" max="40" inputmode="numeric">
+        <span class="aide">Sert aussi à vérifier la retraite anticipée pour carrière longue.</span></label>
+      <div id="champsRapide" style="display:grid;gap:14px">
+        <label>Années sans activité depuis (études exclues) <input type="number" id="anneesSans" value="0" min="0" inputmode="numeric"></label>
+      </div>
+      <div id="champsReleve" hidden style="display:grid;gap:14px">
+        <p class="aide" style="margin:0">Sur info-retraite.fr, connecte-toi avec FranceConnect, puis ouvre ton relevé de carrière. Reporte les totaux arrêtés au 31 décembre de l'an dernier.</p>
+        <label>Trimestres validés, tous régimes <input type="number" id="trim" min="0" inputmode="numeric"></label>
+        <label>Dont trimestres cotisés (facultatif) <input type="number" id="trimCot" min="0" inputmode="numeric">
+          <span class="aide">Pour la carrière longue. Vide : on suppose qu'ils sont tous cotisés.</span></label>
+        <label>Points Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal"></label>
+        <label>Salaire annuel moyen, si tu le connais (€) <input type="number" id="sam" min="0" step="any" inputmode="decimal">
+          <span class="aide">Moyenne de tes 25 meilleures années. Vide : estimé à partir de ton salaire.</span></label>
+      </div>
+      <label>Nombre d'enfants <input type="number" id="enfants" value="0" min="0" inputmode="numeric"></label>
+      <label id="ligBenef">Bénéficies-tu des trimestres pour enfants ?
+        <select id="benef">
+          <option value="tous">Oui, pour tous (en général la mère)</option>
+          <option value="partiel">En partie (partage avec l'autre parent, congé parental)</option>
+          <option value="non">Non</option>
+        </select>
+      </label>
+    </div>
   </form>
 
   <section id="questions" class="carte" hidden></section>
@@ -90,6 +125,13 @@
       motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
       salaireAnnuel: Number($("annuel").value) || undefined, joursConges: Number($("conges").value) || 0,
       supplementNegocie: Number($("supplement").value) || 0,
+      retraite: !$("avecRetraite").checked ? undefined : {
+        mode: $("modeRetraite").value, ageDebut: Number($("ageDebut").value) || undefined,
+        anneesSansActivite: Number($("anneesSans").value) || 0,
+        trimestres: Number($("trim").value) || 0, trimestresCotises: Number($("trimCot").value) || undefined,
+        points: Number($("points").value) || 0, sam: Number($("sam").value) || undefined,
+        enfants: Number($("enfants").value) || 0, beneficiaireEnfants: $("benef").value,
+      },
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
   }
@@ -168,6 +210,7 @@
     } else html += `<p class="aide">Pas d'indemnité de rupture en cas de démission.</p>`;
     if (r.notes.length) html += `<ul class="aide" style="padding-left:18px;margin:12px 0 0">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
     html += afficherChomage(r);
+    html += afficherRetraite(r);
     $("resultat").innerHTML = html;
   }
 
@@ -193,6 +236,36 @@
     if (c.notes.length) h += `<ul class="aide" style="padding-left:18px;margin:8px 0 0">${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
     return h;
   }
+
+  function afficherRetraite(r) {
+    const t = r.retraite;
+    if (!t) return "";
+    let h = `<h2 style="margin-top:20px">Retraite</h2>`;
+    if (t.statut !== "resultat") return h + `<p>${esc(t.motif)}</p>`;
+    const fiab = { faible: "faible (estimation rapide)", moyenne: "moyenne", bonne: "bonne" }[t.fiabilite];
+    h += `<p class="aide">Fiabilité : <b>${fiab}</b>. Trimestres requis pour ta génération : ${t.generation.trimestres}.</p>`;
+    h += `<table><tr><td><b>Départ</b></td><td><b>Net par mois</b></td></tr>`;
+    for (const x of t.resultats) {
+      const age = `${x.age} ans${x.ageMois ? " " + x.ageMois + " mois" : ""}`;
+      const titre = x.libelle === `${x.age} ans` ? age : `${x.libelle}, ${age}`;
+      const detail = `${x.trimestres} trimestres${x.decote ? ` · décote de ${x.decote} trimestres` : " · taux plein"}`;
+      h += `<tr class="${x.motif === "carriere-longue" ? "retenu" : ""}"><td>${esc(titre)}<br><span class="aide">le ${frDate(x.depart)} · ${detail}</span></td><td>${eur(x.netMensuel)}<br><span class="aide">${eur(x.brutMensuel)} brut</span></td></tr>`;
+    }
+    h += `</table>`;
+    if (t.notes.length) h += `<ul class="aide" style="padding-left:18px;margin:8px 0 0">${t.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+    return h;
+  }
+
+  function adapterRetraite() {
+    $("blocRetraite").hidden = !$("avecRetraite").checked;
+    const releve = $("modeRetraite").value === "releve";
+    $("champsRapide").hidden = releve;
+    $("champsReleve").hidden = !releve;
+    $("ligBenef").hidden = !Number($("enfants").value);
+  }
+  $("fr").addEventListener("change", () => { adapterRetraite(); calculer(); });
+  $("fr").addEventListener("input", () => { adapterRetraite(); });
+  adapterRetraite();
 
   // Libellés et options qui dépendent du motif.
   const DATES = {
