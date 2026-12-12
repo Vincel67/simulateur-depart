@@ -163,3 +163,10 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 ## Planning révisé (12/12/2026)
 
 1. Page principale remplacée (fait). 2. Nom du site. 3. Refonte du look and feel (point critique du propriétaire) : 2 ou 3 directions visuelles en maquettes, choix, puis application au site entier ; inclut le graphe (lisibilité iPhone, différé nommé). 4. FAQ. 5. Mesure d'audience sans cookie et tests d'intention. 6. Paramètres 2027 et réforme des indemnités. 7. Contrôle à la main de 5 à 10 conventions. 8. Pages légales, juriste, dépôt public ou privé. 9. Bêta privée, corrections, lancement.
+
+## Reprise de la prochaine séance (état au 12/12/2026 soir)
+
+- Tout est publié sur `main` ; aucune branche en cours. 105 tests passent.
+- Point 2 (nom) en cours. Pistes proposées : Partir Serein, Ma Fin de Carrière, Cap Retraite, Pont Retraite, Le Bon Moment, Départ Chiffré, Horizon Départ, Tenir Jusqu'à la Retraite. Avis donné : « Pont Retraite » ou « Le Bon Moment » les plus distinctifs. Attendu du propriétaire : 2 ou 3 noms ; Claude vérifie ensuite l'usage existant sur le web ; le propriétaire vérifie lui-même domaine (.fr) et base INPI.
+- Point 3 (look and feel) ensuite. Avant les maquettes, obtenir : ce qui gêne dans le design actuel, 2 ou 3 sites de référence, l'impression voulue (institutionnel, moderne chaleureux, conseiller haut de gamme). Puis 2 ou 3 directions visuelles en maquettes, inclure le graphe (lisibilité iPhone, différé nommé).
+- Économie : une conversation par point du planning ; captures d'écran seulement pour les changements d'interface.
