@@ -224,9 +224,35 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 - Fausses portes : « Mon rapport complet (PDF) » dans le panneau (étude complète), « Combien négocier ? » sous le résultat du départ. Au clic : message honnête (pas encore disponible, prix envisagé 29 €, paiement unique), événement compté.
 - Mesure d'audience GoatCounter (sans cookie) : compte « maitrisersondepart » créé le 12/12/2026 (tableau de bord https://maitrisersondepart.goatcounter.com), code renseigné dans `window.MESURE.code` (site/index.html). Événements : etude-<étude>, resultat-<étude>, continuer-<de>-vers-<vers>, porte-rapport, porte-negocier. Aucune saisie envoyée ; mention ajoutée dans « Sources et méthode ».
 
+## Périmètre : décisions du 12/12/2026, 23 h 50
+
+- Ordre : 1) contrôle à la main de 10 conventions (2216, 1979, 16, 573, 1596, 1597, 2264, 1090, 2120, 2609 ; 44 en réserve) ; 2) temps partiel (indemnité au prorata, chômage, trimestres retraite) ; 3) CDD si l'audience le justifie. Intérim reporté sans date. Pas de conventions codées à la main au-delà des 47 de la bibliothèque officielle (abandonné : risque d'erreur et maintenance).
+- Couverture estimée des 47 conventions : ≈ 10 à 12,5 millions de salariés, soit ≈ 50 à 60 % des salariés du privé (estimation fragile : sources secondaires contradictoires, notamment métallurgie ; chiffre exact possible avec les fichiers Dares par IDCC). Couverture utile plus basse (temps partiel hors périmètre).
+
+## Contrôle de 10 conventions (nuit du 12 au 13/12/2026)
+
+Méthode : texte de l'article lu sur Légifrance (liens dans la bibliothèque officielle), cas calculés à la main, comparés au moteur, puis ajoutés à tests/conventions.test.js (16 cas nouveaux, 133 tests au total).
+
+Trois défauts de notre enveloppe découverts et corrigés (ils touchaient aussi les 37 autres conventions) :
+1. **Code IDCC sans zéro initial** : les règles officielles attendent 'IDCC0016', nous envoyions 'IDCC16'. Les 10 conventions de numéro < 1000 (16, 44, 86, 176, 275, 292, 573, 675, 787, 843) n'étaient jamais appliquées : préavis et indemnité au minimum légal. Ex. cadre du transport routier, 20 ans : 17 500 € au lieu de 24 000 €.
+2. **Réponses oui/non** : les règles comparent à 'Oui'/'Non' (texte), nous envoyions oui/non (booléen) : une réponse « Oui » n'était jamais reconnue (majorations pour licenciement économique, absences, retraite…). Ex. 2216 cadre licencié économique à 52 ans : 28 500 € au lieu de 34 200 €.
+3. **Salaire de référence conventionnel forcé au salaire mensuel** : désormais calculé par la bibliothèque officielle (12 mois identiques au salaire saisi). Conventions en salaire annuel (1606 bricolage, 1672 assurances, 2148 télécoms) : résultat conventionnel 12 fois trop bas auparavant. Banque (2120) : mensualité = 1/13 du salaire annuel (−7,7 %). Exception : 3239 (particuliers employeurs), salaire saisi conservé (la bibliothèque renverrait 0).
+
+Écart avec le texte, corrigé dans notre enveloppe (règle non modifiée) : 2264 hospitalisation privée, cadres, plafond de 12 mois (15 mois au-delà de 15 ans d'ancienneté) absent de la bibliothèque (art. 47, KALIARTI000020981961).
+
+Résultats conformes au texte : 2216, 1979 (toujours sous le légal), 16, 573, 1596, 1597 (toujours sous le légal), 2264, 1090 (identique au légal), 2120, 2609.
+
+Limites connues :
+- 2216 cadres, licenciement économique après 50 ans : exclusions de la majoration (reclassement, chômage jusqu'au taux plein, préretraite) non modélisées.
+- 1596/1597 : conventions du 7 mars 2018 (sans majoration de 55 ans) applicables aux seuls adhérents, textes de 1990 étendus ailleurs ; sans effet sur le montant, le légal l'emporte dans les deux cas.
+- 2120 : primes variables non exclues de la mensualité (légère surestimation si primes).
+- 573 cadres : majoration selon l'âge (15 % de 50 à 55 ans, 20 % après 55 ans d'après une source secondaire) non vérifiée sur le texte.
+- Les 37 autres conventions bénéficient des 3 corrections mais n'ont pas été contrôlées à la main.
+- Catégorie demandée une seule fois quand le préavis et l'indemnité la posent avec des libellés différents (correspondance sans majuscules ni accents).
+
 ## Reprise de la prochaine séance (état au 12/12/2026 soir)
 
-- Tout est publié sur `main` ; aucune branche en cours. 117 tests passent.
+- Tout est publié sur `main` ; aucune branche en cours. 133 tests passent.
 - Point 2 (nom) tranché : « Maîtriser son départ ». Écartés : Trajectoire / Ma Trajectoire (homonymes : modèle de microsimulation des retraites de la DREES, outil « Trajectoires » de l'Apec ; « Ma… » imite les sites publics), Stop ou encore (émission de RTL, titre défendu), Maîtrise le cap / Maîtrise ton départ (tutoiement), Départ Maîtrisé (gardé en réserve). Aucune marque trouvée sous « Maîtriser son départ » (recherche web rapide du 12/12/2026, pas une vérification de marque). Accroche à écrire : elle doit dire le parcours complet jusqu'au budget (des simulateurs gratuits concurrents existent sur l'indemnité seule).
 - Point 3 (look and feel) lancé le 12/12/2026. Brief : « conseiller haut de gamme », référence apple.com, bleu nuit, surtout pas d'or ; accroches graphiques, texte clair et court (une idée par phrase) ; mentions en une ligne de pied de page (« indicative, sans valeur juridique » reste visible sans clic, le détail derrière un lien) ; saisie incomplète signalée discrètement mais très visiblement (trait bleu sous le champ, « À compléter », point vide dans la barre d'étapes, ligne « Il manque N informations › » dans le tableau de bord) ; rouge réservé aux erreurs. Trois directions en maquettes iPhone (canevas Claude « Maîtriser son départ – directions visuelles ») : A Clair (esprit Apple), B Nuit (haut de page sombre), C Conseil (titres à empattements). Graphe proposé : bande chronologique par phases (préavis, différé hachuré, chômage, épargne seule, retraite). Choix du propriétaire (12/12/2026) : B · Nuit, appliquée le soir même (voir plus haut). Retours du propriétaire traités le soir même. Prochaine étape : le propriétaire crée le compte GoatCounter et donne son code (activation de la mesure), puis FAQ.
 - Pour mémoire, avant les maquettes il fallait obtenir : ce qui gêne dans le design actuel, 2 ou 3 sites de référence, l'impression voulue (institutionnel, moderne chaleureux, conseiller haut de gamme). Puis 2 ou 3 directions visuelles en maquettes, inclure le graphe (lisibilité iPhone, différé nommé).
