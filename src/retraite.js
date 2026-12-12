@@ -47,6 +47,43 @@ function minoration(trimestres) {
   return i + 1 < table.length ? table[i] + (table[i + 1] - table[i]) * f : table[i];
 }
 
+/** Nombre d'années retenues pour le salaire annuel moyen (25 ; 24 ou 23 pour le parent qui a les trimestres pour enfants). */
+export function anneesRetenues(e) {
+  if (!e.enfants || !["tous", "partiel"].includes(e.beneficiaireEnfants)) return 25;
+  return e.enfants >= 2 ? 23 : 24;
+}
+
+/**
+ * Salaire annuel moyen à partir des revenus du relevé (euros par année) et du salaire futur
+ * jusqu'à la fin du contrat : chaque année plafonnée au plafond de l'époque, revalorisée par le
+ * coefficient officiel, puis moyenne des meilleures années.
+ */
+export function salaireAnnuelMoyen(revenus, e, aujourdHui) {
+  const coefs = v("coefficientsSalaires");
+  const plafonds = v("plafondsAnnuels");
+  const fpe = v("francsParEuro");
+  const pass = v("pass");
+  const lignes = [];
+  for (const [an, revenu] of Object.entries(revenus)) {
+    const a = Number(an);
+    if (!coefs[a] || !plafonds[a]) continue;
+    const plafond = a < 2002 ? plafonds[a] / fpe : plafonds[a];
+    lignes.push(Math.min(revenu, plafond) * coefs[a]);
+  }
+  // Années à venir jusqu'à la fin du contrat (euros d'aujourd'hui, plafond actuel).
+  const depuis = (e.anneeReleve ?? annee(aujourdHui) - 1) + 1;
+  if (e.finContrat && e.salaireAnnuel) {
+    for (let a = depuis; a <= annee(e.finContrat); a++) {
+      const debut = `${a}-01-01`;
+      const fin = a === annee(e.finContrat) ? ajouterJours(e.finContrat, 1) : `${a + 1}-01-01`;
+      lignes.push(Math.min(e.salaireAnnuel * joursEntre(debut, fin) / 365, pass));
+    }
+  }
+  const n = anneesRetenues(e);
+  const meilleures = lignes.sort((x, y) => y - x).slice(0, n);
+  return { sam: meilleures.length ? meilleures.reduce((s, x) => s + x, 0) / meilleures.length : 0, annees: Math.min(n, lignes.length), retenues: n };
+}
+
 /**
  * Situation au 31/12 de l'année précédente, selon le mode.
  * @returns {{trimestres, cotises, points, sam, fiabilite, hypotheses: string[]}}
@@ -56,12 +93,22 @@ export function situationDeDepart(e, aujourdHui) {
   const hyp = v("hypothesesRapide");
   const hypotheses = [];
   if (e.mode === "releve") {
-    const sam = e.sam || Math.min(hyp.samSalaire * e.salaireAnnuel, hyp.samPass * v("pass"));
-    if (!e.sam) hypotheses.push("Salaire annuel moyen estimé à partir du salaire actuel.");
-    if (!e.trimestresCotises) hypotheses.push("Trimestres cotisés supposés égaux aux trimestres validés (carrière longue).");
+    let sam = e.sam;
+    let fiabilite = e.sam ? "bonne" : "moyenne";
+    if (!sam && e.revenusAnnuels) {
+      const calc = salaireAnnuelMoyen(e.revenusAnnuels, e, aujourdHui);
+      sam = calc.sam;
+      fiabilite = "bonne";
+      hypotheses.push(`Salaire annuel moyen calculé sur tes ${calc.annees} meilleures années (revenus du relevé plafonnés et revalorisés, puis salaire actuel jusqu'à la fin du contrat).`);
+    }
+    if (!sam) {
+      sam = Math.min(hyp.samSalaire * e.salaireAnnuel, hyp.samPass * v("pass"));
+      hypotheses.push("Salaire annuel moyen estimé à partir du salaire actuel.");
+    }
+
     return {
       trimestres: e.trimestres, cotises: e.trimestresCotises || e.trimestres, points: e.points, sam,
-      fiabilite: e.sam ? "bonne" : "moyenne", hypotheses,
+      fiabilite, hypotheses,
     };
   }
   // Mode rapide : activité continue depuis l'âge du premier emploi, moins les années sans activité.
@@ -240,7 +287,7 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
   return {
     statut: "resultat", generation: gen, fiabilite: horsPerimetre.length ? "hors-perimetre" : situation.fiabilite,
     montantsCalcules: horsPerimetre.length === 0,
-    situation: { trimestres: situation.trimestres, points: situation.points, sam: Math.round(situation.sam) },
+    situation: { trimestres: situation.trimestres, cotises: situation.cotises, points: situation.points, sam: Math.round(situation.sam), anneesSam: anneesRetenues(e) },
     resultats, notes,
   };
 }

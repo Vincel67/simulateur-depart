@@ -45,6 +45,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - 12/12/2026 : retraite branchée (paramètres datés : point Agirc-Arrco 1,4587 € depuis le 01/11/2026, PASS 2026). Cohérente à 1 % près avec un simulateur de référence (écart = hausse du point). 43 cas automatisés.
 - 12/12/2026 : import du relevé PDF. 49 cas automatisés.
 - 12/12/2026 : relevés à plusieurs régimes (points Agirc-Arrco du bon bloc, régimes hors périmètre). 52 cas automatisés.
+- 12/12/2026 : salaire annuel moyen et trimestres cotisés calculés depuis le relevé ; parcours avec / sans relevé séparés. 58 cas automatisés.
 
 ## À faire
 
@@ -61,7 +62,10 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - [x] Retraite : import du relevé PDF (lu dans le navigateur avec pdf.js ; totaux, détail par année, condition de début de carrière longue). Développé sur un seul relevé réel, gardé hors du dépôt ; tests sur un relevé fictif.
 - [x] Import testé sur un second relevé réel (salariée puis profession libérale) : régimes hors périmètre détectés, montants non calculés. Relevés réels gardés hors du dépôt.
 - [ ] Fiabiliser l'import avec d'autres relevés réels (bêta).
-- [ ] Salaire annuel moyen exact à partir des revenus du relevé (tables de revalorisation des salaires à intégrer).
+- [x] Salaire annuel moyen calculé depuis le relevé (revenus du régime de base, plafonds annuels, coefficients Cnav 2026, 25/24/23 meilleures années, salaire futur jusqu'à la fin du contrat).
+- [x] Trimestres cotisés estimés depuis le relevé (périodes assimilées, limites carrière longue).
+- [x] Deux parcours séparés : avec relevé PDF (rien à saisir, valeurs corrigeables) / sans relevé (questions expliquées).
+- [ ] Janvier 2027 : coefficients de revalorisation des salaires 2027 (circulaire Cnav de fin décembre).
 - [ ] Option « je reprends un emploi » (aujourd'hui : aucune reprise supposée).
 - [ ] Trajectoire du capital (cahier des charges à valider).
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).

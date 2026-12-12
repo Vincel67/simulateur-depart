@@ -70,6 +70,26 @@ export function lireReleve(lignes) {
 
   r.periodesAssimilees = plates.filter((l) => NATURES_ASSIMILEES.test(l)).length;
 
+  // Détail de la carrière : « 01/01/2013 | 31/12/2013 | 47 512 € | L’Assurance retraite, Agirc-Arrco ».
+  // Une ligne sans régime reprend les régimes de la ligne précédente du même employeur.
+  r.periodes = [];
+  let libelle = "";
+  let regimes = "";
+  for (const l of plates) {
+    const m = l.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2})\/(\d{2})\/(\d{4})(?: (\d[\d\s]*(?:,\d+)?) (€|FRF))?(?: (.+))?$/);
+    if (!m) {
+      if (!/^(Employeur|DAICRISE|Edit|Relevé|Détail|\d)/.test(l) && l.length > 2) { libelle = l; regimes = ""; }
+      continue;
+    }
+    if (m[9]) regimes = m[9];
+    r.periodes.push({
+      nature: NATURES_ASSIMILEES.test(libelle) ? libelle.split(/[ ,]/)[0].toUpperCase() : "TRAVAIL",
+      debut: `${m[3]}-${m[2]}-${m[1]}`, fin: `${m[6]}-${m[5]}-${m[4]}`,
+      revenu: m[7] ? nombre(m[7]) : 0, devise: m[8] ?? null,
+      regimeBase: /Assurance retraite|^MSA|, MSA/i.test(regimes),
+    });
+  }
+
   // Contrôle de cohérence : la somme des années doit égaler le total.
   const somme = r.annees.reduce((s, a) => s + a.trimestres, 0);
   if (r.trimestres != null && r.annees.length && somme !== r.trimestres)
@@ -97,4 +117,57 @@ export function borneCarriereLongue(annees, naissance) {
     if (cumul >= seuil) return borne;
   }
   return null;
+}
+
+/**
+ * Revenus du régime de base par année (en euros ; francs convertis), hors lignes propres à
+ * l'Agirc-Arrco, qui répètent souvent les mêmes salaires.
+ */
+export function revenusParAnnee(periodes, francsParEuro = 6.55957) {
+  const parAn = {};
+  for (const p of periodes) {
+    if (p.nature !== "TRAVAIL" || !p.regimeBase || !p.revenu) continue;
+    const an = Number(p.debut.slice(0, 4));
+    parAn[an] = (parAn[an] ?? 0) + (p.devise === "FRF" ? p.revenu / francsParEuro : p.revenu);
+  }
+  return parAn;
+}
+
+// Trimestres « réputés cotisés » pour la retraite anticipée carrière longue, par nature de période
+// assimilée (sur toute la carrière). Source : Assurance retraite, carrière longue (vérifié le 12/12/2026).
+const PLAFONDS_REPUTES_COTISES = { "CHÔMAGE": 4, "CHOMAGE": 4, MALADIE: 4, ACCIDENT: 4, SERVICE: 4, MATERNITÉ: 99, MATERNITE: 99, INVALIDITÉ: 2, INVALIDITE: 2 };
+
+/**
+ * Estimation des trimestres cotisés à partir du relevé. Chaque année, les trimestres « payés » par
+ * le salaire sont estimés avec un seuil de validation ramené à l'époque (1 803 € en 2026, au prorata
+ * du plafond de la Sécurité sociale) ; le reste est attribué à la période assimilée la plus longue
+ * de l'année, puis compté comme cotisé dans les limites de la carrière longue.
+ * @param {{annee:number, trimestres:number}[]} annees
+ * @param {object[]} periodes  lireReleve().periodes
+ * @param {Record<number, number>} revenus  revenusParAnnee()
+ * @param {Record<number, number>} plafonds  plafonds annuels (francs avant 2002)
+ */
+export function trimestresCotisesEstimes(annees, periodes, revenus, plafonds, francsParEuro = 6.55957, seuil2026 = 1803, pass2026 = 48060) {
+  let cotises = 0;
+  const assimilesParNature = {};
+  for (const { annee, trimestres } of annees) {
+    const plafond = plafonds[annee] ? (annee < 2002 ? plafonds[annee] / francsParEuro : plafonds[annee]) : pass2026;
+    const seuil = (seuil2026 * plafond) / pass2026;
+    const parSalaire = Math.min(trimestres, Math.floor((revenus[annee] ?? 0) / seuil));
+    cotises += parSalaire;
+    const reste = trimestres - parSalaire;
+    if (!reste) continue;
+    // Période assimilée la plus longue de l'année (régime de base).
+    let nature = "AUTRE", jours = 0;
+    for (const p of periodes) {
+      if (p.nature === "TRAVAIL" || !p.regimeBase) continue;
+      const d = p.debut > `${annee}-01-01` ? p.debut : `${annee}-01-01`;
+      const f = p.fin < `${annee}-12-31` ? p.fin : `${annee}-12-31`;
+      const n = (Date.parse(f) - Date.parse(d)) / 864e5 + 1;
+      if (n > jours) { jours = n; nature = p.nature; }
+    }
+    assimilesParNature[nature] = (assimilesParNature[nature] ?? 0) + reste;
+  }
+  for (const [nature, q] of Object.entries(assimilesParNature)) cotises += Math.min(q, PLAFONDS_REPUTES_COTISES[nature] ?? 0);
+  return { cotises, assimilesParNature };
 }

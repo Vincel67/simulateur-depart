@@ -85,3 +85,58 @@ test("Régimes hors périmètre : pas de montants, mais trimestres et décote", 
 test("Relevé simple : aucun régime hors périmètre", () => {
   assert.deepEqual(lireReleve(lignes).horsPerimetre, []);
 });
+
+import { revenusParAnnee, trimestresCotisesEstimes } from "../src/releve.js";
+import { salaireAnnuelMoyen, anneesRetenues } from "../src/retraite.js";
+import { RETRAITE } from "../src/parametres.js";
+
+test("Périodes du relevé : revenus du régime de base, lignes Agirc-Arrco seules exclues", () => {
+  const periodes = lireReleve([
+    "Relevé de carrière", "Employeur/activité | Date début | Date fin | Revenus* | Régime(s)",
+    "ENTREPRISE A", "01/01/1998 | 31/12/1998 | 65 595,70 FRF | L’Assurance retraite",
+    "INTERIM B", "12/01/1998 | 27/03/1998 | 14 696 FRF | Agirc-Arrco",
+    "ENTREPRISE C", "01/01/2013 | 31/12/2013 | 47 512 € | L’Assurance retraite, Agirc-Arrco",
+    "01/01/2014 | 31/12/2014 | 55 981 €",
+    "CHÔMAGE", "01/01/1997 | 31/12/1997 | L’Assurance retraite",
+  ]).periodes;
+  assert.equal(periodes.length, 5);
+  const rv = revenusParAnnee(periodes);
+  assert.equal(Math.round(rv[1998]), 10000); // 65 595,70 F / 6,55957
+  assert.equal(rv[2013], 47512);
+  assert.equal(rv[2014], 55981); // ligne sans régime : reprend celui de l'employeur
+  assert.equal(periodes.find((p) => p.nature === "CHÔMAGE").revenu, 0);
+});
+
+test("Salaire annuel moyen : plafond de l'année puis coefficient officiel", () => {
+  // 2024 : min(60 000 ; 46 368) × 1,031 = 47 805,41 ; 2025 : 30 000 × 1,009 = 30 270 → moyenne 39 037,70.
+  const r = salaireAnnuelMoyen({ 2024: 60000, 2025: 30000 }, { anneeReleve: 2025 }, "2026-12-12");
+  assert.equal(Math.round(r.sam * 100) / 100, 39037.7);
+  assert.equal(r.annees, 2);
+});
+
+test("Salaire annuel moyen : année en francs plafonnée au plafond de l'époque converti", () => {
+  // 2000 : plafond 176 400 F = 26 892,60 € ; revenu 15 244,90 € × 1,48 = 22 562,45 €.
+  const r = salaireAnnuelMoyen({ 2000: 15244.9 }, { anneeReleve: 2025 }, "2026-12-12");
+  assert.equal(Math.round(r.sam * 100) / 100, 22562.45);
+});
+
+test("Années retenues : 25, ou 24 / 23 pour le parent qui a les trimestres pour enfants", () => {
+  assert.equal(anneesRetenues({ enfants: 0 }), 25);
+  assert.equal(anneesRetenues({ enfants: 1, beneficiaireEnfants: "tous" }), 24);
+  assert.equal(anneesRetenues({ enfants: 3, beneficiaireEnfants: "partiel" }), 23);
+  assert.equal(anneesRetenues({ enfants: 3, beneficiaireEnfants: "non" }), 25);
+});
+
+test("Trimestres cotisés estimés : service national compté dans sa limite", () => {
+  const annees = [{ annee: 1995, trimestres: 2 }, { annee: 1996, trimestres: 2 }, { annee: 1997, trimestres: 4 }];
+  const periodes = [{ nature: "SERVICE", debut: "1995-08-01", fin: "1996-05-31", regimeBase: true, revenu: 0 }];
+  const r = trimestresCotisesEstimes(annees, periodes, { 1997: 11572 }, RETRAITE.plafondsAnnuels.valeur);
+  assert.equal(r.cotises, 8);
+  assert.deepEqual(r.assimilesParNature, { SERVICE: 4 });
+});
+
+test("Trimestres cotisés estimés : chômage au-delà de 4 trimestres non compté", () => {
+  const annees = [{ annee: 2010, trimestres: 4 }, { annee: 2011, trimestres: 4 }];
+  const periodes = [{ nature: "CHÔMAGE", debut: "2010-01-01", fin: "2011-12-31", regimeBase: true, revenu: 0 }];
+  assert.equal(trimestresCotisesEstimes(annees, periodes, {}, RETRAITE.plafondsAnnuels.valeur).cotises, 4);
+});

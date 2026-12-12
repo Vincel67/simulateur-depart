@@ -66,18 +66,14 @@
   <form id="fr" class="carte" onsubmit="return false">
     <label class="check"><input type="checkbox" id="avecRetraite"> <b>Estimer aussi ma retraite</b></label>
     <div id="blocRetraite" hidden style="display:grid;gap:14px">
-      <label>Comment veux-tu renseigner ta carrière ?
+      <label>As-tu ton relevé de carrière ?
         <select id="modeRetraite">
-          <option value="rapide">Estimation rapide, sans relevé</option>
-          <option value="pdf">J'importe mon relevé de carrière (PDF)</option>
-          <option value="releve">Je recopie les chiffres de mon relevé</option>
+          <option value="pdf">Oui, je l'importe (PDF d'info-retraite.fr) — le plus précis</option>
+          <option value="releve">Oui, mais je recopie ses chiffres</option>
+          <option value="rapide">Non, estimation rapide</option>
         </select>
       </label>
-      <label>Âge à ton premier emploi <input type="number" id="ageDebut" value="22" min="14" max="40" inputmode="numeric">
-        <span class="aide">Sert aussi à vérifier la retraite anticipée pour carrière longue.</span></label>
-      <div id="champsRapide" style="display:grid;gap:14px">
-        <label>Années sans activité depuis (études exclues) <input type="number" id="anneesSans" value="0" min="0" inputmode="numeric"></label>
-      </div>
+
       <div id="champsPdf" hidden style="display:grid;gap:10px">
         <details class="aide"><summary style="font-size:14px;min-height:auto">Comment obtenir mon relevé ?</summary>
           <ol style="margin:6px 0;padding-left:18px">
@@ -89,16 +85,28 @@
         </details>
         <label>Ton relevé de carrière (PDF) <input type="file" id="fichierPdf" accept="application/pdf,.pdf"></label>
         <p id="etatPdf" class="aide" style="margin:0"></p>
+        <details id="corrigerPdf" hidden><summary style="font-size:14px;min-height:auto">Corriger les valeurs lues</summary><div id="emplacementPdf" style="display:grid;gap:14px;margin-top:8px"></div></details>
       </div>
+
       <div id="champsReleve" hidden style="display:grid;gap:14px">
-        <p class="aide" style="margin:0">Sur info-retraite.fr, connecte-toi avec FranceConnect, puis ouvre ton relevé de carrière. Reporte les totaux arrêtés au 31 décembre de l'an dernier.</p>
-        <label>Trimestres validés, tous régimes <input type="number" id="trim" min="0" inputmode="numeric"></label>
-        <label>Dont trimestres cotisés (facultatif) <input type="number" id="trimCot" min="0" inputmode="numeric">
-          <span class="aide">Pour la carrière longue. Vide : on suppose qu'ils sont tous cotisés.</span></label>
-        <label>Points Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal"></label>
-        <label>Salaire annuel moyen, si tu le connais (€) <input type="number" id="sam" min="0" step="any" inputmode="decimal">
-          <span class="aide">Moyenne de tes 25 meilleures années. Vide : estimé à partir de ton salaire.</span></label>
+        <p class="aide" id="aideReleve" style="margin:0">Sur info-retraite.fr, connecte-toi avec FranceConnect, puis ouvre ton relevé de carrière. Reporte les totaux arrêtés au 31 décembre de l'an dernier.</p>
+        <label>Nombre total de trimestres <input type="number" id="trim" min="0" inputmode="numeric">
+          <span class="aide">En haut du relevé : « … trimestres enregistrés », tous régimes confondus.</span></label>
+        <label>Points de retraite complémentaire Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal">
+          <span class="aide">Dans le bloc Agirc-Arrco : « Total des points ».</span></label>
+        <label>Salaire annuel moyen (€), facultatif <input type="number" id="sam" min="0" step="any" inputmode="decimal">
+          <span class="aide" id="aideSam">C'est la moyenne de tes 25 meilleures années de salaire, chaque année étant limitée au plafond de la Sécurité sociale et remise en euros d'aujourd'hui. Il ne figure pas sur le relevé : tu peux l'obtenir avec le simulateur M@rel d'info-retraite.fr. Laisse vide, on l'estime à partir de ton salaire actuel.</span></label>
+        <label id="ligTrimCot">Parmi ces trimestres, combien de trimestres travaillés ? (facultatif) <input type="number" id="trimCot" min="0" inputmode="numeric">
+          <span class="aide" id="aideTrimCot">Ne sert que si tu as commencé à travailler avant 21 ans (retraite anticipée « carrière longue »). Compte les trimestres où tu travaillais, sans les périodes de chômage, d'arrêt maladie ou de service militaire au-delà d'un an chacune. Laisse vide : on suppose qu'ils sont tous travaillés.</span></label>
       </div>
+
+      <div id="champsRapide" style="display:grid;gap:14px">
+        <label>Années sans travail depuis ton premier emploi <input type="number" id="anneesSans" value="0" min="0" inputmode="numeric">
+          <span class="aide">Années sans salaire ni chômage indemnisé (hors études). En général 0.</span></label>
+      </div>
+
+      <label id="ligAgeDebut">Âge à ton premier emploi <input type="number" id="ageDebut" value="22" min="14" max="40" inputmode="numeric">
+        <span class="aide">Sert à estimer ta carrière et à vérifier la retraite anticipée « carrière longue ».</span></label>
       <label>Nombre d'enfants <input type="number" id="enfants" value="0" min="0" inputmode="numeric"></label>
       <label id="ligBenef">Bénéficies-tu des trimestres pour enfants ?
         <select id="benef">
@@ -106,6 +114,7 @@
           <option value="partiel">En partie (partage avec l'autre parent, congé parental)</option>
           <option value="non">Non</option>
         </select>
+        <span class="aide">Ils sont accordés au moment de la retraite : ils ne figurent pas sur le relevé.</span>
       </label>
     </div>
   </form>
@@ -138,14 +147,8 @@
       motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
       salaireAnnuel: Number($("annuel").value) || undefined, joursConges: Number($("conges").value) || 0,
       supplementNegocie: Number($("supplement").value) || 0,
-      retraite: !$("avecRetraite").checked ? undefined : {
-        mode: $("modeRetraite").value === "rapide" ? "rapide" : "releve", ageDebut: Number($("ageDebut").value) || undefined,
-        anneesSansActivite: Number($("anneesSans").value) || 0,
-        trimestres: Number($("trim").value) || 0, trimestresCotises: Number($("trimCot").value) || undefined,
-        points: Number($("points").value) || 0, sam: Number($("sam").value) || undefined,
-        enfants: Number($("enfants").value) || 0, beneficiaireEnfants: $("benef").value,
-        ...(releveImporte && $("modeRetraite").value === "pdf" ? { anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees, horsPerimetre: releveImporte.horsPerimetre } : {}),
-      },
+      retraite: !$("avecRetraite").checked ? undefined : entreeRetraite(),
+
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
   }
@@ -258,6 +261,10 @@
     if (t.statut !== "resultat") return h + `<p>${esc(t.motif)}</p>`;
     const fiab = { faible: "faible (estimation rapide)", moyenne: "moyenne", bonne: "bonne", "hors-perimetre": "montants non calculés (régimes non pris en charge)" }[t.fiabilite];
     h += `<p class="aide">Fiabilité : <b>${fiab}</b>. Trimestres requis pour ta génération : ${t.generation.trimestres}.</p>`;
+    const st = t.situation;
+    const nb = (n) => Math.round(n).toLocaleString("fr-FR");
+    $("sam").placeholder = $("modeRetraite").value === "pdf" ? `calculé : ${nb(st.sam)} €` : "";
+    h += `<p class="aide" style="margin-top:0">Retenu au 31 décembre dernier : <b>${st.trimestres} trimestres</b> (dont ${st.cotises} travaillés), <b>${nb(st.points)} points</b> Agirc-Arrco, salaire annuel moyen <b>${nb(st.sam)} €</b> (${st.anneesSam} meilleures années).</p>`;
     h += `<table><tr><td><b>Départ</b></td><td><b>Net par mois</b></td></tr>`;
     for (const x of t.resultats) {
       const age = `${x.age} ans${x.ageMois ? " " + x.ageMois + " mois" : ""}`;
@@ -270,6 +277,25 @@
     return h;
   }
 
+  function entreeRetraite() {
+    const mode = $("modeRetraite").value;
+    const num = (id) => Number($(id).value) || undefined;
+    const r = {
+      mode: mode === "rapide" ? "rapide" : "releve",
+      ageDebut: mode === "pdf" ? undefined : num("ageDebut"),
+      anneesSansActivite: num("anneesSans") || 0,
+      trimestres: num("trim") || 0, trimestresCotises: num("trimCot"), points: num("points") || 0, sam: num("sam"),
+      enfants: num("enfants") || 0, beneficiaireEnfants: $("benef").value,
+    };
+    if (mode === "pdf" && releveImporte) {
+      Object.assign(r, {
+        anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees,
+        horsPerimetre: releveImporte.horsPerimetre, revenusAnnuels: releveImporte.revenus,
+      });
+    }
+    return r;
+  }
+
   // Relevé importé (lu sur l'appareil, jamais envoyé).
   let releveImporte = null;
   async function importerPdf(fichier) {
@@ -279,16 +305,18 @@
       const pdfjs = await import("./pdf/pdf.min.mjs");
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("./pdf/pdf.worker.min.mjs", location.href).href;
       const lignes = await Moteur.lignesDuPdf(pdfjs, new Uint8Array(await fichier.arrayBuffer()));
-      const r = Moteur.lireReleve(lignes);
+      const r = Moteur.analyserReleve(lignes);
       if (r.trimestres == null || r.points == null) {
         releveImporte = null;
         etat.innerHTML = `<b>Lecture impossible.</b> ${esc(r.erreurs.join(" "))} Recopie les chiffres à la main ci-dessous.`;
       } else {
         releveImporte = r;
         $("trim").value = r.trimestres;
-        $("points").value = Math.round(r.points);
+        $("points").value = Math.round(r.points * 100) / 100;
+        $("trimCot").value = r.trimestresCotises;
+        $("sam").value = "";
         const date = r.edition ? r.edition.split("-").reverse().join("/") : "date inconnue";
-        etat.innerHTML = `Relevé du ${date} lu : <b>${r.trimestres} trimestres</b> et <b>${Math.round(r.points).toLocaleString("fr-FR")} points</b> au 31/12/${r.derniereAnnee}. Vérifie-les ci-dessous et corrige si besoin.`
+        etat.innerHTML = `Relevé du ${date} lu, arrêté au 31/12/${r.derniereAnnee}. Ce qui a été retenu est détaillé dans les résultats.`
           + (r.erreurs.length || r.avertissements.length ? ` <b>Attention :</b> ${esc([...r.erreurs, ...r.avertissements].join(" "))}` : "");
       }
     } catch (err) {
@@ -304,9 +332,29 @@
   function adapterRetraite() {
     $("blocRetraite").hidden = !$("avecRetraite").checked;
     const mode = $("modeRetraite").value;
+    const pdf = mode === "pdf";
+    const echec = $("etatPdf").textContent.startsWith("Lecture impossible");
     $("champsRapide").hidden = mode !== "rapide";
-    $("champsPdf").hidden = mode !== "pdf";
-    $("champsReleve").hidden = mode === "rapide" || (mode === "pdf" && !releveImporte && !$("etatPdf").textContent.startsWith("Lecture impossible"));
+    $("champsPdf").hidden = !pdf;
+    $("ligAgeDebut").hidden = pdf;
+    // Avec le PDF, les champs du relevé passent dans « Corriger les valeurs lues ».
+    const releve = $("champsReleve");
+    if (pdf && !echec) {
+      $("emplacementPdf").append(releve);
+      releve.hidden = false;
+      $("corrigerPdf").hidden = !releveImporte;
+      $("aideReleve").hidden = true;
+      $("aideSam").textContent = "Calculé à partir des revenus de ton relevé. Saisis une valeur seulement pour remplacer le calcul.";
+      $("aideTrimCot").textContent = "Estimé à partir du relevé (périodes de chômage, maladie, service militaire). Corrige si tu connais le chiffre exact.";
+    } else {
+      $("champsPdf").after(releve);
+      releve.hidden = mode === "rapide";
+      $("aideReleve").hidden = false;
+      $("aideSam").textContent = "C'est la moyenne de tes 25 meilleures années de salaire, chaque année étant limitée au plafond de la Sécurité sociale et remise en euros d'aujourd'hui. Il ne figure pas sur le relevé : tu peux l'obtenir avec le simulateur M@rel d'info-retraite.fr. Laisse vide, on l'estime à partir de ton salaire actuel.";
+      $("aideTrimCot").textContent = "Ne sert que si tu as commencé à travailler avant 21 ans (retraite anticipée « carrière longue »). Compte les trimestres où tu travaillais, sans les périodes de chômage, d'arrêt maladie ou de service militaire au-delà d'un an chacune. Laisse vide : on suppose qu'ils sont tous travaillés.";
+    }
+    // Trimestres travaillés : seulement s'ils peuvent compter (carrière longue).
+    $("ligTrimCot").hidden = !pdf && !(Number($("ageDebut").value) < 21);
     $("ligBenef").hidden = !Number($("enfants").value);
   }
   $("fr").addEventListener("change", () => { adapterRetraite(); calculer(); });

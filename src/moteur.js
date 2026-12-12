@@ -10,6 +10,19 @@ import { DATE_PARAMETRES } from "./parametres.js";
 
 export { DATE_PARAMETRES };
 export { lireReleve } from "./releve.js";
+import { lireReleve as lire, revenusParAnnee, trimestresCotisesEstimes } from "./releve.js";
+import { RETRAITE as PARAM_RETRAITE } from "./parametres.js";
+
+/** Lecture complète d'un relevé : totaux, revenus par année, trimestres cotisés estimés. */
+export function analyserReleve(lignes) {
+  const r = lire(lignes);
+  const revenus = revenusParAnnee(r.periodes ?? [], PARAM_RETRAITE.francsParEuro.valeur);
+  const cot = r.horsPerimetre?.length
+    ? { cotises: r.trimestres }
+    : trimestresCotisesEstimes(r.annees, r.periodes ?? [], revenus, PARAM_RETRAITE.plafondsAnnuels.valeur,
+        PARAM_RETRAITE.francsParEuro.valeur, PARAM_RETRAITE.salaireTrimestre.valeur, PARAM_RETRAITE.pass.valeur);
+  return { ...r, revenus, trimestresCotises: Math.min(cot.cotises, r.trimestres ?? cot.cotises) };
+}
 export { lignesDuPdf } from "./pdf-lignes.js";
 
 const {
