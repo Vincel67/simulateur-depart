@@ -32,11 +32,13 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 
 - 12/12/2026 : test décisif réussi, les règles officielles tournent dans le navigateur (62 ms, 240 Ko compressé).
 - 12/12/2026 : socle en place ; page de test de l'indemnité légale ; cas 1, 2, 3 et 15 automatisés.
+- 12/12/2026 : indemnité conventionnelle pour 47 conventions, par questions successives tirées des règles officielles (aucun code propre à une convention). Cas 4 (métallurgie, 33 605 €) et 5 (Syntec, 12 000 €) validés à la main.
 
 ## À faire
 
 - [x] Activer GitHub Pages (Settings > Pages > Source : GitHub Actions) — fait le 12/12/2026.
-- [ ] Brancher les conventions collectives (questions supplémentaires par convention, ex. catégorie et âge en métallurgie).
+- [x] Brancher les conventions collectives (indemnité de licenciement).
+- [ ] Contrôler les 26 autres conventions du top 30 (3 cas chacune), puis les petites (1 cas).
 - [ ] Préavis, rupture conventionnelle, faute grave, CSP.
 - [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
 - [ ] Choisir le nom du site et le nom de domaine.

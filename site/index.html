@@ -6,35 +6,54 @@
 <meta name="robots" content="noindex">
 <title>Simulateur de départ (version de test)</title>
 <style>
-  :root { --ink:#10231b; --mute:#55655d; --bg:#f6f8f7; --card:#fff; --acc:#0b7a4b; --warn:#fdecef; }
+  :root { --ink:#10231b; --mute:#55655d; --bg:#f6f8f7; --card:#fff; --acc:#0b7a4b; --warn:#fdecef; --line:#c8d3cd; }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
   h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:0 0 8px; }
   .note { background:var(--warn); border-radius:10px; padding:10px 14px; font-size:14px; }
-  form { background:var(--card); border-radius:12px; padding:16px; display:grid; gap:14px; margin-top:16px; }
+  .carte { background:var(--card); border-radius:12px; padding:16px; margin-top:16px; }
+  form { display:grid; gap:14px; }
   label { display:grid; gap:4px; font-weight:600; font-size:15px; }
-  input { font:inherit; padding:10px 12px; min-height:44px; border:1px solid #c8d3cd; border-radius:8px; }
+  .aide { font-weight:400; font-size:13px; color:var(--mute); }
+  input, select { font:inherit; padding:10px 12px; min-height:44px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); width:100%; }
   .check { display:flex; gap:10px; align-items:center; font-weight:400; }
-  .check input { min-height:auto; width:22px; height:22px; }
-  #resultat { margin-top:16px; background:var(--card); border-radius:12px; padding:16px; }
+  .check input { min-height:auto; width:22px; height:22px; flex:none; }
+  .choix { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .choix button, .valider { font:inherit; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--acc); background:#fff; color:var(--acc); cursor:pointer; }
+  .valider { background:var(--acc); color:#fff; }
+  .saisie { display:flex; gap:8px; margin-top:8px; }
+  .faites { font-size:14px; color:var(--mute); margin:8px 0 0; padding-left:18px; }
+  .faites button { font:inherit; font-size:13px; border:0; background:none; color:var(--acc); text-decoration:underline; cursor:pointer; padding:0 4px; }
   .montant { font-size:32px; font-weight:800; color:var(--acc); }
+  table { border-collapse:collapse; width:100%; margin-top:8px; font-size:15px; }
+  td { padding:6px 0; border-top:1px solid #e5ebe8; } td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.retenu td { font-weight:700; }
   footer { margin-top:24px; font-size:13px; color:var(--mute); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Indemnité légale de licenciement</h1>
-  <p class="note"><b>Version de test.</b> Calcul selon le Code du travail seul, sans convention collective. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
+  <h1>Indemnité de licenciement</h1>
+  <p class="note"><b>Version de test.</b> Licenciement pour motif personnel ou inaptitude, CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
 
-  <form id="f" onsubmit="return false">
+  <form id="f" class="carte" onsubmit="return false">
+    <label>Convention collective
+      <select id="idcc"><option value="">Je ne sais pas / aucune (Code du travail)</option></select>
+      <span class="aide">Elle figure sur ta fiche de paie. 47 conventions disponibles pour l'instant.</span>
+    </label>
     <label>Date d'entrée dans l'entreprise <input type="date" id="entree" value="2015-01-01" required></label>
-    <label>Date de fin du contrat <input type="date" id="sortie" value="2025-01-01" required></label>
-    <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required></label>
+    <label>Date de notification du licenciement <input type="date" id="notification" value="2024-11-01" required></label>
+    <label>Date de fin du contrat <input type="date" id="sortie" value="2025-01-01" required>
+      <span class="aide">Fin du préavis, qu'il soit effectué ou non.</span></label>
+    <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
+      <span class="aide">Moyenne des 12 ou des 3 derniers mois, la plus favorable.</span></label>
     <label class="check"><input type="checkbox" id="inap"> Inaptitude d'origine professionnelle (accident du travail ou maladie professionnelle)</label>
   </form>
 
-  <div id="resultat" aria-live="polite"></div>
+  <section id="questions" class="carte" hidden></section>
+  <section id="resultat" class="carte" aria-live="polite"></section>
 
   <footer>Règles de calcul : <a href="https://github.com/SocialGouv/code-du-travail-numerique">Code du travail numérique</a> (ministère du Travail), licence Apache 2.0.</footer>
 </main>
@@ -42,21 +61,93 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const eur = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  function calculer() {
-    const out = $("resultat");
-    if (!$("entree").value || !$("sortie").value || !$("salaire").value) { out.textContent = "Remplis les trois champs."; return; }
-    try {
-      const r = Moteur.indemniteLegale({
-        entree: $("entree").value, sortie: $("sortie").value,
-        salaireReference: Number($("salaire").value), inaptitudePro: $("inap").checked,
-      });
-      if (r.statut === "resultat") out.innerHTML = `<div>Indemnité légale estimée</div><div class="montant">${eur(r.montant)}</div>`;
-      else if (r.statut === "non-due") out.innerHTML = `<b>Pas d'indemnité légale.</b> ${r.motif}`;
-      else out.textContent = "Calcul impossible avec ces données.";
-    } catch (e) { out.textContent = "Erreur de calcul : vérifie les dates."; }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  for (const c of Moteur.CONVENTIONS) {
+    const o = document.createElement("option");
+    o.value = c.idcc; o.textContent = `${c.nom} (IDCC ${c.idcc})`;
+    $("idcc").append(o);
   }
-  $("f").addEventListener("input", calculer);
-  $("f").addEventListener("change", calculer);
+
+  // Réponses aux questions de la convention, dans l'ordre où elles ont été posées.
+  let reponses = [];
+
+  function entree() {
+    return {
+      idcc: $("idcc").value ? Number($("idcc").value) : undefined,
+      entree: $("entree").value, sortie: $("sortie").value, notification: $("notification").value,
+      salaireReference: Number($("salaire").value), inaptitudePro: $("inap").checked,
+      reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
+    };
+  }
+
+  function repondre(question, valeur, libelle) {
+    reponses.push({ cle: question.cle, texte: question.texte, valeur, libelle });
+    calculer();
+  }
+
+  function revenirA(i) { reponses = reponses.slice(0, i); calculer(); }
+
+  function afficherQuestion(q) {
+    const zone = $("questions");
+    zone.hidden = false;
+    let html = `<h2>Question de ta convention</h2><div>${esc(q.texte)}</div>`;
+    if (q.choix.length) {
+      html += `<div class="choix">${q.choix.map((c, i) => `<button type="button" data-i="${i}">${esc(c.libelle)}</button>`).join("")}</div>`;
+    } else {
+      const type = q.type === "date" ? "date" : "number";
+      html += `<div class="saisie"><input id="rep" type="${type}" ${type === "number" ? 'inputmode="numeric" min="0"' : ""}><button type="button" class="valider" id="ok">Valider</button></div>`;
+    }
+    html += historique();
+    zone.innerHTML = html;
+    zone.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {
+      const c = q.choix[Number(b.dataset.i)]; repondre(q, c.valeur, c.libelle);
+    }));
+    const ok = $("ok");
+    if (ok) ok.addEventListener("click", () => { const v = $("rep").value; if (v) repondre(q, v, v); });
+    $("resultat").innerHTML = "<span class='aide'>Réponds à la question ci-dessus pour obtenir le montant.</span>";
+  }
+
+  function historique() {
+    if (!reponses.length) return "";
+    return `<ol class="faites">${reponses.map((r, i) => `<li>${esc(r.texte)} <b>${esc(r.libelle)}</b><button type="button" onclick="revenirA(${i})">modifier</button></li>`).join("")}</ol>`;
+  }
+
+  function afficherResultat(r) {
+    const zone = $("questions");
+    zone.hidden = !reponses.length;
+    zone.innerHTML = reponses.length ? `<h2>Tes réponses</h2>${historique()}` : "";
+    const out = $("resultat");
+    if (r.statut === "non-due") { out.innerHTML = `<b>Pas d'indemnité de licenciement.</b> ${esc(r.motif)}`; return; }
+    let html = `<div>Indemnité de licenciement estimée</div><div class="montant">${eur(r.montant)}</div>`;
+    if (r.conventionnel !== undefined && r.legal !== undefined) {
+      html += `<table>
+        <tr class="${r.retenu === "legal" ? "retenu" : ""}"><td>Indemnité légale</td><td>${eur(r.legal)}</td></tr>
+        <tr class="${r.retenu !== "legal" ? "retenu" : ""}"><td>Indemnité conventionnelle</td><td>${eur(r.conventionnel)}</td></tr>
+      </table><p class="aide">Le montant retenu est le plus favorable des deux.</p>`;
+    }
+    out.innerHTML = html;
+  }
+
+  function calculer() {
+    const e = entree();
+    if (!e.entree || !e.sortie || !e.notification || !$("salaire").value) { $("resultat").textContent = "Remplis tous les champs."; return; }
+    try {
+      const r = Moteur.indemniteLicenciement(e);
+      if (r.statut === "question") afficherQuestion(r.question);
+      else afficherResultat(r);
+    } catch (err) {
+      $("questions").hidden = true;
+      $("resultat").textContent = "Calcul impossible avec ces données : vérifie les dates.";
+    }
+  }
+
+  // Changer de convention efface les réponses ; changer une autre donnée les garde.
+  $("idcc").addEventListener("change", () => { reponses = []; calculer(); });
+  for (const id of ["entree", "notification", "sortie", "salaire", "inap"]) {
+    $(id).addEventListener("input", calculer);
+    $(id).addEventListener("change", calculer);
+  }
   calculer();
 </script>
 </body>
