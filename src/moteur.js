@@ -8,7 +8,7 @@ import { droitsChomage, arreterALaReprise, cumulAvecReprise } from "./chomage.js
 import { estimerRetraite } from "./retraite.js";
 import { construireFrise } from "./trajectoire.js";
 import { indemniteNette } from "./fiscal-rupture.js";
-import { generation, dateDepart } from "./retraite.js";
+import { generation, dateDepart, trimestresALaDate } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
@@ -25,7 +25,9 @@ export function analyserReleve(lignes) {
     ? { cotises: r.trimestres }
     : trimestresCotisesEstimes(r.annees, r.periodes ?? [], revenus, PARAM_RETRAITE.plafondsAnnuels.valeur,
         PARAM_RETRAITE.francsParEuro.valeur, PARAM_RETRAITE.salaireTrimestre.valeur, PARAM_RETRAITE.pass.valeur);
-  return { ...r, revenus, trimestresCotises: Math.min(cot.cotises, r.trimestres ?? cot.cotises) };
+  // Chômage déjà retenu comme cotisé sur le relevé : la limite de 4 trimestres vaut pour toute la carrière.
+  const passe = cot.assimilesParNature ? (cot.assimilesParNature["CHÔMAGE"] ?? 0) + (cot.assimilesParNature["CHOMAGE"] ?? 0) : 0;
+  return { ...r, revenus, trimestresCotises: Math.min(cot.cotises, r.trimestres ?? cot.cotises), chomageCotisesPasses: Math.min(4, passe) };
 }
 export { lignesDuPdf } from "./pdf-lignes.js";
 
@@ -480,7 +482,7 @@ export function simuler(e) {
   const supraLegal = Math.round(((i && i.statut === "resultat" ? Math.max(0, i.montant - (i.legal ?? i.montant)) : 0) + supplement) * 100) / 100;
   const chomageComplet = !e.naissance ? null : droitsChomage({
     motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
-    salaireAnnuel, supraLegal, congesPayes,
+    salaireAnnuel, supraLegal, congesPayes, moisEmploiAnterieur: e.moisEmploiAnterieur,
   });
   // Reprise d'emploi (facultative) : { date, salaireAnnuel } ; ignorée si avant la fin du contrat.
   const reprise = e.reprise?.date && e.reprise.date > r.finContrat ? e.reprise : null;
@@ -490,12 +492,46 @@ export function simuler(e) {
   const chomageBorne = date67 ? arreterALaReprise(chomageComplet, date67, "Allocation arrêtée à 67 ans, âge du taux plein automatique.") : chomageComplet;
   // Avec une reprise : cumul partiel pour les revenus ; la retraite compte le chômage jusqu'à la reprise seulement
   // (le nouvel emploi apporte ses propres trimestres et points).
-  const chomage = reprise ? cumulAvecReprise(chomageBorne, reprise, date67) : chomageBorne;
+  let chomage = reprise ? cumulAvecReprise(chomageBorne, reprise, date67) : chomageBorne;
   const chomageRetraite = reprise ? arreterALaReprise(chomageBorne, reprise.date) : chomageBorne;
   // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
-  const retraite = e.retraite && e.naissance
+  let retraite = e.retraite && e.naissance
     ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomageRetraite)
     : null;
+  // Fin de carrière : l'allocation cesse dès que la retraite à taux plein est possible (âge légal et trimestres
+  // requis), au plus tard à 67 ans ; si les trimestres manquent à l'âge légal, elle peut être maintenue jusqu'au
+  // taux plein (conditions Unédic : indemnisé depuis au moins 1 an, 12 ans d'affiliation, 100 trimestres).
+  // Sources : Unédic « J'approche de la retraite », France Travail, Assurance retraite ; vérifié le 12/12/2026.
+  if (!reprise && retraite?.statut === "resultat" && chomage?.statut === "indemnise") {
+    const gen = generation(e.naissance);
+    const dateLegale = gen ? dateDepart(e.naissance, gen.age) : null;
+    const eRetraite = { ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise };
+    const legal = dateLegale ? { depart: dateLegale, ...trimestresALaDate(eRetraite, chomage, dateLegale) } : null;
+    if (legal) {
+      const manquants = Math.max(0, legal.requis - legal.trimestres);
+      const tauxPlein = [manquants ? ajouterMois(legal.depart, 3 * manquants) : legal.depart, date67].sort()[0];
+      let suite = chomage;
+      const maintien = manquants > 0 && chomage.fin >= legal.depart && chomage.fin < tauxPlein
+        && moisEntiers(chomage.debut, legal.depart) >= 12 && legal.trimestres >= 100
+        && (moisEntiers(e.entree, r.finContrat) >= 144 || legal.cotises >= 48);
+      if (maintien) {
+        const p0 = chomage.periodes.find((x) => /^ARE/.test(x.nature)) ?? chomage.periodes[0];
+        const du = ajouterJours(chomage.fin, 1);
+        const jours = Math.round((Date.parse(tauxPlein) - Date.parse(du)) / 864e5);
+        suite = { ...chomage, periodes: [...chomage.periodes, { nature: "ARE (maintien jusqu'au taux plein)", du, au: ajouterJours(tauxPlein, -1), jours, brut: p0.brut, net: p0.net, mensuelNet: p0.mensuelNet }],
+          fin: ajouterJours(tauxPlein, -1), duree: chomage.duree + jours,
+          totalNet: Math.round((chomage.totalNet + p0.net * jours) * 100) / 100,
+          notes: [...chomage.notes, `Allocation maintenue jusqu'au taux plein (${tauxPlein.split("-").reverse().join("/")}), au-delà des droits initiaux : conditions à confirmer avec France Travail.`] };
+      } else if (chomage.fin >= tauxPlein && tauxPlein < date67) {
+        suite = arreterALaReprise(chomage, tauxPlein, `Allocation arrêtée le ${tauxPlein.split("-").reverse().join("/")} : vous aurez alors l'âge et les trimestres du taux plein.`);
+      }
+      if (suite !== chomage) {
+        chomage = suite;
+        retraite = estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomage);
+      }
+    }
+  }
+
   // Net de l'indemnité. En rupture conventionnelle, tout est soumis si une pension de base est déjà possible
   // à la date de rupture (âge légal ou carrière longue estimée).
   let retraitePossible = false;

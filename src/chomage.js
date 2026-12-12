@@ -61,7 +61,9 @@ export function droitsChomage(e) {
   // Durée : jours calendaires d'emploi dans la période de référence, plafonnés selon l'âge, × coefficient.
   const periode = parAge(v("periodeReferenceMois"), age).mois;
   const debutPeriode = ajouterMois(e.finContrat, -periode);
-  const affiliation = joursEntre(e.entree > debutPeriode ? e.entree : debutPeriode, e.finContrat);
+  // Contrat actuel, plus les emplois antérieurs déclarés dans la période de référence (24 ou 36 mois).
+  const actuel = joursEntre(e.entree > debutPeriode ? e.entree : debutPeriode, e.finContrat);
+  const affiliation = Math.min(joursEntre(debutPeriode, e.finContrat), actuel + Math.round((e.moisEmploiAnterieur ?? 0) * 30.42));
   if (affiliation < 182) {
     return { statut: "non-indemnise", motif: "Moins de 6 mois de travail dans la période de référence : pas de droit ouvert." };
   }

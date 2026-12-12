@@ -119,7 +119,7 @@ Audit (branche audit-corrections) — points à trancher :
 
 Restent ouverts :
 - Réforme 2027 des indemnités (plafond unique de 1 PASS) : à intégrer dès la promulgation de la loi de finances.
-- Syntec cadre au-delà de 36 ans d'ancienneté : plafond de 12 mois cité par certains guides, absent des règles officielles ; à confirmer sur le texte de Légifrance.
+- Syntec cadre : plafond de 12 mois réservé aux « anciennes règles » ; les nouvelles règles officielles n'en ont pas (vérifié dans la bibliothèque officielle le 12/12/2026). Pas d'erreur du moteur.
 - Chômage : arrêt plus tôt quand tous les trimestres sont acquis à l'âge légal (non modélisé) ; cumul et reliquat en cas de reprise (lot B).
 
 ## Lot B de l'audit (12/12/2026, branche lot-b)
@@ -128,3 +128,13 @@ Restent ouverts :
 - Reprise d'emploi : cumul partiel (allocation − 70 % du salaire brut repris, total plafonné à SJR × 30,42), jours consommés au prorata, droits restants conservés et affichés ; avec un CSP, allocation suspendue. La retraite compte le chômage jusqu'à la reprise seulement.
 - Contrôle de fraîcheur des paramètres bloquant au-delà de 9 mois (avertissement dès 6 mois).
 - 94 tests.
+
+## Lot C de l'audit (12/12/2026, branche lot-c)
+
+- Fin de carrière : allocation arrêtée la veille du taux plein (âge légal + trimestres requis), au plus tard à 67 ans ; maintien jusqu'au taux plein si les trimestres manquent à l'âge légal (indemnisé depuis 1 an, 12 ans d'affiliation, 100 trimestres ; date du taux plein estimée à 1 trimestre gagné tous les 3 mois). Le chômage s'arrête aussi au départ en retraite choisi dans la frise.
+- Carrière longue : le chômage déjà retenu comme cotisé sur le relevé réduit celui de la projection (4 trimestres sur toute la carrière).
+- Surcote de 1,25 % par trimestre travaillé après l'âge légal au-delà de la durée requise (reprise d'emploi).
+- Ouverture des droits : mois travaillés chez d'autres employeurs (champ affiché si ancienneté < 8 mois).
+- 99 tests.
+
+Hors du code : réforme 2027 des indemnités (attente de la loi) ; CSG réduite des pensions modestes (dépend du revenu fiscal du foyer, hypothèse à expliquer dans la FAQ) ; conventions non vérifiées à la main ; relevés PDF supplémentaires ; relecture juridique.
