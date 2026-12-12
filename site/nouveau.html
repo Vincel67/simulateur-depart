@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simulateur fin de contrat – indemnité, chômage, retraite</title>
+<title>Pouvez-vous vous permettre de partir ? Simulateur de fin de carrière</title>
 <meta name="description" content="Indemnité de départ, chômage, retraite et épargne : ce que vous percevrez mois par mois si votre contrat s'arrête. Règles officielles, gratuit, sans inscription.">
 <meta name="theme-color" content="#f5f6f3">
 <style>
@@ -101,8 +101,26 @@
   ol.reponses b { color: var(--encre); font-weight: 600; }
 
   /* Synthèse */
-  section.bloc.synthese { background: var(--encre); color: #fff; }
-  .synthese .etape { color: #8fd1b0; }
+  .tableau { padding: 0 !important; overflow: hidden; }
+  .bandeau { background: var(--encre); color: #fff; padding: 22px 20px; }
+  .bandeau .etape { color: #8fd1b0; }
+  .bandeau-bas { padding-top: 4px; }
+  .bandeau-bas .curseur { margin-top: 0; border-top: 0; }
+  .tableau .corps { padding: 18px 20px 20px; }
+  .budget-vide { color: #c9d6cf; }
+  #barreBudget { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; background: var(--encre); color: #fff; border: 0; border-radius: 14px; padding: 12px 16px; font: inherit; font-size: 14.5px; text-align: left; box-shadow: 0 8px 24px rgba(16,26,21,.25); cursor: pointer; }
+  #barreBudget b { color: #8fd1b0; }
+  @media (min-width: 1000px) {
+    .page { max-width: 1180px; }
+    .mise-en-page { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; align-items: start; }
+    .colonne-budget { grid-column: 2; grid-row: 1; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto !important; }
+    .colonne-saisie { grid-column: 1; grid-row: 1; }
+    .accueil { max-width: 760px; }
+    .colonne-budget .phrase { font-size: 15.5px; margin-bottom: 14px; }
+    .colonne-budget .kpi strong { font-size: 21px; }
+    .colonne-budget .bandeau { padding: 18px 20px; }
+    #barreBudget { display: none; }
+  }
   .phrase { font-size: clamp(18px, 4.6vw, 21px); line-height: 1.45; letter-spacing: -.005em; margin: 6px 0 18px; }
   .phrase b { color: #fff; font-weight: 650; }
   .phrase { color: #d6e1db; }
@@ -160,10 +178,10 @@
   </header>
 
   <section class="accueil" id="accueil">
-    <h1>Votre fin de contrat, chiffrée mois par mois.</h1>
-    <p class="sous">Indemnité, chômage, retraite et épargne : sachez ce que vous percevrez et jusqu'à quand, avant de décider.</p>
+    <h1>Pouvez-vous vous permettre de partir&nbsp;?</h1>
+    <p class="sous">Indemnité, chômage, retraite et épargne, mois par mois jusqu'à la retraite : sachez quand partir et jusqu'à quand votre argent tient, avant de signer.</p>
     <div class="objectifs" role="group" aria-label="Que souhaitez-vous savoir ?">
-      <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Tout mon parcours, jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Quelques minutes, un peu plus avec la convention collective.</span></button>
+      <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Mon budget jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Quelques minutes, un peu plus avec la convention collective.</span></button>
       <button type="button" class="objectif" data-objectif="indemnite"><span class="ico">€</span><b>Mon indemnité</b><span>Préavis et indemnité de départ. 1 minute.</span></button>
       <button type="button" class="objectif" data-objectif="chomage"><span class="ico">↻</span><b>Mon chômage</b><span>Montant, début et durée de vos droits.</span></button>
       <button type="button" class="objectif" data-objectif="retraite"><span class="ico">◷</span><b>Ma retraite</b><span>Âge de départ et pension estimée.</span></button>
@@ -178,14 +196,48 @@
 
   <div id="parcours" hidden>
     <nav class="reperes" id="reperes" aria-label="Sections">
+      <a href="#sBudget" data-s="sBudget">Budget</a>
       <a href="#sContrat" data-s="sContrat">Contrat</a>
       <a href="#sDepart" data-s="sDepart">Départ</a>
-      <a href="#sSynthese" data-s="sSynthese">Résumé</a>
       <a href="#sChomage" data-s="sChomage">Chômage</a>
       <a href="#sRetraite" data-s="sRetraite">Retraite</a>
-      <a href="#sRevenus" data-s="sRevenus">Revenus et épargne</a>
+      <a href="#sRevenus" data-s="sRevenus">Détail</a>
     </nav>
 
+    <div class="mise-en-page">
+    <!-- Tableau de bord : le budget, en tête sur téléphone, fixe à droite sur ordinateur -->
+    <aside class="bloc tableau colonne-budget" id="sBudget" aria-live="polite">
+      <div class="bandeau">
+        <div class="etape">Votre budget jusqu'à la retraite</div>
+        <p class="phrase" id="phrase"></p>
+        <div class="kpis" id="kpis"></div>
+      </div>
+      <div class="corps">
+        <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:200px;display:block"></svg>
+        <div class="legende" id="legende"></div>
+        <div id="blocEpargne" hidden>
+        <h3 style="margin-top:18px">Votre épargne tient-elle ?</h3>
+        <div class="grille deux">
+          <label>Épargne disponible (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal" placeholder="Par exemple 40 000"></label>
+          <label>Votre part des dépenses du foyer, par mois (€) <input type="number" id="depenses" min="0" step="any" inputmode="decimal" placeholder="Par exemple 2 500"></label>
+        </div>
+        <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:140px;display:block;margin-top:12px"></svg>
+        <div id="resultatCapital"></div>
+        </div>
+        <!-- Emplacement réservé aux futures offres (tests d'intention) -->
+        <div id="offres"></div>
+      </div>
+      <div class="bandeau bandeau-bas" id="bandeauBas" hidden>
+      <div class="curseur">
+        <label for="curseurDate">Tester une autre date de notification</label>
+        <div class="date" id="curseurLibelle"></div>
+        <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
+        <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
+        <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir" style="color:#8fd1b0">↺ revenir</button></div>
+      </div>
+      </div>
+    </aside>
+    <div class="colonne-saisie">
     <!-- 1. Contrat -->
     <section class="bloc" id="sContrat">
       <div class="etape">Étape 1</div>
@@ -244,20 +296,6 @@
       <div id="resultatDepart"></div>
     </section>
 
-    <!-- Résumé -->
-    <section class="bloc synthese" id="sSynthese" hidden aria-live="polite">
-      <div class="etape">Votre résumé</div>
-      <p class="phrase" id="phrase"></p>
-      <div class="kpis" id="kpis"></div>
-      <div class="curseur">
-        <label for="curseurDate">Tester une autre date de notification</label>
-        <div class="date" id="curseurLibelle"></div>
-        <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
-        <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
-        <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir" style="color:#8fd1b0">↺ revenir</button></div>
-      </div>
-    </section>
-
     <!-- 3. Chômage -->
     <section class="bloc" id="sChomage" hidden>
       <div class="etape">Après le contrat</div>
@@ -309,23 +347,13 @@
 
     <!-- 5. Revenus et épargne -->
     <section class="bloc" id="sRevenus" hidden>
-      <div class="etape">Vue d'ensemble</div>
-      <h2>Vos revenus mois par mois</h2>
+      <div class="etape">Le détail</div>
+      <h2>Vos revenus, hypothèses et comparaisons</h2>
       <div class="grille deux" style="margin-top:14px">
         <p id="ligAgeDepart" style="margin:0;align-self:center">Départ en retraite : <b id="ageChoisiTxt"></b> <a href="#sRetraite">changer</a></p>
         <label><span>Jusqu'à <span id="valHorizon">5 ans</span> après la retraite</span> <input type="range" id="horizon" min="0" max="15" value="5"></label>
       </div>
-      <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:200px;display:block;margin-top:14px"></svg>
-      <div class="legende" id="legende"></div>
       <div id="chiffres" style="margin-top:12px"></div>
-
-      <h3>Votre épargne tient-elle ?</h3>
-      <div class="grille deux">
-        <label>Épargne disponible (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal" placeholder="Par exemple 40 000"></label>
-        <label>Votre part des dépenses du foyer, par mois (€) <input type="number" id="depenses" min="0" step="any" inputmode="decimal" placeholder="Par exemple 2 500"></label>
-      </div>
-      <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:150px;display:block;margin-top:14px"></svg>
-      <div id="resultatCapital"></div>
       <details>
         <summary>Affiner : impôt, salaire net, rendement</summary>
         <div class="grille deux" style="padding-bottom:8px">
@@ -340,8 +368,11 @@
       <div id="comparaison"></div>
       <details><summary>Année par année</summary><div id="tableAnnees" class="tableau-defile"></div></details>
     </section>
+    </div>
+    </div>
   </div>
 
+  <button type="button" id="barreBudget" hidden></button>
   <footer>
     <p><b>Simulation indicative, sans valeur juridique, à faire confirmer avant toute décision.</b> Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
     <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
@@ -372,8 +403,8 @@
   $("notification").value = aujourdHui;
 
   // ---------- Objectif choisi à l'accueil ----------
-  const SECTIONS = { indemnite: ["sContrat", "sDepart", "sSynthese"], chomage: ["sContrat", "sDepart", "sSynthese", "sChomage"],
-    retraite: ["sContrat", "sDepart", "sSynthese", "sRetraite"], parcours: ["sContrat", "sDepart", "sSynthese", "sChomage", "sRetraite", "sRevenus"] };
+  const SECTIONS = { indemnite: ["sBudget", "sContrat", "sDepart"], chomage: ["sBudget", "sContrat", "sDepart", "sChomage"],
+    retraite: ["sBudget", "sContrat", "sDepart", "sRetraite"], parcours: ["sBudget", "sContrat", "sDepart", "sChomage", "sRetraite", "sRevenus"] };
   let objectif = null;
   function choisirObjectif(o, defiler = true) {
     objectif = o;
@@ -575,17 +606,22 @@
     if (r && r.statut === "erreur") { $("questions").innerHTML = ""; $("resultatDepart").innerHTML = `<p style="margin-top:14px"><span class="pastille alerte">À corriger</span> ${esc(r.message)}</p>`; }
     else if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
     else $("questions").innerHTML = reponses.length ? `<div class="petit" style="margin-top:14px">Vos réponses sur la convention :</div>${listeReponses()}` : "";
-    for (const s of ["sSynthese", "sChomage", "sRetraite", "sRevenus"]) montrer(s, resultat);
+    for (const s of ["sChomage", "sRetraite", "sRevenus"]) montrer(s, resultat);
+    $("sBudget").hidden = false;
     if (resultat) {
       afficherDepart(r);
       afficherChomage(r);
       remplirAges(r.retraite);
       afficherRetraite(r);
-      const f = SECTIONS[objectif].includes("sRevenus") || r.retraite ? Moteur.simulerAvecFrise(entree(), optionsFrise()) : null;
+      const f = Moteur.simulerAvecFrise(entree(), optionsFrise());
       afficherSynthese(r, f);
+      afficherBudget(f);
       if (SECTIONS[objectif].includes("sRevenus")) afficherRevenus(f);
       afficherEnsuite();
-    }
+    } else budgetVide(!ok ? "Commencez par votre contrat : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
+      : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
+      : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
+    majBarre(resultat);
     majReperes(resultat);
   }
 
@@ -594,7 +630,7 @@
       const id = a.dataset.s;
       a.hidden = !SECTIONS[objectif].includes(id);
       a.classList.toggle("inactif", $(id).hidden);
-      const fait = id === "sContrat" ? contratComplet() : id === "sDepart" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
+      const fait = id === "sBudget" ? resultat && !!optionsFrise().capital : id === "sContrat" ? contratComplet() : id === "sDepart" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
       a.classList.toggle("fait", !!fait);
     });
   }
@@ -739,13 +775,50 @@
   // ---------- Revenus et épargne ----------
   const COULEURS = { salaire: "#0a6b45", solde: "#5fae86", chomage: "#2f6fdb", reprise: "#7a4bd1", retraite: "#c2560c", indemnite: "#d69e2e" };
   const NOMS = { salaire: "Salaire", solde: "Préavis et congés payés", chomage: "Chômage", reprise: "Nouvel emploi", retraite: "Retraite", indemnite: "Indemnité" };
+  // Tableau de bord : graphe des revenus et épargne, toujours visible.
+  let derniereFrise = null;
+  function afficherBudget(s) {
+    if (!s || s.statut !== "resultat") return;
+    derniereFrise = s;
+    $("blocEpargne").hidden = false; $("bandeauBas").hidden = false;
+    graphRevenus(s.frise); graphCapital(s.frise); chiffres(s.frise, s.depart);
+  }
+  // Tableau de bord vide : phrase d'invitation et graphe fantôme.
+  function budgetVide(message) {
+    derniereFrise = null;
+    $("blocEpargne").hidden = !$("epargne").value && !$("depenses").value; $("bandeauBas").hidden = true;
+    $("phrase").innerHTML = `<span class="budget-vide">${esc(message)}</span>`;
+    $("kpis").innerHTML = ["Indemnité", "Chômage", "Retraite"].map((t) => `<div class="kpi"><small>${t}</small><strong>—</strong><em>&nbsp;</em></div>`).join("");
+    const svg = $("graphRevenus"), W = svg.clientWidth || 420, H = 200;
+    let h = "";
+    for (let i = 0; i < 36; i++) {
+      const hauteur = i < 8 ? 120 : i < 26 ? 70 : 95;
+      h += `<rect x="${(W / 36) * i}" y="${H - 20 - hauteur}" width="${W / 36 - 2}" height="${hauteur}" rx="2" fill="#e3e8e4"/>`;
+    }
+    svg.innerHTML = h;
+    $("legende").innerHTML = "";
+    $("graphCapital").toggleAttribute("hidden", true);
+    $("resultatCapital").innerHTML = "";
+  }
   function afficherRevenus(s) {
     if (!s || s.statut !== "resultat") return;
     const f = s.frise;
     $("valHorizon").textContent = `${$("horizon").value} an${$("horizon").value > 1 ? "s" : ""}`;
     $("ligLisser").hidden = !$("lisser").checked;
-    graphRevenus(f); graphCapital(f); chiffres(f, s.depart); tableAnnees(f); comparer();
+    tableAnnees(f); comparer();
   }
+  // Barre de rappel en bas d'écran (téléphone), quand le tableau de bord n'est pas visible.
+  let budgetVisible = true;
+  function majBarre(resultat) {
+    const b = $("barreBudget"), f = derniereFrise && derniereFrise.frise;
+    if (!resultat || !f || budgetVisible) { b.hidden = true; return; }
+    const k = f.capital;
+    b.innerHTML = k ? (k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b> · voir le budget ↑` : `Votre épargne <b>tient</b> jusqu'à l'horizon · voir le budget ↑`)
+      : `<b>${f.chiffres.moisSansRevenu}</b> mois sans revenu avant la retraite · voir le budget ↑`;
+    b.hidden = false;
+  }
+  $("barreBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
+  new IntersectionObserver(([e]) => { budgetVisible = e.isIntersecting; majBarre(!!derniereFrise); }, { threshold: 0.05 }).observe($("sBudget"));
   function graphRevenus(f) {
     const svg = $("graphRevenus"), W = svg.clientWidth || 640, H = 200, g = 30, b = 20;
     const cles = ["salaire", "solde", "chomage", "reprise", "retraite", "indemnite"];
@@ -767,6 +840,7 @@
     const [rep] = reperes.sort((a, c) => c[1] - a[1]);
     if (rep) { const x = g + rep[0] * bw; h += `<line x1="${x}" x2="${x}" y1="14" y2="${H - b}" stroke="${COULEURS.indemnite}" stroke-dasharray="3 3"/><text x="${Math.min(x + 3, W - 130)}" y="10" font-size="11" font-weight="600" fill="${COULEURS.indemnite}">Indemnité ${e0(rep[1])}</text>`; }
     if (f.depart) { const i = f.mois.findIndex((l) => l.debut >= f.depart); if (i >= 0) h += `<line x1="${g + i * bw}" x2="${g + i * bw}" y1="14" y2="${H - b}" stroke="#101a15" stroke-dasharray="2 3"/>`; }
+    else h += `<text x="${W - 4}" y="12" font-size="11" text-anchor="end" fill="#7b8a83">Retraite : ajoutez-la plus bas ↓</text>`;
     svg.innerHTML = h;
     $("legende").innerHTML = cles.filter((k) => f.mois.some((l) => l[k] > 0)).map((k) => `<span><i style="background:${COULEURS[k]}"></i>${NOMS[k]}</span>`).join("") + `<span>${f.chiffres.avantImpot ? "Montants nets, avant impôt" : "Montants nets, après impôt"}</span>`;
   }
@@ -837,7 +911,7 @@
     const lien = (txt) => `<a href="#" class="ensuite" data-parcours>${txt}</a>`;
     $("ensuiteChomage").innerHTML = objectif === "chomage" ? lien("Et ensuite ? Votre retraite et votre épargne") : "";
     $("ensuiteRetraite").innerHTML = objectif === "retraite" ? lien("Voir tout le parcours : chômage, revenus et épargne") : "";
-    const syn = $("sSynthese");
+    const syn = document.querySelector("#sBudget .bandeau");
     let e = syn.querySelector(".ensuite");
     if (objectif === "indemnite") { if (!e) syn.insertAdjacentHTML("beforeend", `<a href="#" class="ensuite" data-parcours style="background:rgba(255,255,255,.08);color:#fff">Et ensuite ? Chômage, retraite et épargne</a>`); }
     else if (e) e.remove();
