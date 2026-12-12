@@ -34,6 +34,10 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - `tests/` : cas de référence. `npm test` doit passer avant toute mise en ligne.
 - `.github/workflows/publier.yml` : à chaque envoi sur `main`, tests, construction et publication sur GitHub Pages.
 
+## Veille
+
+Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et retraite de `src/parametres.js`. Rien de changé : met à jour les dates de vérification et publie. Changement : branche + pull request, rien publié sans validation. Vérification impossible : alerte.
+
 ## État
 
 - 12/12/2026 : test décisif réussi, les règles officielles tournent dans le navigateur (62 ms, 240 Ko compressé).

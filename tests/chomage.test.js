@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { droitsChomage, allocationJournaliere } from "../src/chomage.js";
-import { CHOMAGE } from "../src/parametres.js";
+import { CHOMAGE, RETRAITE } from "../src/parametres.js";
 
 const base = { motif: "personnel", naissance: "1980-01-01", entree: "2015-01-01", finContrat: "2025-12-31", salaireAnnuel: 36500 };
 
@@ -78,7 +78,7 @@ test("Démission : pas d'indemnisation", () => {
 test("Paramètres revérifiés depuis moins de 6 mois (sinon : avertissement)", () => {
   const limite = new Date();
   limite.setMonth(limite.getMonth() - 6);
-  const anciens = Object.entries(CHOMAGE).filter(([, p]) => new Date(p.verifie) < limite).map(([k]) => k);
-  if (anciens.length) console.log(`::warning::Paramètres chômage à revérifier : ${anciens.join(", ")}`);
+  const anciens = Object.entries({ ...CHOMAGE, ...RETRAITE }).filter(([, p]) => new Date(p.verifie) < limite).map(([k]) => k);
+  if (anciens.length) console.log(`::warning::Paramètres chômage ou retraite à revérifier : ${anciens.join(", ")}`);
   assert.ok(true);
 });
