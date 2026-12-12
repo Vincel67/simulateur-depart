@@ -165,3 +165,33 @@ test("Chômage arrêté à 67 ans (taux plein automatique) : née le 01/03/1960 
   const r = simulerComplet({ ...base, motif: "rupture-conventionnelle", naissance: "1960-03-01", entree: "2000-01-04", notification: "2026-09-30", salaireReference: 4000 });
   assert.equal(r.chomage.fin, "2027-02-28");
 });
+
+// ---------- Lot B : dispense de préavis, reprise d'emploi ----------
+test("Dispense demandée par le salarié, départ le jour de la notification : préavis non payé, 12 ans 6 mois → 13 333,33 €", () => {
+  const r = simulerComplet({ ...base, entree: "2013-07-01", notification: "2026-01-01", salaireReference: 4000, dispense: "salarie" });
+  assert.equal(r.finContrat, "2026-01-01");
+  assert.equal(r.compensatrice, 0);
+  proche(montant(r), 13333.33, "indemnité");
+});
+
+test("Dispense à l'initiative de l'employeur : préavis payé (2 × 4 000 €), date de fin inchangée", () => {
+  const r = simulerComplet({ ...base, entree: "2013-07-01", notification: "2026-01-01", salaireReference: 4000, dispense: "employeur" });
+  assert.equal(r.finContrat, "2026-03-01");
+  assert.equal(r.compensatrice, 8000);
+});
+
+const avecReprise = (salaireRepris, x = {}) => simuler({ motif: "personnel", naissance: "1981-03-01", entree: "2014-01-01", notification: "2026-01-01", salaireReference: 4000, salaireAnnuel: 48000, reprise: { date: "2026-06-01", salaireAnnuel: salaireRepris * 12 }, ...x }).chomage;
+
+test("Reprise à 2 000 € brut : juin = 74,96 × 30 − 70 % × 2 000 = 848,80 € → 11 jours consommés, 824,56 € versés", () => {
+  const c = avecReprise(2000);
+  const juin = c.periodes.find((p) => p.cumul && p.du === "2026-06-01");
+  proche(juin.brut * juin.jours, 824.56, "allocation de juin");
+  assert.equal(juin.joursConsommes, 11);
+  assert.ok(c.duree <= 548, "jamais plus que les droits ouverts");
+});
+
+test("Reprise mieux payée que l'ancien salaire : plus d'allocation, droits conservés", () => {
+  const c = avecReprise(5000);
+  assert.equal(c.periodes.filter((p) => p.cumul).length, 0);
+  assert.ok(c.reliquatJours > 400, `reliquat ${c.reliquatJours}`);
+});

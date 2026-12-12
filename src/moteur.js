@@ -4,7 +4,7 @@
 // vérifiées le 12/12/2026 contre les cas de référence de tests/.
 import modelesSocial from "@socialgouv/modeles-social";
 import { ajouterMois, ajouterJours, moisEntiers } from "./dates.js";
-import { droitsChomage, arreterALaReprise } from "./chomage.js";
+import { droitsChomage, arreterALaReprise, cumulAvecReprise } from "./chomage.js";
 import { estimerRetraite } from "./retraite.js";
 import { construireFrise } from "./trajectoire.js";
 import { indemniteNette } from "./fiscal-rupture.js";
@@ -336,15 +336,25 @@ function simulerRupture(e) {
   const base = { ...e, reponses };
   const notes = [];
   const question = (etape, r, extra = {}) => ({ statut: "question", etape, question: r.question, auto: r.auto, ...extra });
+  // Dispense de préavis : à l'initiative de l'employeur (préavis payé, date de fin inchangée, L1234-5) ou à la
+  // demande du salarié acceptée par l'employeur (préavis non payé, contrat rompu à la date de départ convenue).
+  const dispense = e.dispense ?? (e.preavisNonEffectue ? "employeur" : null);
+  const departConvenu = (finPreavisDate) => {
+    const d = e.dateDepart && e.dateDepart >= e.notification ? e.dateDepart : e.notification;
+    return d < finPreavisDate ? d : finPreavisDate;
+  };
+  const NOTE_DISPENSE_SALARIE = "Dispense demandée par vous : le préavis n'est pas payé et le contrat s'arrête à la date de départ convenue.";
 
   // Démission : préavis de démission, pas d'indemnité.
   if (motif === "demission") {
     const p = preavisDemission(base);
     if (p.statut === "question") return question("préavis", p);
-    const finContrat = finPreavis(e.notification, p.duree, p.unite);
+    const finPreavisDate = finPreavis(e.notification, p.duree, p.unite);
     if (!p.duree) notes.push("Le Code du travail ne fixe pas de préavis de démission : la durée dépend de la convention, du contrat de travail ou des usages. Vérifiez votre contrat.");
-    if (e.preavisNonEffectue) notes.push("Une dispense de préavis demandée par le salarié et acceptée par l'employeur n'est pas payée.");
-    return { statut: "resultat", motif, preavis: { ...p, effectue: true }, finContrat, indemnite: null, compensatrice: 0, versementFranceTravail: 0, notes, auto: p.auto };
+    let finContrat = finPreavisDate, compensatrice = 0;
+    if (dispense === "salarie") { finContrat = departConvenu(finPreavisDate); notes.push(NOTE_DISPENSE_SALARIE); }
+    else if (dispense === "employeur") compensatrice = arrondi(enMois(p) * e.salaireReference);
+    return { statut: "resultat", motif, preavis: { ...p, effectue: !dispense }, finContrat, indemnite: null, compensatrice, versementFranceTravail: 0, notes, auto: p.auto };
   }
 
   // Rupture conventionnelle : pas de préavis, indemnité spécifique minimale.
@@ -376,7 +386,7 @@ function simulerRupture(e) {
   let sortieIndemnite = finPreavisDate;
   let compensatrice = 0;
   let versementFranceTravail = 0;
-  let effectue = !e.preavisNonEffectue;
+  let effectue = !dispense;
 
   if (motif === "inaptitude-non-pro") {
     finContrat = e.notification;
@@ -402,8 +412,12 @@ function simulerRupture(e) {
       notes.push("Moins d'un an d'ancienneté : le préavis vous est payé et vous relevez de l'assurance chômage classique.");
     }
     notes.push("Le CSP est prolongé d'année en année ; vérifiez qu'il est toujours en vigueur à votre date de rupture.");
-  } else if (e.preavisNonEffectue) {
+  } else if (dispense === "employeur") {
     compensatrice = arrondi(mois * e.salaireReference);
+  } else if (dispense === "salarie") {
+    finContrat = departConvenu(finPreavisDate);
+    sortieIndemnite = finContrat;
+    notes.push(NOTE_DISPENSE_SALARIE);
   }
 
   const i = indemniteLicenciement({
@@ -474,10 +488,13 @@ export function simuler(e) {
   // permettant une retraite à taux plein (au plus tard 67 ans). Vérifié le 12/12/2026.
   const date67 = e.naissance ? dateDepart(e.naissance, [PARAM_RETRAITE.ageTauxPlein.valeur, 0]) : null;
   const chomageBorne = date67 ? arreterALaReprise(chomageComplet, date67, "Allocation arrêtée à 67 ans, âge du taux plein automatique.") : chomageComplet;
-  const chomage = reprise ? arreterALaReprise(chomageBorne, reprise.date) : chomageBorne;
+  // Avec une reprise : cumul partiel pour les revenus ; la retraite compte le chômage jusqu'à la reprise seulement
+  // (le nouvel emploi apporte ses propres trimestres et points).
+  const chomage = reprise ? cumulAvecReprise(chomageBorne, reprise, date67) : chomageBorne;
+  const chomageRetraite = reprise ? arreterALaReprise(chomageBorne, reprise.date) : chomageBorne;
   // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
   const retraite = e.retraite && e.naissance
-    ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomage)
+    ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomageRetraite)
     : null;
   // Net de l'indemnité. En rupture conventionnelle, tout est soumis si une pension de base est déjà possible
   // à la date de rupture (âge légal ou carrière longue estimée).

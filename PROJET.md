@@ -121,3 +121,10 @@ Restent ouverts :
 - Réforme 2027 des indemnités (plafond unique de 1 PASS) : à intégrer dès la promulgation de la loi de finances.
 - Syntec cadre au-delà de 36 ans d'ancienneté : plafond de 12 mois cité par certains guides, absent des règles officielles ; à confirmer sur le texte de Légifrance.
 - Chômage : arrêt plus tôt quand tous les trimestres sont acquis à l'âge légal (non modélisé) ; cumul et reliquat en cas de reprise (lot B).
+
+## Lot B de l'audit (12/12/2026, branche lot-b)
+
+- Dispense de préavis : à l'initiative de l'employeur (payé, fin inchangée) ou à la demande du salarié (non payé, contrat rompu à la date de départ convenue, ancienneté arrêtée à cette date), y compris en démission.
+- Reprise d'emploi : cumul partiel (allocation − 70 % du salaire brut repris, total plafonné à SJR × 30,42), jours consommés au prorata, droits restants conservés et affichés ; avec un CSP, allocation suspendue. La retraite compte le chômage jusqu'à la reprise seulement.
+- Contrôle de fraîcheur des paramètres bloquant au-delà de 9 mois (avertissement dès 6 mois).
+- 94 tests.
