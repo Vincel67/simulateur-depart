@@ -15,7 +15,9 @@ const nombre = (t) => {
 };
 const dateIso = (t) => { const m = String(t).match(DATE); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
 const sansAccent = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const cellules = (ligne) => ligne.split(" | ").map((c) => c.trim()).filter((c) => c && c !== ":");
+const cellules = (ligne) => ligne.split(" | ").map((c) => c.trim().replace(/\s*:$/, "")).filter((c) => c && c !== ":");
+const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+const dernierJour = (a, m) => new Date(Date.UTC(a, m, 0)).getUTCDate();
 
 /** Valeur numérique qui suit l'intitulé dans la ligne : la première, ou la dernière si `derniere`. */
 function apres(cell, i, { derniere = false } = {}) {
@@ -34,6 +36,7 @@ function apres(cell, i, { derniere = false } = {}) {
  */
 export function lireBulletin(lignes) {
   const r = {};
+  let ligneMensuelle = null, conges = false;
   for (const ligne of lignes) {
     const cell = cellules(ligne);
     const texte = sansAccent(ligne);
@@ -41,6 +44,12 @@ export function lireBulletin(lignes) {
     if (!r.periode) {
       const m = ligne.match(/(?:du|période du)\s+(\d{2}[-/.]\d{2}[-/.]\d{4})\s+au\s+(\d{2}[-/.]\d{2}[-/.]\d{4})/i);
       if (m) r.periode = { debut: dateIso(m[1]), fin: dateIso(m[2]) };
+      // « Période : Novembre 2026 »
+      const t = sansAccent(ligne).match(/periode\s*:?\s*\|?\s*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+(\d{4})/);
+      if (!r.periode && t) {
+        const mm = MOIS.indexOf(t[1]) + 1, a = Number(t[2]), m2 = String(mm).padStart(2, "0");
+        r.periode = { debut: `${a}-${m2}-01`, fin: `${a}-${m2}-${dernierJour(a, mm)}` };
+      }
     }
     if (!r.convention) {
       const m = ligne.match(/convention collective\s*(?:nationale)?\s*:?\s*\|?\s*([^|]+)/i);
@@ -51,7 +60,7 @@ export function lireBulletin(lignes) {
     cell.forEach((c, i) => {
       const s = sansAccent(c);
       // Date d'entrée (ou d'ancienneté).
-      if (!r.dateEntree && /^(date d'entree|entree le|date d'anciennete|anciennete au)\b/.test(s)) {
+      if (!r.dateEntree && /^(date d'entree|entree le|entree|date d'anciennete|anciennete au)$/.test(s)) {
         const d = cell.slice(i, i + 3).map(dateIso).find(Boolean);
         if (d) r.dateEntree = d;
       }
@@ -60,6 +69,12 @@ export function lireBulletin(lignes) {
         r.classification = `${c} : ${cell[i + 1]}`;
       }
       if (!r.emploi && /^(emploi|poste|fonction|qualification)$/.test(s) && cell[i + 1]) r.emploi = cell[i + 1];
+      // Statut : cadre ou non.
+      if (r.cadre == null && /^(statut|statut professionnel|categorie)$/.test(s) && cell[i + 1]) {
+        const v = sansAccent(cell[i + 1]);
+        if (/cadre/.test(v) && !/non.cadre/.test(v)) r.cadre = true;
+        else if (/employe|ouvrier|technicien|agent de maitrise|etam|non.cadre/.test(v)) r.cadre = false;
+      }
 
       // Salaire de base mensuel : montant de la ligne (dernier nombre).
       if (r.salaireBase == null && /^(salaire de base|salaire forfaitaire|salaire mensuel|appointements|traitement de base|salaire etp)\b/.test(s)) {
@@ -84,10 +99,32 @@ export function lireBulletin(lignes) {
       if (r.cet == null && /^(cet|compte epargne temps|solde cet)$/.test(s)) r.cet = apres(cell, i);
     });
 
-    // Taux de prélèvement à la source : pourcentage sur la ligne d'impôt.
+    // Taux de prélèvement à la source : pourcentage sur la ligne d'impôt, sinon colonne « taux » (base, taux, montant).
     if (r.tauxPas == null && /preleve a la source|prelevement a la source/.test(texte) && !/cumul/.test(texte)) {
       const p = ligne.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*%/);
+      const nums = cell.map(nombre).filter((n) => n != null);
       if (p) r.tauxPas = Number(p[1].replace(",", "."));
+      else if (nums.length === 3 && nums[1] >= 0 && nums[1] <= 60) r.tauxPas = nums[1];
+    }
+    // Apprentissage : hors du champ du simulateur.
+    if (/\bapprenti/.test(texte)) r.apprenti = true;
+    // Cumuls en tableau : ligne « Mensuel » (brut du mois repéré), puis ligne « Annuel » ou « Cumul » au même rang.
+    const premier = sansAccent(cell[0] ?? "");
+    if (/^(mensuel|mois|periode)$/.test(premier) && r.brutMois != null) {
+      const k = cell.findIndex((c) => nombre(c) === r.brutMois);
+      if (k > 0) ligneMensuelle = k;
+    }
+    if (ligneMensuelle && /^(annuel|cumul|cumuls|cumul annuel|annee)$/.test(premier) && r.brutCumul == null) {
+      const n = nombre(cell[ligneMensuelle] ?? "");
+      if (n > r.brutMois) r.brutCumul = n;
+    }
+    // Congés en tableau : « Congés N-1 | Congés N » puis « Solde | x | y ».
+    if (/conges n-1/.test(texte)) conges = true;
+    if (conges && premier === "solde") {
+      const nums = cell.slice(1).map(nombre).filter((n) => n != null);
+      if (nums.length >= 1 && r.cpAcquis == null) r.cpAcquis = nums[0];
+      if (nums.length >= 2 && r.cpEnCours == null) r.cpEnCours = nums[1];
+      conges = false;
     }
     // Cadre : contribution APEC ou tranche 2 de retraite complémentaire.
     if (r.cadre == null && /\bapec\b|\bagirc\b(?!-arrco)/.test(texte)) r.cadre = true;

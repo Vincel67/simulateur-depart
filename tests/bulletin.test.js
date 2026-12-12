@@ -51,3 +51,25 @@ test("Aucune donnée d'identité n'est extraite", () => {
   const b = lire("./bulletin-fictif-a.txt");
   assert.ok(!JSON.stringify(b).includes("rue de l'Exemple"));
 });
+
+test("Mise en page C (période en lettres, cumuls et congés en tableaux, taux sans %) : lue entièrement", () => {
+  const b = lire("./bulletin-fictif-c.txt");
+  assert.deepEqual(b.periode, { debut: "2026-03-01", fin: "2026-03-31" });
+  assert.equal(b.dateEntree, "2020-05-02");
+  assert.equal(b.cadre, false);
+  assert.equal(b.salaireBase, 2275.05);
+  assert.equal(b.brutMois, 2475.05);
+  assert.equal(b.brutCumul, 7025.15);
+  assert.equal(b.tauxPas, 2.5);
+  assert.equal(b.cpAcquis, 15);
+  assert.equal(b.cpEnCours, 17.5);
+  assert.equal(b.apprenti, undefined);
+  assert.equal(conventionDuBulletin(b, CONVENTIONS), 2216);
+  // Salaire annuel : 7 025,15 + 9 × 2 275,05 = 27 500,60 €.
+  assert.equal(valeursDuBulletin(b).salaireAnnuel, 27501);
+});
+
+test("Apprentissage repéré (hors champ du simulateur)", () => {
+  const b = lireBulletin(["Emploi : | APPRENTI VENDEUR", "Salaire de base (53 %) | 151.67 | 6.30 | 955.50"]);
+  assert.equal(b.apprenti, true);
+});

@@ -530,6 +530,7 @@
       mettre("conges", v.joursConges, `${String(v.joursConges).replace(".", ",")} jours de congés et de CET`);
       const mois = b.periode?.fin ? moisAn(b.periode.fin) : "";
       etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
+        + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
         + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
       majAnnuel(); majNet();
     } catch (err) {

@@ -1,0 +1,21 @@
+BULLETIN DE PAIE
+Période : | Mars 2026
+Emploi : | VENDEUR
+Statut professionnel : | Employé
+Entrée : | 02/05/2020
+Ancienneté : | 5 ans et 10 mois
+Convention collective : | Commerce de détail et de gros à prédominance alimentaire
+Eléments de paie | Base | Taux | A déduire | A payer | Charges patronales
+Salaire de base | 151.67 | 15.0000 | 2 275.05
+Prime de fin d'année | 200.00
+Salaire brut | 2 475.05
+Net à payer avant impôt sur le revenu | 1 930.00
+Impôt sur le revenu prélevé à la source - PAS | 1 980.00 | 2.5000 | 49.50
+Taux personnalisé
+Heures | Heures suppl. | Brut | Plafond S.S. | Net imposable | Ch. patronales | Coût Global | Total versé | Allègements
+Mensuel | 151.67 | 2 475.05 | 4 005.00 | 1 980.00 | 600.00 | 3 075.05 | 3 075.05 | 300.00
+Annuel | 455.01 | 7 025.15 | 12 015.00 | 5 600.00 | 1 800.00 | 8 825.15 | 8 825.15 | 900.00
+Congés N-1 | Congés N
+Acquis | 25.00 | 17.50
+Pris | 10.00
+Solde | 15.00 | 17.50
