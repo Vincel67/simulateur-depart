@@ -222,7 +222,7 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 - Adresse de contact au nom de domaine (contact@…), à créer avec la réservation du domaine ; lien « Nous écrire » sans formulaire, adresse légèrement masquée (spam). Annonce du lancement à un correspondant seulement avec son consentement, noté (règle CNIL sur la prospection par email).
 - Mentions légales : éditeur non professionnel, identité pouvant être confiée à l'hébergeur seulement (LCEN, à vérifier) ; avec la micro-entreprise : nom, adresse, email, SIRET.
 - Fausses portes : « Mon rapport complet (PDF) » dans le panneau (étude complète), « Combien négocier ? » sous le résultat du départ. Au clic : message honnête (pas encore disponible, prix envisagé 29 €, paiement unique), événement compté.
-- Mesure d'audience GoatCounter (sans cookie) prête mais inactive : renseigner `window.MESURE.code` dans site/index.html avec le code du compte créé par le propriétaire. Événements : etude-<étude>, resultat-<étude>, continuer-<de>-vers-<vers>, porte-rapport, porte-negocier. Aucune saisie envoyée ; mention ajoutée dans « Sources et méthode ».
+- Mesure d'audience GoatCounter (sans cookie) : compte « maitrisersondepart » créé le 12/12/2026 (tableau de bord https://maitrisersondepart.goatcounter.com), code renseigné dans `window.MESURE.code` (site/index.html). Événements : etude-<étude>, resultat-<étude>, continuer-<de>-vers-<vers>, porte-rapport, porte-negocier. Aucune saisie envoyée ; mention ajoutée dans « Sources et méthode ».
 
 ## Reprise de la prochaine séance (état au 12/12/2026 soir)
 
