@@ -126,12 +126,22 @@
   .carte-budget table td { border-bottom-color: var(--nuit-trait); }
   .carte-budget .petit { color: var(--brume-2); }
   .carte-budget .rouge { color: var(--erreur-nuit); }
-  .curseur { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--nuit-trait); }
-  .curseur label { color: #fff; font-weight: 500; }
+  /* Curseur de date, dans « Votre départ » (fond blanc) */
+  .curseur { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--trait-clair); }
+  .curseur label { font-weight: 500; }
   .curseur .date { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .curseur input[type=range] { accent-color: var(--ciel); }
-  .curseur .bornes { display: flex; justify-content: space-between; align-items: center; color: var(--brume-2); font-size: 12px; margin-top: -4px; }
-  .curseur button.lien { color: var(--ciel); }
+  .curseur input[type=range] { accent-color: var(--marine); }
+  .curseur .bornes { display: flex; justify-content: space-between; align-items: center; color: var(--doux); font-size: 12px; margin-top: -4px; }
+  .mini-titre { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--pale); }
+  .pied-carte { margin-top: 18px; }
+  /* Continuer : autres études, saisies conservées */
+  .suite { display: grid; gap: 8px; margin-top: 16px; }
+  .suite p { margin: 0 0 2px; font-size: 13px; color: var(--brume-2); }
+  .suite button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 0; background: var(--nuit-3); color: #fff; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  .suite button::after { content: "›"; color: var(--ciel); font-size: 20px; }
+  .suite button.principale { background: #fff; color: var(--nuit); font-weight: 600; }
+  .suite button.principale::after { color: var(--nuit); }
+  .suite-bas { margin-top: 40px; padding: 22px 20px; border-radius: 22px; background: var(--nuit-2); }
   .manque { white-space: nowrap; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 22px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--nuit-trait); background: none; font: inherit; font-size: 15px; color: #fff; text-align: left; cursor: pointer; min-height: 44px; }
   .manque::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--vif); box-shadow: 0 0 0 4px rgba(10,132,255,.18); flex: none; }
   .manque span { margin-left: auto; color: var(--ciel); }
@@ -217,6 +227,7 @@
   .legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--doux); margin-top: 8px; }
   .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
+  .rouge { color: var(--erreur); }
   .def { border-bottom: 1px dotted currentColor; cursor: help; position: relative; outline: none; }
   .def:focus::after, .def:hover::after { content: attr(data-def); position: absolute; left: 0; top: 130%; z-index: 20; width: min(280px, 78vw); background: var(--nuit); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 10px 12px; border-radius: 12px; box-shadow: 0 8px 24px rgba(7,24,47,.25); white-space: normal; text-align: left; }
   tr.choisissable { cursor: pointer; }
@@ -236,7 +247,27 @@
   @media (min-width: 1000px) {
     .page { max-width: 1180px; }
     .mise-en-page { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
-    aside.colonne-budget { grid-column: 2; grid-row: 1; margin: 24px 0 0; padding: 0; background: none; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto !important; border-radius: 28px; }
+    /* Panneau : hauteur de l'écran, sans défilement sur la plupart des écrans ; contenus resserrés. */
+    aside.colonne-budget { grid-column: 2; grid-row: 1; margin: 16px 0 0; padding: 0; background: none; position: sticky; top: 72px; max-height: calc(100vh - 104px); overflow-y: auto !important; border-radius: 28px; scrollbar-width: thin; }
+    .carte-budget { min-height: calc(100vh - 104px); display: flex; flex-direction: column; padding: 20px 22px 18px; }
+    .pied-carte { margin-top: auto; padding-top: 14px; }
+    #titreBudget { font-size: 24px; margin-top: 8px; }
+    #sousTitre { font-size: 14.5px; margin-top: 6px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+    .kpi { position: relative; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; }
+    .kpi > div { display: contents; }
+    .kpi small { order: 1; font-size: 12.5px; }
+    .kpi > i:not(.sans-pastille) ~ div small { padding-right: 12px; }
+    .kpi strong { order: 2; font-size: 19px; }
+    .kpi em { order: 3; font-size: 11.5px; }
+    .kpi > i { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; }
+    .note-kpis { grid-column: 1 / -1; margin-top: 0; }
+    .frise { margin-top: 16px; }
+    .legende-bande { margin-top: 8px; gap: 0; font-size: 12.5px; }
+    .legende-bande button, .legende-bande .ligne-depenses { min-height: 24px; }
+    .mini-titre { margin-top: 14px; }
+    .suite { margin-top: 12px; }
+    .suite button { min-height: 42px; font-size: 14px; }
     .colonne-saisie { grid-column: 1; grid-row: 1; }
     #miniBudget { display: none !important; }
   }
@@ -254,10 +285,9 @@
 
   <section class="accueil" id="accueil">
     <h1>Pouvez-vous vous permettre de partir&nbsp;?</h1>
-    <p class="accroche">Indemnité, chômage, retraite. Mois par mois, jusqu'au bout.</p>
+    <p class="accroche">Indemnité, chômage, retraite, budget.<br>Mois par mois, jusqu'au bout.</p>
     <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
       <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
-      <p class="sous-cta">Indemnité, chômage, retraite et épargne, mois par mois.</p>
       <p class="ou">Ou seulement&nbsp;:</p>
       <div class="limitees">
         <button type="button" data-objectif="indemnite">Mon indemnité de départ</button>
@@ -272,12 +302,11 @@
   <div id="parcours">
     <div class="haut-collant" id="hautCollant" hidden>
       <nav class="reperes" id="reperes" aria-label="Étapes">
-        <a href="#sBudget" data-s="sBudget">Budget</a>
         <a href="#sContrat" data-s="sContrat">Contrat</a>
         <a href="#sDepart" data-s="sDepart">Départ</a>
         <a href="#sChomage" data-s="sChomage">Chômage</a>
         <a href="#sRetraite" data-s="sRetraite">Retraite</a>
-        <a href="#sRevenus" data-s="sRevenus">Détail</a>
+        <a href="#sEpargne" data-s="sEpargne">Épargne</a>
       </nav>
       <button type="button" id="miniBudget" hidden aria-label="Revenir au budget"><span class="bande" id="miniBande" aria-hidden="true"></span><span id="miniTexte"></span></button>
     </div>
@@ -295,26 +324,17 @@
           <div class="legende-bande" id="legendeBande"></div>
           <p id="bandeInfo" hidden></p>
         </div>
-        <p class="phrase" id="phrase"></p>
         <div id="blocEpargne" hidden>
-          <h3>Votre épargne tient-elle&nbsp;?</h3>
-          <div class="grille deux">
-            <label>Épargne disponible (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal" placeholder="Par exemple 40 000"></label>
-            <label>Votre part des dépenses du foyer, par mois (€) <input type="number" id="depenses" min="0" step="any" inputmode="decimal" placeholder="Par exemple 2 500"></label>
-          </div>
-          <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:160px;display:block;margin-top:16px"></svg>
+          <p class="mini-titre">Votre épargne</p>
+          <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:150px;display:block"></svg>
           <div id="resultatCapital"></div>
         </div>
         <!-- Emplacement réservé aux futures offres (tests d'intention) -->
         <div id="offres"></div>
-        <div class="curseur" id="bandeauBas" hidden>
-          <label for="curseurDate">Tester une autre date de notification</label>
-          <div class="date" id="curseurLibelle"></div>
-          <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
-          <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
-          <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir">↺ revenir</button></div>
-        </div>
+        <div class="pied-carte">
         <button type="button" class="manque" id="manque" hidden></button>
+        <div class="suite" id="suite" hidden></div>
+        </div>
       </div>
     </aside>
     <div class="colonne-saisie">
@@ -380,6 +400,13 @@
       </details>
       <div id="questions"></div>
       <div id="resultatDepart"></div>
+        <div class="curseur" id="bandeauBas" hidden>
+          <label for="curseurDate">Tester une autre date de notification</label>
+          <div class="date" id="curseurLibelle"></div>
+          <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
+          <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
+          <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir">↺ revenir</button></div>
+        </div>
     </section>
 
     <!-- 3. Chômage -->
@@ -395,7 +422,7 @@
         </div>
         <p class="petit">Le chômage s'arrête ou diminue à cette date. La retraite tient compte du nouveau salaire.</p>
       </details>
-      <div id="ensuiteChomage"></div>
+
     </section>
 
     <!-- 4. Retraite -->
@@ -428,13 +455,25 @@
           <select id="benef"><option value="tous">Je les ai tous (en général la mère)</option><option value="partiel">Partagés avec l'autre parent</option><option value="non">L'autre parent les a tous</option></select></label>
       </div>
       <div id="resultatRetraite"></div>
-      <div id="ensuiteRetraite"></div>
+
     </section>
 
-    <!-- 5. Revenus et épargne -->
+    <!-- 5. Épargne -->
+    <section class="bloc" id="sEpargne" hidden>
+      <p class="etape">Étape 5</p>
+      <h2>Votre épargne</h2>
+      <p class="intro">Pour savoir jusqu'à quand elle tient.</p>
+      <div class="grille deux" style="margin-top:22px">
+        <label>Épargne disponible (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal" placeholder="Par exemple 40 000"></label>
+        <label>Votre part des dépenses du foyer, par mois (€) <input type="number" id="depenses" min="0" step="any" inputmode="decimal" placeholder="Par exemple 2 500"></label>
+      </div>
+    </section>
+
+    <!-- 6. Le détail -->
     <section class="bloc" id="sRevenus" hidden>
       <p class="etape">Le détail</p>
       <h2>Vos revenus, mois par mois</h2>
+      <p class="phrase" id="phrase"></p>
       <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:200px;display:block;margin-top:22px"></svg>
       <div class="legende" id="legende"></div>
       <div class="grille deux" style="margin-top:26px">
@@ -456,6 +495,7 @@
       <div id="comparaison"></div>
       <details><summary>Année par année</summary><div id="tableAnnees" class="tableau-defile"></div></details>
     </section>
+    <div class="suite suite-bas" id="suiteBas" hidden></div>
     </div>
     </div>
   </div>
@@ -518,13 +558,12 @@
 
   // ---------- Objectif choisi à l'accueil ----------
   const SECTIONS = { indemnite: ["sBudget", "sContrat", "sDepart"], chomage: ["sBudget", "sContrat", "sDepart", "sChomage"],
-    retraite: ["sBudget", "sContrat", "sDepart", "sRetraite"], parcours: ["sBudget", "sContrat", "sDepart", "sChomage", "sRetraite", "sRevenus"] };
+    retraite: ["sBudget", "sContrat", "sDepart", "sRetraite"], parcours: ["sBudget", "sContrat", "sDepart", "sChomage", "sRetraite", "sEpargne", "sRevenus"] };
   let objectif = null;
   function choisirObjectif(o, defiler = true) {
     objectif = o;
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
-    document.querySelector('#reperes a[data-s="sBudget"]').textContent = o === "parcours" ? "Budget" : "Résumé";
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
     $("objectifChoisi").innerHTML = `Objectif : <b>${libelles[o]}</b> <button type="button" class="lien" id="changerObjectif">changer</button>`;
     $("objectifChoisi").hidden = true; // une seule entrée (« Faire le calcul ») : rien à rappeler
@@ -769,7 +808,7 @@
     if (r && r.statut === "erreur") { $("questions").innerHTML = ""; $("resultatDepart").innerHTML = `<p style="margin-top:14px"><span class="pastille alerte">À corriger</span> ${esc(r.message)}</p>`; }
     else if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
     else $("questions").innerHTML = reponses.length ? `<div class="petit" style="margin-top:14px">Vos réponses sur la convention :</div>${listeReponses()}` : "";
-    for (const s of ["sChomage", "sRetraite", "sRevenus"]) montrer(s, resultat);
+    for (const s of ["sChomage", "sRetraite", "sEpargne", "sRevenus"]) montrer(s, resultat);
     $("sBudget").hidden = false;
     if (resultat) {
       afficherDepart(r);
@@ -780,7 +819,7 @@
       afficherSynthese(r, f);
       afficherBudget(f);
       if (SECTIONS[objectif].includes("sRevenus")) afficherRevenus(f);
-      afficherEnsuite();
+      afficherSuite();
     } else budgetVide(!ok ? "Commencez par votre contrat : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
       : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
@@ -806,7 +845,7 @@
     if (erreur) manques.push($("entree"));
     if (r && r.statut === "question") manques.push($("questions"));
     if (r && r.statut === "resultat" && SECTIONS[objectif].includes("sRetraite") && (!modeRetraite || (modeRetraite === "pdf" && !releveImporte))) manques.push($("sRetraite"));
-    const epargneVisible = !$("blocEpargne").hidden && objectif === "parcours";
+    const epargneVisible = !$("sEpargne").hidden;
     for (const id of ["epargne", "depenses"]) {
       const l = $(id).closest("label"), vide = epargneVisible && !$(id).value;
       l.classList.toggle("a-completer", vide);
@@ -828,7 +867,7 @@
       const id = a.dataset.s;
       a.hidden = !SECTIONS[objectif].includes(id);
       a.classList.toggle("inactif", $(id).hidden);
-      const fait = id === "sBudget" ? resultat && (objectif !== "parcours" || !!optionsFrise().capital) : id === "sContrat" ? contratComplet() : id === "sDepart" || id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
+      const fait = id === "sEpargne" ? resultat && !!num("epargne") && !!num("depenses") : id === "sBudget" ? resultat : id === "sContrat" ? contratComplet() : id === "sDepart" || id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
       a.classList.toggle("fait", !!fait);
       a.classList.remove("courant");
     });
@@ -971,7 +1010,7 @@
     $("sousTitre").textContent = sous; $("sousTitre").hidden = !sous;
     // Lignes de chiffres : la pastille de couleur renvoie au bloc du graphe.
     const kpi = (titre, val, sous, ph) => `<div class="kpi">${ph ? `<i class="ph-${ph}"></i>` : `<i class="sans-pastille"></i>`}<div><small>${titre}</small><em>${sous}</em></div><strong>${val}</strong></div>`;
-    let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}une fois, le ${court(r.finContrat)}` : "non due");
+    let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}le ${court(r.finContrat)}` : "non due");
     k += c && c.statut === "indemnise" ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
     k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
     // Études limitées : le tableau de bord ne montre que ce qui a été demandé.
@@ -1082,8 +1121,20 @@
   }
   const HACHURE = `<pattern id="hachure" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#18335e"/><rect width="2.5" height="6" fill="#4a6590"/></pattern>`;
   let phaseChoisie = null;
+  // Sur ordinateur, les deux graphes se partagent la hauteur restante de l'écran pour que le panneau tienne sans défiler.
+  let hEscalier = 200, hCapital = 150;
+  function ajusterHauteurs() {
+    if (window.innerWidth < 1000) { hEscalier = 200; hCapital = 150; }
+    else {
+      const reste = window.innerHeight - 104 - 520 - (objectif === "parcours" ? 0 : 120);
+      const avecEpargne = objectif === "parcours" && optionsFrise().capital;
+      hEscalier = Math.round(Math.max(110, Math.min(200, avecEpargne ? reste * .55 : reste)));
+      hCapital = Math.round(Math.max(90, Math.min(160, reste * .45)));
+    }
+    $("escalier").style.height = hEscalier + "px"; $("graphCapital").style.height = hCapital + "px";
+  }
   function dessinerEscalier(s) {
-    const svg = $("escalier"), W = svg.clientWidth || 400, H = 200, haut = 26, bas = 24, base = H - bas;
+    const svg = $("escalier"), W = svg.clientWidth || 400, H = hEscalier, haut = 26, bas = 24, base = H - bas;
     const P = phases(s), M = marches(s, P), debut = P[0].du, fin = P[P.length - 1].au, ax = axe(debut, fin, W);
     const o = optionsFrise(), dep = o.capital ? o.capital.depenses : 0, depR = o.capital && o.capital.depensesRetraite;
     const max = Math.max(1, ...M.map((m) => m.montant), dep || 0, depR || 0) * 1.1;
@@ -1168,13 +1219,14 @@
     if (!s || s.statut !== "resultat") return;
     derniereFrise = s;
     $("blocEpargne").hidden = objectif !== "parcours"; $("bandeauBas").hidden = false;
+    ajusterHauteurs();
     $("frise").hidden = !["parcours", "chomage"].includes(objectif);
     dessinerEscalier(s); graphCapital(s); chiffres(s);
   }
   // Tableau de bord vide : phrase d'invitation et graphe fantôme.
   function budgetVide(message) {
     derniereFrise = null; phaseChoisie = null;
-    $("blocEpargne").hidden = objectif !== "parcours" || (!$("epargne").value && !$("depenses").value); $("bandeauBas").hidden = true;
+    $("blocEpargne").hidden = true; $("bandeauBas").hidden = true; $("suite").hidden = true; $("suiteBas").hidden = true;
     $("frise").hidden = !["parcours", "chomage"].includes(objectif); $("phrase").hidden = true;
     $("titreBudget").textContent = "Votre budget apparaîtra ici.";
     $("sousTitre").hidden = false; $("sousTitre").textContent = message;
@@ -1199,9 +1251,15 @@
     const m = $("miniBudget"), f = derniereFrise && derniereFrise.frise;
     if (!resultat || !f || budgetVisible || window.innerWidth >= 1000) { m.hidden = true; return; }
     m.hidden = false;
-    $("miniBande").innerHTML = phases(derniereFrise).map((p) => `<span class="ph-${p.type}" style="flex:${Moteur.joursEntre(p.du, p.au)} 1 0"></span>`).join("");
-    const k = f.capital;
-    $("miniTexte").innerHTML = k ? (k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>` : `Épargne : <b>elle tient</b>`)
+    const avecBande = objectif === "parcours" || objectif === "chomage";
+    $("miniBande").hidden = !avecBande;
+    $("miniBande").innerHTML = avecBande ? phases(derniereFrise).map((p) => `<span class="ph-${p.type}" style="flex:${Moteur.joursEntre(p.du, p.au)} 1 0"></span>`).join("") : "";
+    const k = f.capital, r = derniereFrise.simulation, c = r.chomage, d = derniereFrise.depart;
+    const net = (x) => f.chiffres.avantImpot ? x : Moteur.apresImpot(x, optionsFrise());
+    $("miniTexte").innerHTML = objectif === "indemnite" ? `Indemnité : <b>${e0(r.indemniteNette ? r.indemniteNette.net : 0)}</b> net`
+      : objectif === "chomage" ? (c && c.statut === "indemnise" ? `Chômage : <b>${e0(net(c.periodes[0].mensuelNet))}</b> par mois` : "Pas d'allocation chômage")
+      : objectif === "retraite" ? (d && d.pension ? `Retraite : <b>${e0(net(d.pension))}</b> par mois` : "Retraite à estimer")
+      : k ? (k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>` : `Épargne : <b>elle tient</b>`)
       : `<b>${duree(Moteur.joursParType(phases(derniereFrise)).sans || 0)}</b> sans revenu avant la retraite`;
   }
   $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
@@ -1234,7 +1292,7 @@
   // Courbe de l'épargne, sur le même axe du temps que le graphe en escalier : bleu ciel au-dessus de zéro, rouge en dessous.
   function graphCapital(s) {
     const f = s.frise, svg = $("graphCapital"); svg.toggleAttribute("hidden", !f.capital); if (!f.capital) return;
-    const W = svg.clientWidth || 400, H = 160, haut = 18, bas = 24, ROUGE = "#ff8a80", CIEL = "#8fc1ff";
+    const W = svg.clientWidth || 400, H = hCapital, haut = 18, bas = 24, ROUGE = "#ff8a80", CIEL = "#8fc1ff";
     const P = phases(s), ax = axe(P[0].du, P[P.length - 1].au, W);
     // Point de départ : l'épargne saisie, aujourd'hui ; puis la valeur de fin de chaque mois.
     const pts = [[ax.x(aujourdHui), optionsFrise().capital.epargne]];
@@ -1260,14 +1318,14 @@
     let h = `<table><tr><td>Sans revenu${d ? " avant la retraite" : ""}, après le chômage</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
     if (J.differe) h += `<tr><td>Différé avant le chômage</td><td>${duree(J.differe)}</td></tr>`;
     h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${e0(c.totalJusquARetraite)}</td></tr><tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${e0(c.revenuMensuelMoyen)}</td></tr></table>`;
-    $("chiffres").innerHTML = h;
     let hc = "";
     if (kc) {
       const bas = Moteur.pointBas(f);
       hc = `<table style="margin-top:8px"><tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td class="${bas.montant < 0 ? "rouge" : ""}">${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td class="${kc.auDepart < 0 ? "rouge" : ""}">${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td class="${kc.final < 0 ? "rouge" : ""}">${e0(kc.final)}</td></tr>`
         + `<tr><td>Épargne épuisée</td><td>${kc.epuisement ? `<b class="rouge">${moisAn(kc.epuisement)}</b>` : "jamais"}</td></tr></table>`;
-    } else hc = `<p class="petit" style="margin-top:10px">Indiquez votre épargne et vos dépenses : vous saurez jusqu'à quand elle tient.</p>`;
-    $("resultatCapital").innerHTML = hc;
+    }
+    $("chiffres").innerHTML = h + hc;
+    $("resultatCapital").innerHTML = kc ? "" : `<button type="button" class="lien" style="color:var(--ciel);padding:0" onclick="document.getElementById('sEpargne').scrollIntoView({behavior:'smooth'})">Indiquez votre épargne et vos dépenses (étape 5) ›</button>`;
   }
   function tableAnnees(f) {
     const an = {};
@@ -1306,20 +1364,23 @@
   }
 
   // ---------- Et ensuite ? ----------
-  function afficherEnsuite() {
-    const lien = (txt) => `<a href="#" class="ensuite" data-parcours>${txt}</a>`;
-    $("ensuiteChomage").innerHTML = objectif === "chomage" ? lien("Et ensuite ? Votre retraite et votre épargne") : "";
-    $("ensuiteRetraite").innerHTML = objectif === "retraite" ? lien("Voir tout le parcours : chômage, revenus et épargne") : "";
-    const syn = document.querySelector("#sBudget .carte-budget");
-    let e = syn.querySelector(".ensuite");
-    if (e) e.remove();
-    const suite = { indemnite: "Et ensuite ? Chômage, retraite et épargne", chomage: "Et ensuite ? Retraite et épargne", retraite: "Et ensuite ? Indemnité, chômage et épargne" }[objectif];
-    if (suite) $("kpis").insertAdjacentHTML("afterend", `<a href="#" class="ensuite" data-parcours>${suite}</a>`);
-    document.querySelectorAll("[data-parcours]").forEach((a) => a.onclick = (ev) => {
-      ev.preventDefault(); if (!modeRetraite) choisirModeRetraite("pdf", false);
-      choisirObjectif("parcours", false); setTimeout(() => $("sChomage").scrollIntoView({ behavior: "smooth" }), 60);
-    });
+  // ---------- Continuer : passer d'une étude limitée à une autre, ou à l'étude complète, sans rien ressaisir ----------
+  const LIBELLES_SUITE = { chomage: "Continuer avec mon allocation chômage", retraite: "Continuer avec ma retraite", parcours: "Faire l'étude complète" };
+  function afficherSuite() {
+    const autres = objectif === "parcours" ? [] : ["chomage", "retraite", "parcours"].filter((o) => o !== objectif);
+    const h = autres.length ? `<p>Vos réponses sont conservées.</p>` + autres.map((o) => `<button type="button" data-suite="${o}"${o === "parcours" ? ` class="principale"` : ""}>${LIBELLES_SUITE[o]}</button>`).join("") : "";
+    for (const id of ["suite", "suiteBas"]) { $(id).innerHTML = h; $(id).hidden = !h; }
+    document.querySelectorAll("[data-suite]").forEach((b) => b.onclick = () => continuer(b.dataset.suite));
   }
+  function continuer(o) {
+    const avant = new Set(SECTIONS[objectif].filter((id) => !$(id).hidden));
+    if ((o === "retraite" || o === "parcours") && !modeRetraite) choisirModeRetraite("pdf", false);
+    choisirObjectif(o, false);
+    // On amène l'utilisateur à la première section nouvelle (ce qui reste à remplir).
+    const nouvelle = SECTIONS[o].find((id) => !avant.has(id) && !$(id).hidden && id !== "sBudget");
+    setTimeout(() => $(nouvelle || "sBudget").scrollIntoView({ behavior: "smooth" }), 60);
+  }
+
 
   // ---------- Événements ----------
   let minuteur = null;
