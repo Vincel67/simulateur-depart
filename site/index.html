@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Simulateur de départ (version de test)</title>
+<style>
+  :root { --ink:#10231b; --mute:#55655d; --bg:#f6f8f7; --card:#fff; --acc:#0b7a4b; --warn:#fdecef; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .note { background:var(--warn); border-radius:10px; padding:10px 14px; font-size:14px; }
+  form { background:var(--card); border-radius:12px; padding:16px; display:grid; gap:14px; margin-top:16px; }
+  label { display:grid; gap:4px; font-weight:600; font-size:15px; }
+  input { font:inherit; padding:10px 12px; min-height:44px; border:1px solid #c8d3cd; border-radius:8px; }
+  .check { display:flex; gap:10px; align-items:center; font-weight:400; }
+  .check input { min-height:auto; width:22px; height:22px; }
+  #resultat { margin-top:16px; background:var(--card); border-radius:12px; padding:16px; }
+  .montant { font-size:32px; font-weight:800; color:var(--acc); }
+  footer { margin-top:24px; font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Indemnité légale de licenciement</h1>
+  <p class="note"><b>Version de test.</b> Calcul selon le Code du travail seul, sans convention collective. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
+
+  <form id="f" onsubmit="return false">
+    <label>Date d'entrée dans l'entreprise <input type="date" id="entree" value="2015-01-01" required></label>
+    <label>Date de fin du contrat <input type="date" id="sortie" value="2025-01-01" required></label>
+    <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required></label>
+    <label class="check"><input type="checkbox" id="inap"> Inaptitude d'origine professionnelle (accident du travail ou maladie professionnelle)</label>
+  </form>
+
+  <div id="resultat" aria-live="polite"></div>
+
+  <footer>Règles de calcul : <a href="https://github.com/SocialGouv/code-du-travail-numerique">Code du travail numérique</a> (ministère du Travail), licence Apache 2.0.</footer>
+</main>
+<script src="moteur.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const eur = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  function calculer() {
+    const out = $("resultat");
+    if (!$("entree").value || !$("sortie").value || !$("salaire").value) { out.textContent = "Remplis les trois champs."; return; }
+    try {
+      const r = Moteur.indemniteLegale({
+        entree: $("entree").value, sortie: $("sortie").value,
+        salaireReference: Number($("salaire").value), inaptitudePro: $("inap").checked,
+      });
+      if (r.statut === "resultat") out.innerHTML = `<div>Indemnité légale estimée</div><div class="montant">${eur(r.montant)}</div>`;
+      else if (r.statut === "non-due") out.innerHTML = `<b>Pas d'indemnité légale.</b> ${r.motif}`;
+      else out.textContent = "Calcul impossible avec ces données.";
+    } catch (e) { out.textContent = "Erreur de calcul : vérifie les dates."; }
+  }
+  $("f").addEventListener("input", calculer);
+  $("f").addEventListener("change", calculer);
+  calculer();
+</script>
+</body>
+</html>

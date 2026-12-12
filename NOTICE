@@ -1,0 +1,5 @@
+Ce projet utilise les règles de calcul du Code du travail numérique
+(ministère du Travail), publiées dans le paquet @socialgouv/modeles-social
+sous licence Apache 2.0 :
+https://github.com/SocialGouv/code-du-travail-numerique
+Ces règles sont utilisées sans modification.

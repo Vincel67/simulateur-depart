@@ -1,0 +1,43 @@
+# PROJET – Simulateur de départ
+
+Mémoire du projet : décisions, état, prochaines étapes. À mettre à jour à chaque séance.
+Le cahier des charges complet est dans le document Claude « Cahier des charges – Simulateur fin de contrat salariés du privé ».
+
+## Objectif
+
+Site web gratuit qui estime, pour un salarié du privé en CDI, ce que lui rapporte une fin de contrat
+(indemnités, préavis, solde de tout compte, chômage) et comment son capital évolue jusqu'à la retraite.
+Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation juste et vérifiable ; 3) revenu éventuel, plus tard.
+
+## Décisions prises
+
+| Date | Décision |
+| --- | --- |
+| 12/12/2026 | Site web d'abord, travaillé depuis l'iPad ; application mobile seulement si le site marche. |
+| 12/12/2026 | Cahier des charges court + itérations ; les cas de référence servent de spécification. |
+| 12/12/2026 | Périmètre V1 : CDI temps plein. Motifs : licenciement personnel, faute grave/lourde, inaptitude, économique avec ou sans CSP, rupture conventionnelle, démission. |
+| 12/12/2026 | Hors V1 : CDD, intérim, apprentissage, temps partiel, fonctionnaires, indépendants, régimes spéciaux, intermittents. |
+| 12/12/2026 | Indemnités et préavis : règles officielles du Code du travail numérique (@socialgouv/modeles-social), 50 conventions. |
+| 12/12/2026 | Clause d'exclusivité du contrat de travail vérifiée : pas d'obstacle. |
+| 12/12/2026 | Dépôt public, sans licence (tous droits réservés) ; règles reprises sous Apache 2.0, voir NOTICE. |
+
+## Organisation du code
+
+- `src/moteur.js` : fonctions de calcul, sans interface. Seul endroit où vivent les règles propres au projet.
+- `site/` : ce qui est publié. `site/moteur.js` est généré par `npm run build`, ne pas l'éditer.
+- `tests/` : cas de référence. `npm test` doit passer avant toute mise en ligne.
+- `.github/workflows/publier.yml` : à chaque envoi sur `main`, tests, construction et publication sur GitHub Pages.
+
+## État
+
+- 12/12/2026 : test décisif réussi, les règles officielles tournent dans le navigateur (62 ms, 240 Ko compressé).
+- 12/12/2026 : socle en place ; page de test de l'indemnité légale ; cas 1, 2, 3 et 15 automatisés.
+
+## À faire
+
+- [ ] Activer GitHub Pages (Settings > Pages > Source : GitHub Actions) — propriétaire du dépôt.
+- [ ] Brancher les conventions collectives (questions supplémentaires par convention, ex. catégorie et âge en métallurgie).
+- [ ] Préavis, rupture conventionnelle, faute grave, CSP.
+- [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
+- [ ] Choisir le nom du site et le nom de domaine.
+- [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
