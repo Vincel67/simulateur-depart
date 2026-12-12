@@ -32,7 +32,7 @@ jobs:
       - name: Construction du moteur
         run: npm run build
       - name: Numéro de version sur le moteur (évite qu'un navigateur garde l'ancien)
-        run: sed -i "s#src=\"moteur.js\"#src=\"moteur.js?v=${GITHUB_SHA::7}\"#" site/index.html site/nouveau.html
+        run: sed -i "s#src=\"moteur.js\"#src=\"moteur.js?v=${GITHUB_SHA::7}\"#" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
