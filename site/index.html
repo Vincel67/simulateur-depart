@@ -35,10 +35,13 @@
 </head>
 <body>
 <main>
-  <h1>Licenciement : préavis et indemnités</h1>
-  <p class="note"><b>Version de test.</b> Licenciement pour motif personnel ou inaptitude, CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
+  <h1>Fin de contrat : préavis et indemnités</h1>
+  <p class="note"><b>Version de test.</b> CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
 
   <form id="f" class="carte" onsubmit="return false">
+    <label>Motif de la fin de contrat
+      <select id="motif"></select>
+    </label>
     <label>Convention collective
       <select id="idcc"><option value="">Je ne sais pas / aucune (Code du travail)</option></select>
       <span class="aide">Elle figure sur ta fiche de paie. 47 conventions disponibles pour l'instant.</span>
@@ -46,12 +49,11 @@
     <label>Date de naissance <input type="date" id="naissance" value="1975-06-15" required>
       <span class="aide">Sert aux règles qui dépendent de l'âge.</span></label>
     <label>Date d'entrée dans l'entreprise <input type="date" id="entree" value="2015-01-01" required></label>
-    <label>Date de notification du licenciement <input type="date" id="notification" value="2025-01-01" required>
-      <span class="aide">Date de première présentation de la lettre. Le préavis part de là.</span></label>
+    <label><span id="lib-date">Date de notification du licenciement</span> <input type="date" id="notification" value="2025-01-01" required>
+      <span class="aide" id="aide-date">Date de première présentation de la lettre. Le préavis part de là.</span></label>
     <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
       <span class="aide">Moyenne des 12 ou des 3 derniers mois, la plus favorable.</span></label>
-    <label class="check"><input type="checkbox" id="dispense"> L'employeur me dispense d'effectuer mon préavis</label>
-    <label class="check"><input type="checkbox" id="inap"> Inaptitude d'origine professionnelle (accident du travail ou maladie professionnelle)</label>
+    <label class="check" id="lig-dispense"><input type="checkbox" id="dispense"> <span id="lib-dispense">L'employeur me dispense d'effectuer mon préavis</span></label>
   </form>
 
   <section id="questions" class="carte" hidden></section>
@@ -79,7 +81,7 @@
       idcc: $("idcc").value ? Number($("idcc").value) : undefined,
       naissance: $("naissance").value, entree: $("entree").value, notification: $("notification").value,
       salaireReference: Number($("salaire").value),
-      inaptitudePro: $("inap").checked, preavisNonEffectue: $("dispense").checked,
+      motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
   }
@@ -132,31 +134,61 @@
     zone.hidden = !h;
     zone.innerHTML = h ? `<h2>Tes réponses</h2>${h}` : "";
     const p = r.preavis, i = r.indemnite;
-    let html = `<h2>Préavis</h2><div><b>${duree(p)}</b> · fin du contrat le <b>${frDate(r.sortie)}</b></div>`;
-    if (p.conventionnel !== undefined && p.legal !== undefined && p.retenu !== "legal")
-      html += `<p class="aide">Durée de la convention, plus favorable que le Code du travail (${String(p.legal).replace(".", ",")} ${p.unite}).</p>`;
-    if (r.compensatrice) html += `<p>Indemnité compensatrice de préavis : <b>${eur(r.compensatrice)}</b> brut (estimation).</p>`;
-    else if ($("dispense").checked === false && !$("inap").checked) html += `<p class="aide">Préavis effectué et payé normalement.</p>`;
-
-    html += `<h2 style="margin-top:16px">Indemnité de licenciement</h2>`;
-    if (i.statut === "non-due") html += `<b>Pas d'indemnité de licenciement.</b> ${esc(i.motif)}`;
-    else {
-      html += `<div class="montant">${eur(i.montant)}</div>`;
-      if (i.conventionnel !== undefined && i.legal !== undefined) {
-        html += `<table>
-          <tr class="${i.retenu === "legal" ? "retenu" : ""}"><td>Indemnité légale</td><td>${eur(i.legal)}</td></tr>
-          <tr class="${i.retenu !== "legal" ? "retenu" : ""}"><td>Indemnité conventionnelle</td><td>${eur(i.conventionnel)}</td></tr>
-        </table><p class="aide">Le montant retenu est le plus favorable des deux.</p>`;
-      }
+    let html = "";
+    if (p) {
+      html += `<h2>Préavis</h2><div><b>${duree(p)}</b>${p.effectue ? "" : " · non effectué"}</div>`;
+      if (p.conventionnel !== undefined && p.legal !== undefined && p.retenu === "conventionnel")
+        html += `<p class="aide">Durée de la convention, plus favorable que le Code du travail (${String(p.legal).replace(".", ",")} ${p.unite}).</p>`;
     }
+    html += `<p>Fin du contrat le <b>${frDate(r.finContrat)}</b></p>`;
+    if (r.compensatrice) html += `<p>Indemnité compensatrice de préavis : <b>${eur(r.compensatrice)}</b> brut (estimation).</p>`;
+    if (r.versementFranceTravail) html += `<p class="aide">Versé par l'employeur à France Travail au titre du CSP : ${eur(r.versementFranceTravail)}.</p>`;
+
+    if (i) {
+      const titre = r.motif === "rupture-conventionnelle" ? "Indemnité de rupture conventionnelle (minimum)" : "Indemnité de licenciement";
+      html += `<h2 style="margin-top:16px">${titre}</h2>`;
+      if (i.statut === "non-due") html += `<b>Pas d'indemnité.</b> ${esc(i.motif)}`;
+      else {
+        html += `<div class="montant">${eur(i.montant)}</div>`;
+        if (i.conventionnel !== undefined && i.legal !== undefined) {
+          html += `<table>
+            <tr class="${i.retenu === "legal" ? "retenu" : ""}"><td>Montant légal</td><td>${eur(i.legal)}</td></tr>
+            <tr class="${i.retenu !== "legal" ? "retenu" : ""}"><td>Montant conventionnel</td><td>${eur(i.conventionnel)}</td></tr>
+          </table><p class="aide">Le montant retenu est le plus favorable des deux.</p>`;
+        }
+      }
+    } else html += `<p class="aide">Pas d'indemnité de rupture en cas de démission.</p>`;
+    if (r.notes.length) html += `<ul class="aide" style="padding-left:18px;margin:12px 0 0">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
     $("resultat").innerHTML = html;
   }
+
+  // Libellés et options qui dépendent du motif.
+  const DATES = {
+    "rupture-conventionnelle": ["Date de rupture prévue dans la convention", "Date de fin du contrat fixée dans la convention signée."],
+    "demission": ["Date de remise de la démission", "Le préavis part de là."],
+    "economique-csp": ["Date de fin du délai de réflexion", "Le contrat est rompu à cette date, sans préavis."],
+  };
+  function adapterAuMotif() {
+    const m = $("motif").value;
+    const [lib, aide] = DATES[m] ?? ["Date de notification du licenciement", "Date de première présentation de la lettre. Le préavis part de là."];
+    $("lib-date").textContent = lib;
+    $("aide-date").textContent = aide;
+    const dispense = ["personnel", "economique", "demission"].includes(m);
+    $("lig-dispense").hidden = !dispense;
+    if (!dispense) $("dispense").checked = false;
+    $("lib-dispense").textContent = m === "demission" ? "L'employeur accepte que je n'effectue pas mon préavis" : "L'employeur me dispense d'effectuer mon préavis";
+  }
+  for (const m of Moteur.MOTIFS) {
+    const o = document.createElement("option"); o.value = m.code; o.textContent = m.libelle; $("motif").append(o);
+  }
+  $("motif").addEventListener("change", () => { reponses = []; adapterAuMotif(); calculer(); });
+  adapterAuMotif();
 
   function calculer() {
     const e = entree();
     if (!e.naissance || !e.entree || !e.notification || !$("salaire").value) { $("resultat").textContent = "Remplis tous les champs."; return; }
     try {
-      const r = Moteur.simulerLicenciement(e);
+      const r = Moteur.simuler(e);
       if (r.statut === "question") afficherQuestion(r);
       else afficherResultat(r);
     } catch (err) {
@@ -168,7 +200,7 @@
 
   // Changer de convention efface les réponses ; changer une autre donnée les garde.
   $("idcc").addEventListener("change", () => { reponses = []; calculer(); });
-  for (const id of ["naissance", "entree", "notification", "salaire", "inap", "dispense"]) {
+  for (const id of ["naissance", "entree", "notification", "salaire", "dispense"]) {
     $(id).addEventListener("change", calculer);
   }
   $("salaire").addEventListener("input", calculer);

@@ -9,6 +9,10 @@ const {
   indemniteLicenciementModeles,
   PreavisLicenciementPublicodes,
   preavisLicenciementModeles,
+  PreavisDemissionPublicodes,
+  preavisDemissionModeles,
+  RuptureConventionnellePublicodes,
+  ruptureConventionnelleModeles,
 } = modelesSocial;
 
 const L = "contrat salarié . indemnité de licenciement . ";
@@ -173,14 +177,10 @@ function derouler(creerMoteur, situationBase, reponses, ctx) {
 
 // ---------- Préavis ----------
 
-/**
- * Durée du préavis de licenciement, légale et conventionnelle.
- * @returns {{statut:"question", question, auto} | {statut:"resultat", duree, unite, legal, conventionnel, retenu, auto}}
- */
-export function preavisLicenciement(e) {
+function preavis(Classe, modeles, e) {
   const situation = { [CC]: e.idcc ? `'IDCC${e.idcc}'` : "''" };
   const d = derouler(
-    () => new PreavisLicenciementPublicodes(preavisLicenciementModeles, e.idcc ? String(e.idcc) : undefined),
+    () => new Classe(modeles, e.idcc ? String(e.idcc) : undefined),
     situation,
     e.reponses ?? {},
     e,
@@ -198,6 +198,16 @@ export function preavisLicenciement(e) {
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
   };
+}
+
+/** Durée du préavis de licenciement, légale et conventionnelle. */
+export function preavisLicenciement(e) {
+  return preavis(PreavisLicenciementPublicodes, preavisLicenciementModeles, e);
+}
+
+/** Durée du préavis de démission, légale et conventionnelle. */
+export function preavisDemission(e) {
+  return preavis(PreavisDemissionPublicodes, preavisDemissionModeles, e);
 }
 
 /** Date de fin du préavis à partir de la notification. */
@@ -221,6 +231,18 @@ export function finPreavis(notification, duree, unite) {
  * @param {Record<string,string>} [e.reponses]
  */
 export function indemniteLicenciement(e) {
+  return indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, e);
+}
+
+/** Indemnité spécifique minimale de rupture conventionnelle (légale ou conventionnelle). */
+export function indemniteRuptureConventionnelle(e) {
+  return indemniteDepart(RuptureConventionnellePublicodes, ruptureConventionnelleModeles, {
+    ...e,
+    inaptitudePro: false,
+  });
+}
+
+function indemniteDepart(Classe, modeles, e) {
   const situation = {
     [L + "date d'entrée"]: versMoteur(e.entree),
     [L + "date de sortie"]: versMoteur(e.sortie),
@@ -233,7 +255,7 @@ export function indemniteLicenciement(e) {
   };
   if (e.idcc) situation[CC] = `'IDCC${e.idcc}'`;
   const d = derouler(
-    () => new IndemniteLicenciementPublicodes(indemniteLicenciementModeles, e.idcc ? String(e.idcc) : undefined),
+    () => new Classe(modeles, e.idcc ? String(e.idcc) : undefined),
     situation,
     e.reponses ?? {},
     { ...e, notification: e.notification ?? e.sortie },
@@ -259,33 +281,137 @@ export function indemniteLegale(e) {
 
 // ---------- Parcours complet ----------
 
+/** Motifs de fin de contrat pris en charge. */
+export const MOTIFS = [
+  { code: "personnel", libelle: "Licenciement pour motif personnel" },
+  { code: "economique", libelle: "Licenciement économique, sans CSP" },
+  { code: "economique-csp", libelle: "Licenciement économique avec CSP accepté" },
+  { code: "inaptitude-non-pro", libelle: "Licenciement pour inaptitude d'origine non professionnelle" },
+  { code: "inaptitude-pro", libelle: "Licenciement pour inaptitude d'origine professionnelle" },
+  { code: "faute-grave", libelle: "Licenciement pour faute grave" },
+  { code: "faute-lourde", libelle: "Licenciement pour faute lourde" },
+  { code: "rupture-conventionnelle", libelle: "Rupture conventionnelle" },
+  { code: "demission", libelle: "Démission" },
+];
+
+const enMois = (p) => (/^mois/.test(p.unite) ? p.duree : /^semaine/.test(p.unite) ? (p.duree * 7) / 30.4375 : p.duree / 30.4375);
+const arrondi = (n) => Math.round(n * 100) / 100;
+
 /**
- * Licenciement : préavis, puis indemnité, puis indemnité compensatrice de préavis.
- * Les réponses des deux questionnaires sont dans le même objet `reponses` (clés distinctes).
+ * Fin de contrat, quel qu'en soit le motif : préavis, date de fin, indemnités.
  *
- * Indemnité compensatrice : Code du travail L1234-5 (préavis non exécuté à l'initiative de
- * l'employeur) et L1226-14 (inaptitude professionnelle) ; estimée à durée × salaire de
- * référence brut mensuel, vérifié le 12/12/2026.
+ * @param {object} e
+ * @param {string} e.motif  Un des MOTIFS[].code
+ * @param {string} e.notification  Date ISO : notification du licenciement, remise de la démission,
+ *   date de rupture convenue (rupture conventionnelle) ou fin du délai de réflexion (CSP)
+ * @param {boolean} [e.preavisNonEffectue]  Dispense de préavis à l'initiative de l'employeur
+ * Autres champs : voir indemniteLicenciement.
+ *
+ * Règles propres au projet (Code du travail, vérifié le 12/12/2026) :
+ * - Faute grave ou lourde : ni préavis ni indemnité de licenciement (L1234-1, L1234-9).
+ * - Inaptitude non professionnelle : préavis ni exécuté ni payé, mais pris en compte pour
+ *   l'ancienneté de l'indemnité (L1226-4).
+ * - Inaptitude professionnelle : indemnité spéciale doublée et indemnité compensatrice égale
+ *   au préavis (L1226-14) ; ancienneté arrêtée à la notification (hypothèse à valider).
+ * - CSP : rupture sans préavis à la fin du délai de réflexion (L1233-67) ; avec au moins un an
+ *   d'ancienneté, l'employeur verse à France Travail l'équivalent du préavis dans la limite de
+ *   3 mois, le surplus éventuel revenant au salarié ; sous un an, le préavis est payé au salarié.
+ * - Indemnité compensatrice de préavis (dispense) : L1234-5, estimée à durée × salaire de référence.
  */
-export function simulerLicenciement(e) {
+export function simuler(e) {
+  const motif = e.motif ?? "personnel";
   const reponses = e.reponses ?? {};
-  const p = preavisLicenciement({ ...e, reponses });
-  if (p.statut === "question") return { statut: "question", etape: "préavis", question: p.question, auto: p.auto };
+  const base = { ...e, reponses };
+  const notes = [];
+  const question = (etape, r, extra = {}) => ({ statut: "question", etape, question: r.question, auto: r.auto, ...extra });
 
-  const sortie = finPreavis(e.notification, p.duree, p.unite);
-  const i = indemniteLicenciement({ ...e, sortie, reponses });
+  // Démission : préavis de démission, pas d'indemnité.
+  if (motif === "demission") {
+    const p = preavisDemission(base);
+    if (p.statut === "question") return question("préavis", p);
+    const finContrat = finPreavis(e.notification, p.duree, p.unite);
+    if (!p.duree) notes.push("Le Code du travail ne fixe pas de préavis de démission : la durée dépend de la convention, du contrat de travail ou des usages. Vérifie ton contrat.");
+    if (e.preavisNonEffectue) notes.push("Une dispense de préavis demandée par le salarié et acceptée par l'employeur n'est pas payée.");
+    return { statut: "resultat", motif, preavis: { ...p, effectue: true }, finContrat, indemnite: null, compensatrice: 0, versementFranceTravail: 0, notes, auto: p.auto };
+  }
+
+  // Rupture conventionnelle : pas de préavis, indemnité spécifique minimale.
+  if (motif === "rupture-conventionnelle") {
+    const i = indemniteRuptureConventionnelle({ ...base, sortie: e.notification });
+    if (i.statut === "question") return question("indemnité", i);
+    notes.push("C'est le minimum légal ou conventionnel : le montant se négocie au-delà.");
+    return { statut: "resultat", motif, preavis: null, finContrat: e.notification, indemnite: i, compensatrice: 0, versementFranceTravail: 0, notes, auto: i.auto };
+  }
+
+  // Faute grave ou lourde : ni préavis ni indemnité de licenciement.
+  if (motif === "faute-grave" || motif === "faute-lourde") {
+    notes.push("Les congés payés acquis restent dus, y compris en cas de faute lourde.");
+    return {
+      statut: "resultat", motif, preavis: null, finContrat: e.notification,
+      indemnite: { statut: "non-due", motif: "Pas d'indemnité de licenciement en cas de faute grave ou lourde (Code du travail, L1234-9)." },
+      compensatrice: 0, versementFranceTravail: 0, notes, auto: [],
+    };
+  }
+
+  // Licenciements : le préavis d'abord (il fixe la date retenue pour l'ancienneté).
+  const p = preavisLicenciement(base);
+  if (p.statut === "question") return question("préavis", p);
+  const mois = enMois(p);
+  const finPreavisDate = finPreavis(e.notification, p.duree, p.unite);
+  const anciennete = moisEntiers(e.entree, e.notification);
+
+  let finContrat = finPreavisDate;
+  let sortieIndemnite = finPreavisDate;
+  let compensatrice = 0;
+  let versementFranceTravail = 0;
+  let effectue = !e.preavisNonEffectue;
+
+  if (motif === "inaptitude-non-pro") {
+    finContrat = e.notification;
+    effectue = false;
+    notes.push("Le préavis n'est ni effectué ni payé, mais il compte dans l'ancienneté retenue pour l'indemnité.");
+  } else if (motif === "inaptitude-pro") {
+    finContrat = e.notification;
+    sortieIndemnite = e.notification;
+    effectue = false;
+    compensatrice = arrondi(mois * e.salaireReference);
+    notes.push("Indemnité spéciale égale au double de l'indemnité légale, plus une indemnité égale au préavis.");
+  } else if (motif === "economique-csp") {
+    finContrat = e.notification;
+    sortieIndemnite = e.notification;
+    effectue = false;
+    if (anciennete >= 12) {
+      const verse = Math.min(mois, 3);
+      versementFranceTravail = arrondi(verse * e.salaireReference);
+      compensatrice = arrondi(Math.max(0, mois - 3) * e.salaireReference);
+      notes.push("Avec le CSP, l'employeur verse le préavis à France Travail (3 mois au plus) ; tu touches l'allocation de sécurisation professionnelle.");
+    } else {
+      compensatrice = arrondi(mois * e.salaireReference);
+      notes.push("Moins d'un an d'ancienneté : le préavis t'est payé et tu relèves de l'assurance chômage classique.");
+    }
+    notes.push("Le CSP est prolongé d'année en année ; vérifie qu'il est toujours en vigueur à ta date de rupture.");
+  } else if (e.preavisNonEffectue) {
+    compensatrice = arrondi(mois * e.salaireReference);
+  }
+
+  const i = indemniteLicenciement({
+    ...base,
+    sortie: sortieIndemnite,
+    inaptitudePro: motif === "inaptitude-pro",
+  });
   if (i.statut === "question")
-    return { statut: "question", etape: "indemnité", question: i.question, auto: [...p.auto, ...i.auto], preavis: p, sortie };
+    return question("indemnité", i, { auto: [...p.auto, ...i.auto] });
 
-  const moisPreavis = /^mois/.test(p.unite) ? p.duree : /^semaine/.test(p.unite) ? (p.duree * 7) / 30.4375 : p.duree / 30.4375;
-  const compensatrice =
-    e.preavisNonEffectue || e.inaptitudePro ? Math.round(moisPreavis * e.salaireReference * 100) / 100 : 0;
   return {
-    statut: "resultat",
-    preavis: p,
-    sortie,
-    indemnite: i,
-    compensatrice,
+    statut: "resultat", motif,
+    preavis: { ...p, effectue },
+    finContrat, indemnite: i, compensatrice, versementFranceTravail, notes,
     auto: [...p.auto, ...i.auto],
   };
+}
+
+/** Ancien nom, gardé pour les tests : licenciement pour motif personnel ou inaptitude professionnelle. */
+export function simulerLicenciement(e) {
+  const r = simuler({ ...e, motif: e.inaptitudePro ? "inaptitude-pro" : "personnel" });
+  return r.statut === "resultat" ? { ...r, sortie: r.finContrat } : r;
 }

@@ -34,6 +34,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - 12/12/2026 : socle en place ; page de test de l'indemnité légale ; cas 1, 2, 3 et 15 automatisés.
 - 12/12/2026 : indemnité conventionnelle pour 47 conventions, par questions successives tirées des règles officielles (aucun code propre à une convention). Cas 4 (métallurgie, 33 605 €) et 5 (Syntec, 12 000 €) validés à la main.
 - 12/12/2026 : préavis de licenciement branché. Âge, ancienneté et catégorie déjà donnée sont déduits automatiquement (tranches lues dans les libellés des questions). Date de naissance ajoutée. 13 cas automatisés.
+- 12/12/2026 : tous les motifs de fin de contrat (fonction `simuler`). 21 cas automatisés. Cas 14 corrigé : 7 666,67 € (au-delà de 10 ans, 1/3 de mois par an).
 
 ## À faire
 
@@ -41,7 +42,9 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - [x] Brancher les conventions collectives (indemnité de licenciement).
 - [ ] Contrôler les 26 autres conventions du top 30 (3 cas chacune), puis les petites (1 cas).
 - [x] Préavis de licenciement (légal et conventionnel), fin de contrat calculée, indemnité compensatrice.
-- [ ] Rupture conventionnelle, faute grave, inaptitude non professionnelle, CSP.
+- [x] Tous les motifs : personnel, économique avec ou sans CSP, inaptitude (pro et non pro), faute grave et lourde, rupture conventionnelle, démission.
+- [ ] À valider : ancienneté retenue pour l'inaptitude professionnelle (arrêtée à la notification, hypothèse).
+- [ ] Look and feel : à reprendre avant la bêta, quand le parcours sera complet (décision du 12/12/2026).
 - [ ] Temps de réponse : 0,3 à 0,5 s par question sur ordinateur ; à surveiller sur iPad.
 - [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
 - [ ] Choisir le nom du site et le nom de domaine.
