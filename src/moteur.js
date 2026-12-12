@@ -115,6 +115,14 @@ function reponseAuto(question, ctx) {
     if (reprise.length === 1) return { valeur: reprise[0].valeur, libelle: reprise[0].libelle };
   }
 
+  // « Le motif du licenciement est-il économique ? » (1501, 1996, 2120…) : le motif est déjà choisi dans le parcours.
+  // Ajouté le 13/12/2026 : la question était posée alors que la réponse était connue. Le caractère collectif d'un
+  // licenciement économique (675) n'est pas connu : cette question-là reste posée.
+  if (question.type === "oui-non" && ctx.motif && /motif du licenciement est-il économique/i.test(question.texte)) {
+    const eco = /^economique/.test(ctx.motif);
+    return { valeur: eco ? "'Oui'" : "'Non'", libelle: eco ? "Oui" : "Non" };
+  }
+
   const estAge = /^(âge|age)\b/.test(dernier);
   const estAnciennete = /^ancienneté/.test(dernier);
   if (!estAge && !estAnciennete) return null;
@@ -269,7 +277,29 @@ export function finPreavis(notification, duree, unite) {
  * @param {Record<string,string>} [e.reponses]
  */
 export function indemniteLicenciement(e) {
-  return indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, e);
+  return journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, e), e);
+}
+
+/**
+ * Journalistes professionnels (IDCC 1480) : régime légal propre, absent de la bibliothèque officielle (enveloppe,
+ * sans modifier ses règles). Code du travail L7112-3 : au moins un mois des derniers appointements par année ou
+ * fraction d'année de collaboration, 15 mois au plus ; L7112-4 : au-delà de 15 ans d'ancienneté, une commission
+ * arbitrale fixe l'indemnité (nous affichons alors les 15 mois comme base, avec un avertissement).
+ * Sources : Légifrance, Code du travail L7112-3 et L7112-4 (version en vigueur depuis le 01/05/2008) ; vérifié le
+ * 13/12/2026. Ne vaut que pour un licenciement (rupture à l'initiative de l'employeur), hors faute grave ou lourde.
+ */
+function journalistes(res, e) {
+  if (e.idcc !== 1480 || res.statut !== "resultat") return res;
+  const mois = moisEntiers(e.entree, e.sortie);
+  const annees = Math.min(Math.ceil(mois / 12), 15);
+  const conventionnel = arrondi(annees * e.salaireReference);
+  const legal = res.legal ?? 0;
+  const out = { ...res, conventionnel, montant: Math.max(legal, conventionnel), retenu: conventionnel > legal ? "conventionnel" : conventionnel === legal ? "identique" : "legal", regimeJournalistes: true };
+  if (mois > 15 * 12) {
+    out.commissionArbitrale = true;
+    out.avertissement = "Journaliste avec plus de 15 ans d'ancienneté : le montant est fixé par la commission arbitrale des journalistes (Code du travail, L7112-4). Le chiffre affiché correspond aux 15 premières années (15 mois) ; il peut être supérieur.";
+  }
+  return out;
 }
 
 /** Indemnité spécifique minimale de rupture conventionnelle (légale ou conventionnelle). */
@@ -318,7 +348,23 @@ function indemniteDepart(Classe, modeles, e) {
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
   };
-  return plafondsOmis(res, e);
+  return chimieCadres(plafondsOmis(res, e), e);
+}
+
+/**
+ * Chimie (IDCC 44), cadres : le texte plafonne le barème à 20 mois et ajoute 1 mois après 45 ans, 2 mois après 55 ans
+ * (5 ans d'ancienneté), sans dire si ces majorations entrent dans le plafond. La bibliothèque officielle les y fait
+ * entrer (lecture la moins favorable) ; nous gardons ce montant et signalons l'écart possible.
+ * Source : Légifrance, avenant n° 3 du 16 juin 1955, art. 14 (KALIARTI000005846317) ; vérifié le 13/12/2026.
+ */
+function chimieCadres(res, e) {
+  if (e.idcc !== 44 || res.statut !== "resultat" || !(res.conventionnel >= 20 * e.salaireReference - 0.01)) return res;
+  const toutes = { ...(e.reponses ?? {}), ...Object.fromEntries((res.auto ?? []).map((a) => [a.cle, a.valeur])) };
+  const cadre = Object.entries(toutes).some(([k, v]) => k.endsWith("catégorie professionnelle") && /cadres/i.test(v));
+  const age = Number(Object.entries(toutes).find(([k]) => / \. age$/.test(k))?.[1]);
+  if (!cadre || !(age > 45)) return res;
+  const mois = age > 55 ? 2 : 1;
+  return { ...res, avertissement: `Chimie, cadres : le texte ne précise pas si la majoration d'âge entre dans le plafond de 20 mois. Selon l'autre lecture, l'indemnité pourrait être plus élevée de ${mois} mois de salaire.` };
 }
 
 /**
@@ -478,6 +524,7 @@ function simulerRupture(e) {
   });
   if (i.statut === "question")
     return question("indemnité", i, { auto: [...p.auto, ...i.auto] });
+  if (i.avertissement) notes.push(i.avertissement);
 
   return {
     statut: "resultat", motif,

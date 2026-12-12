@@ -90,7 +90,11 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
 - [x] Choisir le nom du site : « Maîtriser son départ » (12/12/2026).
 - [x] Domaines maitrisersondepart.fr et .com commandés chez OVH le 12/12/2026 (≈ 16 € TTC la 1re année, ≈ 26,50 € TTC/an ensuite), avec l'hébergement gratuit (1 adresse email 15 Go, pour contact@maitrisersondepart.fr) ; sans Zimbra payant. Le site reste sur GitHub Pages.
-- [ ] Brancher le domaine sur GitHub Pages (fichier CNAME, enregistrements DNS chez OVH, HTTPS), créer contact@maitrisersondepart.fr.
+- [x] Domaine branché sur GitHub Pages (13/12/2026, 0 h 30) : domaine personnalisé saisi dans Settings › Pages ; zone OVH : @ A → 185.199.108.153, .109, .110, .111 ; www CNAME → vincel67.github.io. ; anciennes lignes www A et www TXT "3|welcome" supprimées ; MX, SPF, SRV et CNAME de messagerie conservés ; DNSSEC laissé actif. Résolution vérifiée sur le DNS public de Google.
+- [ ] Cocher « Enforce HTTPS » quand GitHub a fini sa vérification DNS (rappel au propriétaire le 13/12 à 9 h). Si la vérification bloque : vider le champ, Save, ressaisir, Save.
+- [ ] Facultatif : 4 lignes AAAA (2606:50c0:8000::153 à 8003::153) ; ligne ftp CNAME inutile.
+- [ ] Rediriger maitrisersondepart.com vers le .fr (onglet Redirections d'OVH).
+- [ ] Créer contact@maitrisersondepart.fr (hébergement gratuit OVH) et le lien « Nous écrire ».
 - [ ] Recherche INPI (classes 35, 36, 42) sur data.inpi.fr.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
 
@@ -218,7 +222,8 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 
 ## Contact, adresses, mesure d'audience (12/12/2026, 23 h 10)
 
-- Décisions : pas de collecte d'adresses en phase 1 (clics sur les fausses portes suffisants ; RGPD, tension avec « Confidentialité totale », liste qui vieillit vite). À rouvrir pour recruter des bêta-testeurs ou quand le payant sera daté.
+- **Décision révisée par le propriétaire (12/12/2026, vers minuit) : on recueille les adresses email** (« si nous proposons de payer, il faut pouvoir recontacter »), via Brevo, une fois le domaine actif : champ email dans la réponse des fausses portes, case de consentement non cochée, mention RGPD, double confirmation ; ajuster « Confidentialité totale » (seule exception : l'adresse donnée volontairement) ; vérifier si Brevo impose une adresse postale en pied d'email. Le point ci-dessous est remplacé.
+- Ancienne décision (remplacée) : pas de collecte d'adresses en phase 1 (clics sur les fausses portes suffisants ; RGPD, tension avec « Confidentialité totale », liste qui vieillit vite). À rouvrir pour recruter des bêta-testeurs ou quand le payant sera daté.
 - Adresse de contact au nom de domaine (contact@…), à créer avec la réservation du domaine ; lien « Nous écrire » sans formulaire, adresse légèrement masquée (spam). Annonce du lancement à un correspondant seulement avec son consentement, noté (règle CNIL sur la prospection par email).
 - Mentions légales : éditeur non professionnel, identité pouvant être confiée à l'hébergeur seulement (LCEN, à vérifier) ; avec la micro-entreprise : nom, adresse, email, SIRET.
 - Fausses portes : « Mon rapport complet (PDF) » dans le panneau (étude complète), « Combien négocier ? » sous le résultat du départ. Au clic : message honnête (pas encore disponible, prix envisagé 29 €, paiement unique), événement compté.
@@ -247,12 +252,36 @@ Limites connues :
 - 1596/1597 : conventions du 7 mars 2018 (sans majoration de 55 ans) applicables aux seuls adhérents, textes de 1990 étendus ailleurs ; sans effet sur le montant, le légal l'emporte dans les deux cas.
 - 2120 : primes variables non exclues de la mensualité (légère surestimation si primes).
 - 573 cadres : majoration selon l'âge (15 % de 50 à 55 ans, 20 % après 55 ans d'après une source secondaire) non vérifiée sur le texte.
-- Les 37 autres conventions bénéficient des 3 corrections mais n'ont pas été contrôlées à la main.
+- Les 37 autres conventions : 27 contrôlées la nuit suivante (voir ci-dessous).
 - Catégorie demandée une seule fois quand le préavis et l'indemnité la posent avec des libellés différents (correspondance sans majuscules ni accents).
 
-## Reprise de la prochaine séance (état au 12/12/2026 soir)
+## Contrôle de 27 conventions supplémentaires (nuit du 13/12/2026, branche controle-conventions-2)
 
-- Tout est publié sur `main` ; aucune branche en cours. 133 tests passent.
+Méthode identique (texte Légifrance quand le site répondait, sinon source secondaire citant l'article, signalée dans le test), cas calculés à la main, comparés au moteur ; 45 cas ajoutés dans tests/conventions-lot2.test.js (178 tests au total).
+
+Conformes au texte : 44, 86, 176, 275, 292, 675, 1043, 1351 (légal), 1483, 1486, 1501, 1505, 1516, 1517, 1606, 1672, 1702, 1996, 2098, 2148, 2511, 2596, 2614, 2941, 3043, 3127, 3248.
+
+Corrections :
+1. **Journalistes (1480)** : la bibliothèque officielle n'a aucune règle (indemnité légale seule). Or le Code du travail (L7112-3) donne un mois par année ou fraction d'année, 15 mois au plus ; au-delà de 15 ans, une commission arbitrale fixe le montant (L7112-4). Ajouté dans l'enveloppe (src/moteur.js, `journalistes`), licenciement seulement ; au-delà de 15 ans, 15 mois affichés et avertissement. Ex. 20 ans à 3 000 € : 45 000 € au lieu de 17 500 €.
+2. **Motif économique** : la question « Le motif du licenciement est-il économique ? » (1501, 1996…) est désormais déduite du motif choisi dans le parcours au lieu d'être posée.
+3. Affichage : « convention 0 € » remplacé par « convention sans montant propre » (1351, 1480 avant correction).
+
+Limites relevées (non corrigées) :
+- 44 cadres : plafond de 20 mois appliqué majorations d'âge comprises (lecture de la bibliothèque ; le texte ne tranche pas). Avertissement affiché quand le plafond est atteint et que l'âge dépasse 45 ans (« 1 ou 2 mois de plus selon l'autre lecture »).
+- 1702 : le complément forfaitaire du licenciement économique est ajouté quel que soit le motif ; sans effet, le légal l'emporte toujours.
+- 1266 : vérifié, pas d'indemnité en cas de faute grave ou lourde (art. 14), simulateur conforme. (Une décision citée par Tissot sur le maintien de l'indemnité des cadres en cas de faute grave concerne les transports urbains, IDCC 1424, hors des 47.)
+- 176 : règles transitoires (entrée avant le 01/07/2019, notification avant le 30/06/2026) produisent des erreurs d'unité dans la bibliothèque ; sans effet après le 30/06/2026.
+- Journalistes : rupture conventionnelle et inaptitude professionnelle laissées au régime général (jurisprudence à vérifier).
+- Non contrôlées à la main : 787, 843, 1518, 1527 (« identique au légal » dans la bibliothèque), 1147, 1740, 3239, 1404 (SEDIMA, CDI d'opération).
+
+## Reprise de la prochaine séance (état au 13/12/2026, nuit)
+
+- Branche `controle-conventions-2` poussée, **pas encore fusionnée** : demander l'accord du propriétaire avant de publier. 178 tests passent.
+- Prochaines étapes : HTTPS, adresse contact@, Brevo (voir « Contact, adresses »), puis temps partiel.
+
+## Reprise de la séance précédente (état au 12/12/2026 soir)
+
+- (Historique) Tout était publié sur `main` ; 133 tests passaient.
 - Point 2 (nom) tranché : « Maîtriser son départ ». Écartés : Trajectoire / Ma Trajectoire (homonymes : modèle de microsimulation des retraites de la DREES, outil « Trajectoires » de l'Apec ; « Ma… » imite les sites publics), Stop ou encore (émission de RTL, titre défendu), Maîtrise le cap / Maîtrise ton départ (tutoiement), Départ Maîtrisé (gardé en réserve). Aucune marque trouvée sous « Maîtriser son départ » (recherche web rapide du 12/12/2026, pas une vérification de marque). Accroche à écrire : elle doit dire le parcours complet jusqu'au budget (des simulateurs gratuits concurrents existent sur l'indemnité seule).
 - Point 3 (look and feel) lancé le 12/12/2026. Brief : « conseiller haut de gamme », référence apple.com, bleu nuit, surtout pas d'or ; accroches graphiques, texte clair et court (une idée par phrase) ; mentions en une ligne de pied de page (« indicative, sans valeur juridique » reste visible sans clic, le détail derrière un lien) ; saisie incomplète signalée discrètement mais très visiblement (trait bleu sous le champ, « À compléter », point vide dans la barre d'étapes, ligne « Il manque N informations › » dans le tableau de bord) ; rouge réservé aux erreurs. Trois directions en maquettes iPhone (canevas Claude « Maîtriser son départ – directions visuelles ») : A Clair (esprit Apple), B Nuit (haut de page sombre), C Conseil (titres à empattements). Graphe proposé : bande chronologique par phases (préavis, différé hachuré, chômage, épargne seule, retraite). Choix du propriétaire (12/12/2026) : B · Nuit, appliquée le soir même (voir plus haut). Retours du propriétaire traités le soir même. Prochaine étape : le propriétaire crée le compte GoatCounter et donne son code (activation de la mesure), puis FAQ.
 - Pour mémoire, avant les maquettes il fallait obtenir : ce qui gêne dans le design actuel, 2 ou 3 sites de référence, l'impression voulue (institutionnel, moderne chaleureux, conseiller haut de gamme). Puis 2 ou 3 directions visuelles en maquettes, inclure le graphe (lisibilité iPhone, différé nommé).
