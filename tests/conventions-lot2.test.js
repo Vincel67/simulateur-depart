@@ -123,3 +123,21 @@ test("Motif économique déduit du parcours : la question n'est plus posée (199
   assert.equal(eco.montant, 21510);
   assert.equal(perso.montant, 21000);
 });
+
+test("Chimie, cadre de 58 ans, 35 ans : plafond 20 mois et avertissement sur la majoration d'âge", () => {
+  const r = simuler(
+    { idcc: 44, entree: "1990-01-01", sortie: "2025-01-01", notification: "2025-01-01", salaireReference: 3000 },
+    { "catégorie professionnelle": Q("Ingénieurs et cadres (Groupe V)"), age: "58" },
+  );
+  assert.equal(r.montant, 60000);
+  assert.match(r.avertissement, /2 mois/);
+});
+
+test("Chimie, cadre de 46 ans, 20 ans : sous le plafond, pas d'avertissement", () => {
+  const r = simuler(
+    { idcc: 44, entree: "2005-01-01", sortie: "2025-01-01", notification: "2025-01-01", salaireReference: 3000 },
+    { "catégorie professionnelle": Q("Ingénieurs et cadres (Groupe V)"), age: "46" },
+  );
+  assert.equal(r.montant, 36000);
+  assert.equal(r.avertissement, undefined);
+});

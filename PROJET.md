@@ -267,9 +267,9 @@ Corrections :
 3. Affichage : « convention 0 € » remplacé par « convention sans montant propre » (1351, 1480 avant correction).
 
 Limites relevées (non corrigées) :
-- 44 cadres : plafond de 20 mois appliqué majorations d'âge comprises (lecture de la bibliothèque ; le texte ne tranche pas).
+- 44 cadres : plafond de 20 mois appliqué majorations d'âge comprises (lecture de la bibliothèque ; le texte ne tranche pas). Avertissement affiché quand le plafond est atteint et que l'âge dépasse 45 ans (« 1 ou 2 mois de plus selon l'autre lecture »).
 - 1702 : le complément forfaitaire du licenciement économique est ajouté quel que soit le motif ; sans effet, le légal l'emporte toujours.
-- 1266 cadres : l'indemnité conventionnelle reste due en cas de faute grave (annexe I, art. 5) ; le simulateur n'en verse aucune.
+- 1266 : vérifié, pas d'indemnité en cas de faute grave ou lourde (art. 14), simulateur conforme. (Une décision citée par Tissot sur le maintien de l'indemnité des cadres en cas de faute grave concerne les transports urbains, IDCC 1424, hors des 47.)
 - 176 : règles transitoires (entrée avant le 01/07/2019, notification avant le 30/06/2026) produisent des erreurs d'unité dans la bibliothèque ; sans effet après le 30/06/2026.
 - Journalistes : rupture conventionnelle et inaptitude professionnelle laissées au régime général (jurisprudence à vérifier).
 - Non contrôlées à la main : 787, 843, 1518, 1527 (« identique au légal » dans la bibliothèque), 1147, 1740, 3239, 1404 (SEDIMA, CDI d'opération).

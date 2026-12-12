@@ -348,7 +348,23 @@ function indemniteDepart(Classe, modeles, e) {
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
   };
-  return plafondsOmis(res, e);
+  return chimieCadres(plafondsOmis(res, e), e);
+}
+
+/**
+ * Chimie (IDCC 44), cadres : le texte plafonne le barème à 20 mois et ajoute 1 mois après 45 ans, 2 mois après 55 ans
+ * (5 ans d'ancienneté), sans dire si ces majorations entrent dans le plafond. La bibliothèque officielle les y fait
+ * entrer (lecture la moins favorable) ; nous gardons ce montant et signalons l'écart possible.
+ * Source : Légifrance, avenant n° 3 du 16 juin 1955, art. 14 (KALIARTI000005846317) ; vérifié le 13/12/2026.
+ */
+function chimieCadres(res, e) {
+  if (e.idcc !== 44 || res.statut !== "resultat" || !(res.conventionnel >= 20 * e.salaireReference - 0.01)) return res;
+  const toutes = { ...(e.reponses ?? {}), ...Object.fromEntries((res.auto ?? []).map((a) => [a.cle, a.valeur])) };
+  const cadre = Object.entries(toutes).some(([k, v]) => k.endsWith("catégorie professionnelle") && /cadres/i.test(v));
+  const age = Number(Object.entries(toutes).find(([k]) => / \. age$/.test(k))?.[1]);
+  if (!cadre || !(age > 45)) return res;
+  const mois = age > 55 ? 2 : 1;
+  return { ...res, avertissement: `Chimie, cadres : le texte ne précise pas si la majoration d'âge entre dans le plafond de 20 mois. Selon l'autre lecture, l'indemnité pourrait être plus élevée de ${mois} mois de salaire.` };
 }
 
 /**
