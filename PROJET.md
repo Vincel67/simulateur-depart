@@ -54,6 +54,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - 12/12/2026 : import du relevé PDF. 49 cas automatisés.
 - 12/12/2026 : relevés à plusieurs régimes (points Agirc-Arrco du bon bloc, régimes hors périmètre). 52 cas automatisés.
 - 12/12/2026 : salaire annuel moyen et trimestres cotisés calculés depuis le relevé ; parcours avec / sans relevé séparés. 58 cas automatisés.
+- 12/12/2026 : frise des revenus mois par mois (salaire, solde, indemnité, chômage, nouvel emploi, retraite), impôt (taux saisi ou taux neutre), lissage de l'indemnité, reprise d'emploi (chômage arrêté, trimestres, points et salaire annuel moyen mis à jour), épargne (épuisement, rendement), comparaison aujourd'hui / ta date / équilibre (dichotomie mois par mois sur 10 ans). Moteurs officiels gardés en mémoire : une simulation passe de 0,5 s à 0,06 s. 65 cas automatisés.
 
 ## À faire
 
@@ -64,7 +65,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Tous les motifs : personnel, économique avec ou sans CSP, inaptitude (pro et non pro), faute grave et lourde, rupture conventionnelle, démission.
 - [ ] À valider : ancienneté retenue pour l'inaptitude professionnelle (arrêtée à la notification, hypothèse).
 - [ ] Look and feel : à reprendre avant la bêta, quand le parcours sera complet (décision du 12/12/2026).
-- [ ] Temps de réponse : 0,3 à 0,5 s par question sur ordinateur ; à surveiller sur iPad.
+- [x] Temps de réponse : moteurs gardés en mémoire (0,06 s par simulation, comparaison complète < 1 s sur ordinateur) ; à surveiller sur iPad.
 - [x] Chômage : ARE, durée (coefficient 0,75), dégressivité, différés, rupture conventionnelle depuis le 01/09/2026, CSP (ASP).
 - [x] Retraite : mode rapide et saisie du relevé ; âge légal par génération (suspension), décote, Agirc-Arrco, enfants, chômage, carrière longue (générations 1966+).
 - [x] Retraite : import du relevé PDF (lu dans le navigateur avec pdf.js ; totaux, détail par année, condition de début de carrière longue). Développé sur un seul relevé réel, gardé hors du dépôt ; tests sur un relevé fictif.
@@ -74,12 +75,12 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Trimestres cotisés estimés depuis le relevé (périodes assimilées, limites carrière longue).
 - [x] Deux parcours séparés : avec relevé PDF (rien à saisir, valeurs corrigeables) / sans relevé (questions expliquées).
 - [ ] Janvier 2027 : coefficients de revalorisation des salaires 2027 (circulaire Cnav de fin décembre).
-- [ ] Option « je reprends un emploi » (aujourd'hui : aucune reprise supposée).
-- [ ] Frise des revenus et capital (cahier des charges validé le 12/12/2026).
+- [x] Option « je reprends un emploi » (date + salaire brut).
+- [x] Frise des revenus et capital, comparaison de trois dates.
+- [ ] Frise : indemnité supposée exonérée d'impôt et de cotisations (hypothèse) ; à affiner avec le solde de tout compte.
 - [ ] Interface en onglets et design.
 - [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
 - [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
-- [ ] Vérifier le sort du CSP au-delà du 31/12/2026.
 - [ ] Choisir le nom du site et le nom de domaine.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.

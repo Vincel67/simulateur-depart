@@ -4,8 +4,10 @@
 // vérifiées le 12/12/2026 contre les cas de référence de tests/.
 import modelesSocial from "@socialgouv/modeles-social";
 import { ajouterMois, ajouterJours, moisEntiers } from "./dates.js";
-import { droitsChomage } from "./chomage.js";
+import { droitsChomage, arreterALaReprise } from "./chomage.js";
 import { estimerRetraite } from "./retraite.js";
+import { construireFrise } from "./trajectoire.js";
+export { construireFrise, tauxNeutre } from "./trajectoire.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
 export { DATE_PARAMETRES };
@@ -130,6 +132,16 @@ function reponseAuto(question, ctx) {
   return bonnes.length === 1 ? { valeur: bonnes[0].valeur, libelle: bonnes[0].libelle } : null;
 }
 
+// ---------- Moteurs officiels gardés en mémoire ----------
+// Préparer un moteur coûte cher (analyse de toutes les règles) ; chaque calcul reconstruit sa situation
+// à partir des données fournies, on peut donc réutiliser la même instance.
+const cacheMoteurs = new Map();
+function moteur(Classe, modeles, idcc) {
+  const cle = `${Classe.name}|${idcc ?? ""}`;
+  if (!cacheMoteurs.has(cle)) cacheMoteurs.set(cle, new Classe(modeles, idcc ? String(idcc) : undefined));
+  return cacheMoteurs.get(cle);
+}
+
 // ---------- Questionnaire générique ----------
 
 function decrireQuestion(manquante) {
@@ -178,7 +190,7 @@ function derouler(creerMoteur, situationBase, reponses, ctx) {
 function preavis(Classe, modeles, e) {
   const situation = { [CC]: e.idcc ? `'IDCC${e.idcc}'` : "''" };
   const d = derouler(
-    () => new Classe(modeles, e.idcc ? String(e.idcc) : undefined),
+    () => moteur(Classe, modeles, e.idcc),
     situation,
     e.reponses ?? {},
     e,
@@ -253,7 +265,7 @@ function indemniteDepart(Classe, modeles, e) {
   };
   if (e.idcc) situation[CC] = `'IDCC${e.idcc}'`;
   const d = derouler(
-    () => new Classe(modeles, e.idcc ? String(e.idcc) : undefined),
+    () => moteur(Classe, modeles, e.idcc),
     situation,
     e.reponses ?? {},
     { ...e, notification: e.notification ?? e.sortie },
@@ -425,19 +437,72 @@ export function simuler(e) {
   const supplement = e.supplementNegocie ?? 0;
   // Part supra-légale : ce qui dépasse l'indemnité légale (conventionnel en plus, somme négociée).
   const supraLegal = Math.round(((i && i.statut === "resultat" ? Math.max(0, i.montant - (i.legal ?? i.montant)) : 0) + supplement) * 100) / 100;
-  const chomage = !e.naissance ? null : droitsChomage({
+  const chomageComplet = !e.naissance ? null : droitsChomage({
     motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
     salaireAnnuel, supraLegal, congesPayes,
   });
+  // Reprise d'emploi (facultative) : { date, salaireAnnuel } ; ignorée si avant la fin du contrat.
+  const reprise = e.reprise?.date && e.reprise.date > r.finContrat ? e.reprise : null;
+  const chomage = reprise ? arreterALaReprise(chomageComplet, reprise.date) : chomageComplet;
   // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
   const retraite = e.retraite && e.naissance
-    ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel }, chomage)
+    ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomage)
     : null;
-  return { ...r, congesPayes, supplement, supraLegal, chomage, retraite };
+  return { ...r, congesPayes, supplement, supraLegal, chomage, retraite, reprise, salaireAnnuel };
 }
 
 /** Ancien nom, gardé pour les tests : licenciement pour motif personnel ou inaptitude professionnelle. */
 export function simulerLicenciement(e) {
   const r = simuler({ ...e, motif: e.inaptitudePro ? "inaptitude-pro" : "personnel" });
   return r.statut === "resultat" ? { ...r, sortie: r.finContrat } : r;
+}
+
+// ---------- Frise et comparaison de dates ----------
+
+/** Choisit le départ en retraite correspondant à l'âge demandé ({age, ageMois}), sinon l'âge légal. */
+function departChoisi(retraite, age) {
+  if (!retraite || retraite.statut !== "resultat" || !retraite.resultats.length) return null;
+  const r = (age && retraite.resultats.find((x) => x.age === age.age && x.ageMois === age.ageMois))
+    ?? retraite.resultats.find((x) => x.motif === "legal") ?? retraite.resultats[0];
+  return { depart: r.depart, pension: retraite.montantsCalcules ? r.netMensuel : 0, libelle: r.libelle, age: r.age, ageMois: r.ageMois };
+}
+
+/** Simulation complète + frise pour une date de notification. */
+export function simulerAvecFrise(e, f = {}) {
+  const r = simuler(e);
+  if (r.statut !== "resultat") return { statut: r.statut, simulation: r };
+  const d = departChoisi(r.retraite, f.age);
+  const frise = construireFrise(r, e, { ...f, depart: d?.depart, pension: d?.pension });
+  return { statut: "resultat", simulation: r, depart: d, frise };
+}
+
+/**
+ * Compare trois dates de fin de contrat : aujourd'hui, la date choisie et la date d'équilibre
+ * (date de notification la plus proche pour laquelle l'épargne tient jusqu'à l'horizon).
+ * La date d'équilibre n'existe que si le capital est renseigné ; recherche par dichotomie, mois par mois,
+ * sur 10 ans au plus.
+ */
+export function comparerDates(e, f = {}) {
+  const aujourdHui = f.aujourdHui ?? new Date().toISOString().slice(0, 10);
+  const scenario = (notification) => simulerAvecFrise({ ...e, notification }, { ...f, aujourdHui });
+  const resultat = { aujourdHui: { ...scenario(aujourdHui), notification: aujourdHui }, choisie: { ...scenario(e.notification), notification: e.notification }, equilibre: null };
+  const tient = (s) => s.statut === "resultat" && s.frise.capital && !s.frise.capital.epuisement;
+  if (f.capital && (f.capital.epargne || f.capital.depenses)) {
+    if (tient(resultat.aujourdHui)) resultat.equilibre = { ...resultat.aujourdHui, notification: aujourdHui };
+    else {
+      let bas = 0, haut = 120; // mois après aujourd'hui
+      const aMois = (n) => ajouterMois(aujourdHui, n);
+      const sHaut = scenario(aMois(haut));
+      if (tient(sHaut)) {
+        let meilleur = sHaut, date = aMois(haut);
+        while (haut - bas > 1) {
+          const milieu = Math.floor((bas + haut) / 2);
+          const s = scenario(aMois(milieu));
+          if (tient(s)) { haut = milieu; meilleur = s; date = aMois(milieu); } else bas = milieu;
+        }
+        resultat.equilibre = { ...meilleur, notification: date };
+      }
+    }
+  }
+  return resultat;
 }

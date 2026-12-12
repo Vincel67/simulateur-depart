@@ -9,6 +9,7 @@
   :root { --ink:#10231b; --mute:#55655d; --bg:#f6f8f7; --card:#fff; --acc:#0b7a4b; --warn:#fdecef; --line:#c8d3cd; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  table.compar { font-size: 13px; } table.compar td:not(:first-child) { white-space: nowrap; text-align: right; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
   h1 { font-size:26px; margin:0 0 4px; }
@@ -121,6 +122,45 @@
 
   <section id="questions" class="carte" hidden></section>
   <section id="resultat" class="carte" aria-live="polite"></section>
+
+  <section id="sectionFrise" class="carte" hidden>
+    <h2>Tes revenus mois par mois</h2>
+    <form id="ff" onsubmit="return false" style="gap:12px">
+      <label id="ligAgeDepart">Départ en retraite <select id="ageDepart"></select></label>
+      <label><span>Horizon : jusqu'à <b id="valHorizon">5 ans</b> après le départ en retraite</span>
+        <input type="range" id="horizon" min="0" max="15" step="1" value="5" style="min-height:auto;padding:0">
+      </label>
+      <details><summary style="font-size:15px;min-height:36px">Affiner : salaire net, impôt, reprise d'emploi</summary>
+        <div style="display:grid;gap:12px;margin-top:8px">
+          <label>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal">
+            <span class="aide">Vide : estimé à 77 % du brut.</span></label>
+          <label>Taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal">
+            <span class="aide">Sur ta fiche de paie (« impôt sur le revenu prélevé à la source »), ton avis d'imposition ou ton espace impots.gouv.fr. Vide : montants avant impôt.</span></label>
+          <label class="check"><input type="checkbox" id="estimerPas"> Je ne le connais pas : l'estimer avec la grille officielle</label>
+          <p class="aide" style="margin:-6px 0 0">La grille suppose une personne seule sans enfant : elle surestime l'impôt d'un couple ou d'un parent.</p>
+          <label>Je reprends un emploi le (facultatif) <input type="date" id="repriseDate"></label>
+          <label>Salaire brut mensuel de ce nouvel emploi (€) <input type="number" id="repriseSal" min="0" step="any" inputmode="decimal"></label>
+          <label class="check"><input type="checkbox" id="lisser"> Utiliser mon indemnité pour couvrir les mois sans revenu</label>
+          <label id="ligLisser" hidden>Montant mensuel (€) <input type="number" id="lisserMontant" min="0" step="any" inputmode="decimal"><span class="aide">Vide : ton salaire net.</span></label>
+        </div>
+      </details>
+      <details id="detCapital"><summary style="font-size:15px;min-height:36px">Mon épargne : combien de temps elle tient</summary>
+        <div style="display:grid;gap:12px;margin-top:8px">
+          <label>Épargne disponible aujourd'hui (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal"></label>
+          <label>Ta part des dépenses du foyer, par mois (€) <input type="number" id="depenses" min="0" step="any" inputmode="decimal"></label>
+          <label>Dépenses mensuelles à la retraite (€), si différentes <input type="number" id="depensesRet" min="0" step="any" inputmode="decimal"></label>
+          <label>Rendement espéré de l'épargne (% par an) <input type="number" id="rendement" min="-10" max="15" step="0.1" value="0" inputmode="decimal">
+            <span class="aide">Hypothèse, sans garantie. 0 % par défaut.</span></label>
+        </div>
+      </details>
+    </form>
+    <div id="chiffresFrise"></div>
+    <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:190px;display:block;margin-top:8px"></svg>
+    <div id="legendeFrise" class="aide"></div>
+    <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:150px;display:block;margin-top:8px"></svg>
+    <div id="comparaison"></div>
+    <details><summary style="font-size:15px;min-height:36px">Année par année</summary><div id="tableAnnees" style="overflow-x:auto"></div></details>
+  </section>
 
   <footer>Règles d'assurance chômage vérifiées au <span id="date-param"></span>. Règles de calcul des indemnités : <a href="https://github.com/SocialGouv/code-du-travail-numerique">Code du travail numérique</a> (ministère du Travail), licence Apache 2.0.</footer>
 </main>
@@ -361,6 +401,189 @@
   $("fr").addEventListener("input", () => { adapterRetraite(); });
   adapterRetraite();
 
+  // ---------- Frise des revenus et capital ----------
+  let derniereSimulation = null;
+  const COULEURS = { salaire: "#0b7a4b", solde: "#3fa77a", indemnite: "#e0a100", chomage: "#2f6fdb", reprise: "#7a4bd1", retraite: "#c2410c" };
+  const NOMS = { salaire: "Salaire", solde: "Solde (préavis, congés)", indemnite: "Indemnité", chomage: "Chômage", reprise: "Nouvel emploi", retraite: "Retraite" };
+  const moisFr = (iso) => ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][Number(iso.slice(5, 7)) - 1] + " " + iso.slice(0, 4);
+
+  function optionsFrise() {
+    const n = (id) => $(id).value === "" ? undefined : Number($(id).value);
+    const ageSel = $("ageDepart").value ? JSON.parse($("ageDepart").value) : undefined;
+    const pas = n("tauxPas");
+    return {
+      age: ageSel, horizonAnnees: n("horizon") ?? 5, salaireNetMensuel: n("salNet"),
+      tauxImpot: pas == null ? undefined : pas / 100, estimerTaux: $("estimerPas").checked && pas == null,
+      lisser: { actif: $("lisser").checked, montant: n("lisserMontant") },
+      capital: (n("epargne") || n("depenses")) ? { epargne: n("epargne") || 0, depenses: n("depenses") || 0, depensesRetraite: n("depensesRet"), rendement: (n("rendement") || 0) / 100 } : null,
+    };
+  }
+
+  function entreeAvecReprise() {
+    const e = entree();
+    const d = $("repriseDate").value, sal = Number($("repriseSal").value);
+    if (d && sal) e.reprise = { date: d, salaireAnnuel: sal * 12 };
+    return e;
+  }
+
+  function remplirAges(r) {
+    const sel = $("ageDepart"), avant = sel.value;
+    const t = r.retraite;
+    $("ligAgeDepart").hidden = !(t && t.statut === "resultat");
+    if (!t || t.statut !== "resultat") { sel.innerHTML = ""; return; }
+    sel.innerHTML = t.resultats.map((x) => {
+      const v = JSON.stringify({ age: x.age, ageMois: x.ageMois });
+      const age = `${x.age} ans${x.ageMois ? " " + x.ageMois + " mois" : ""}`;
+      return `<option value='${v}'>${x.libelle === age ? age : x.libelle + ", " + age} (le ${frDate(x.depart)})</option>`;
+    }).join("");
+    if ([...sel.options].some((o) => o.value === avant)) sel.value = avant;
+  }
+
+  function graphRevenus(f) {
+    const svg = $("graphRevenus");
+    const W = svg.clientWidth || 600, H = 190, g = 28, b = 18;
+    // L'indemnité est souvent bien plus haute que les revenus mensuels : on la plafonne dans le graphique
+    // à la hauteur du plus haut mois hors indemnité et on affiche son montant au-dessus.
+    const cles = ["salaire", "solde", "chomage", "reprise", "retraite", "indemnite"];
+    const horsIndemnite = (l) => cles.reduce((s, k) => s + (k === "indemnite" ? 0 : l[k]), 0);
+    const max = Math.max(1, ...f.mois.map(horsIndemnite));
+    const n = f.mois.length, bw = (W - g) / n;
+    let h = "", reperes = [];
+    for (const t of [0, 0.5, 1]) {
+      const y = H - b - (H - b - 8) * t;
+      h += `<line x1="${g}" x2="${W}" y1="${y}" y2="${y}" stroke="#e5ebe8"/><text x="0" y="${y + 4}" font-size="10" fill="#55655d">${Math.round(max * t / 100) / 10}k</text>`;
+    }
+    f.mois.forEach((l, i) => {
+      let y = H - b;
+      for (const k of cles) {
+        if (!l[k]) continue;
+        let v = l[k];
+        if (k === "indemnite") { v = Math.max(0, Math.min(v, max - horsIndemnite(l))); if (v < l[k]) reperes.push([i, l[k]]); }
+        const hh = (H - b - 8) * v / max;
+        y -= hh;
+        h += `<rect x="${g + i * bw}" y="${y}" width="${Math.max(bw - 0.3, 0.6)}" height="${hh}" fill="${COULEURS[k]}"><title>${moisFr(l.debut)} · ${NOMS[k]} : ${eur(l[k])}</title></rect>`;
+      }
+      if (l.debut.endsWith("-01-01")) h += `<text x="${g + i * bw}" y="${H - 4}" font-size="10" fill="#55655d">${l.debut.slice(2, 4)}</text>`;
+    });
+    // Une seule étiquette (le plus gros versement) pour éviter les chevauchements ; le détail est dans l'infobulle.
+    reperes = reperes.sort((a, c) => c[1] - a[1]).slice(0, 1);
+    for (const [i, montant] of reperes) {
+      const x = g + i * bw;
+      h += `<line x1="${x}" x2="${x}" y1="14" y2="${H - b}" stroke="${COULEURS.indemnite}" stroke-dasharray="3 3"/><text x="${Math.min(x, W - 120)}" y="11" font-size="11" fill="${COULEURS.indemnite}">▼ indemnité ${eur(montant)}</text>`;
+    }
+    if (f.depart) {
+      const i = f.mois.findIndex((l) => l.debut >= f.depart);
+      if (i >= 0) h += `<line x1="${g + i * bw}" x2="${g + i * bw}" y1="8" y2="${H - b}" stroke="#10231b" stroke-dasharray="2 3"/>`;
+    }
+    svg.innerHTML = h;
+    const presents = cles.filter((k) => f.mois.some((l) => l[k] > 0));
+    $("legendeFrise").innerHTML = presents.map((k) => `<span style="white-space:nowrap;margin-right:10px"><span style="display:inline-block;width:10px;height:10px;background:${COULEURS[k]};margin-right:4px"></span>${NOMS[k]}</span>`).join("") + (f.chiffres.avantImpot ? " · montants nets, avant impôt" : " · montants nets, après impôt");
+  }
+
+  function graphCapital(f) {
+    const svg = $("graphCapital");
+    svg.hidden = !f.capital;
+    if (!f.capital) return;
+    const W = svg.clientWidth || 600, H = 150, g = 34, b = 16;
+    const vals = f.mois.map((l) => l.capital);
+    const max = Math.max(0, ...vals), min = Math.min(0, ...vals);
+    const y = (v) => 8 + (H - b - 8) * (max - v) / Math.max(1, max - min);
+    const n = f.mois.length, bw = (W - g) / n;
+    let h = `<line x1="${g}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#10231b"/>`;
+    h += `<text x="0" y="${y(max) + 4}" font-size="10" fill="#55655d">${Math.round(max / 1000)}k</text>`;
+    if (min < 0) h += `<text x="0" y="${y(min) + 4}" font-size="10" fill="#b42318">${Math.round(min / 1000)}k</text>`;
+    const pts = vals.map((v, i) => `${g + i * bw},${y(v)}`).join(" ");
+    h += `<polyline points="${pts}" fill="none" stroke="#0b7a4b" stroke-width="2"/>`;
+    if (f.capital.epuisement) {
+      const i = f.mois.findIndex((l) => l.debut === f.capital.epuisement);
+      h += `<circle cx="${g + i * bw}" cy="${y(0)}" r="4" fill="#b42318"/>`;
+    }
+    svg.innerHTML = h;
+  }
+
+  function chiffresFrise(f, d) {
+    const c = f.chiffres, k = f.capital;
+    let h = `<table>`;
+    if (d) h += `<tr><td>Départ en retraite</td><td>${frDate(d.depart)}${d.pension ? ` · ${eur(d.pension)} net/mois` : ""}</td></tr>`;
+    h += `<tr><td>Mois sans aucun revenu${d ? " avant la retraite" : ""}</td><td><b>${c.moisSansRevenu}</b></td></tr>`;
+    h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${eur(c.totalJusquARetraite)}</td></tr>`;
+    h += `<tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${eur(c.revenuMensuelMoyen)}</td></tr>`;
+    if (k) {
+      h += `<tr><td>Épargne au départ en retraite</td><td>${k.auDepart == null ? "–" : eur(k.auDepart)}</td></tr>`;
+      h += `<tr class="retenu"><td>Épargne à l'horizon</td><td style="color:${k.final < 0 ? "#b42318" : "inherit"}">${eur(k.final)}</td></tr>`;
+      h += `<tr><td>Épargne épuisée</td><td>${k.epuisement ? `<b style="color:#b42318">en ${moisFr(k.epuisement)}</b>` : "non"}</td></tr>`;
+    }
+    h += `</table>`;
+    if (c.impotEstime) h += `<p class="aide">Impôt estimé avec la grille du taux neutre : sans doute surestimé pour un couple ou un parent.</p>`;
+    if (!d) h += `<p class="aide">Coche « Estimer aussi ma retraite » pour voir la suite jusqu'à la retraite.</p>`;
+    h += `<p class="aide">Indemnité de rupture comptée nette (exonérations supposées). Euros d'aujourd'hui, sans inflation.</p>`;
+    $("chiffresFrise").innerHTML = h;
+  }
+
+  function tableAnnees(f) {
+    const parAn = {};
+    for (const l of f.mois) {
+      const a = l.debut.slice(0, 4);
+      parAn[a] ??= { revenus: 0, impot: 0, capital: null };
+      parAn[a].revenus += l.total; parAn[a].impot += l.impot; if (l.capital != null) parAn[a].capital = l.capital;
+    }
+    let h = `<table><tr><td><b>Année</b></td><td><b>Revenus nets</b></td><td><b>Impôt</b></td>${f.capital ? "<td><b>Épargne fin d'année</b></td>" : ""}</tr>`;
+    for (const [a, x] of Object.entries(parAn)) h += `<tr><td>${a}</td><td>${eur(x.revenus)}</td><td>${eur(x.impot)}</td>${f.capital ? `<td>${eur(x.capital)}</td>` : ""}</tr>`;
+    $("tableAnnees").innerHTML = h + "</table>";
+  }
+
+  let minuteurComparaison = null;
+  function afficherComparaison() {
+    clearTimeout(minuteurComparaison);
+    $("comparaison").innerHTML = `<p class="aide">Comparaison en cours…</p>`;
+    minuteurComparaison = setTimeout(() => {
+      try {
+        const e = entreeAvecReprise(), o = optionsFrise();
+        const c = Moteur.comparerDates(e, o);
+        const cols = [["Aujourd'hui", c.aujourdHui], ["Ta date", c.choisie]];
+        if (o.capital) cols.push(["Équilibre", c.equilibre]);
+        const e0 = (x) => Math.round(x).toLocaleString("fr-FR") + " €";
+        const val = (s, fn) => (s && s.statut === "resultat") ? fn(s) : "–";
+        const lignes = [
+          ["Notification", (s) => frDate(s.notification)],
+          ["Fin du contrat", (s) => frDate(s.simulation.finContrat)],
+          ["Indemnité", (s) => s.simulation.indemnite?.statut === "resultat" ? e0(s.simulation.indemnite.montant) : "0"],
+          ["Mois sans revenu", (s) => s.frise.chiffres.moisSansRevenu],
+          ["Total perçu d'ici la retraite", (s) => e0(s.frise.chiffres.totalJusquARetraite)],
+          ["Retraite nette/mois", (s) => s.depart?.pension ? e0(s.depart.pension) : "–"],
+        ];
+        if (o.capital) lignes.push(["Épargne à l'horizon", (s) => e0(s.frise.capital.final)], ["Épargne épuisée", (s) => s.frise.capital.epuisement ? moisFr(s.frise.capital.epuisement) : "non"]);
+        let h = `<h2 style="margin-top:16px">Comparer les dates de départ</h2><div style="overflow-x:auto"><table class="compar"><tr><td></td>${cols.map(([t]) => `<td><b>${t}</b></td>`).join("")}</tr>`;
+        for (const [t, fn] of lignes) h += `<tr><td>${t}</td>${cols.map(([, s]) => `<td>${val(s, fn)}</td>`).join("")}</tr>`;
+        h += `</table></div>`;
+        if (o.capital) h += c.equilibre
+          ? `<p class="aide">« Aujourd'hui » : notification ce jour. « Ta date » : celle saisie plus haut. « Équilibre » : la date de notification la plus proche pour laquelle ton épargne tient jusqu'à l'horizon choisi${c.equilibre.notification ? ` (${frDate(c.equilibre.notification)})` : ""}.</p>`
+          : `<p class="aide">Aucune date de notification dans les 10 ans ne permet à ton épargne de tenir jusqu'à l'horizon.</p>`;
+        else h += `<p class="aide">Renseigne ton épargne pour voir aussi la date d'équilibre.</p>`;
+        $("comparaison").innerHTML = h;
+      } catch (err) { console.error(err); $("comparaison").innerHTML = ""; }
+    }, 400);
+  }
+
+  function afficherFrise() {
+    const r = derniereSimulation;
+    $("sectionFrise").hidden = !r || r.statut !== "resultat";
+    if ($("sectionFrise").hidden) return;
+    remplirAges(r);
+    $("valHorizon").textContent = `${$("horizon").value} an${$("horizon").value > 1 ? "s" : ""}`;
+    $("ligLisser").hidden = !$("lisser").checked;
+    const e = entreeAvecReprise(), o = optionsFrise();
+    const s = Moteur.simulerAvecFrise(e, o);
+    if (s.statut !== "resultat") return;
+    chiffresFrise(s.frise, s.depart);
+    graphRevenus(s.frise);
+    graphCapital(s.frise);
+    tableAnnees(s.frise);
+    afficherComparaison();
+  }
+  $("ff").addEventListener("change", () => { calculer(); });
+  $("horizon").addEventListener("input", () => { $("valHorizon").textContent = `${$("horizon").value} an${$("horizon").value > 1 ? "s" : ""}`; });
+
   // Libellés et options qui dépendent du motif.
   const DATES = {
     "rupture-conventionnelle": ["Date de rupture prévue dans la convention", "Date de fin du contrat fixée dans la convention signée."],
@@ -389,9 +612,12 @@
     const e = entree();
     if (!e.naissance || !e.entree || !e.notification || !$("salaire").value) { $("resultat").textContent = "Remplis tous les champs."; return; }
     try {
+      const d = $("repriseDate").value, sal = Number($("repriseSal").value);
+      if (d && sal) e.reprise = { date: d, salaireAnnuel: sal * 12 };
       const r = Moteur.simuler(e);
-      if (r.statut === "question") afficherQuestion(r);
-      else afficherResultat(r);
+      derniereSimulation = r;
+      if (r.statut === "question") { afficherQuestion(r); $("sectionFrise").hidden = true; }
+      else { afficherResultat(r); afficherFrise(); }
     } catch (err) {
       console.error(err);
       $("questions").hidden = true;

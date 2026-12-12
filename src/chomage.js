@@ -129,3 +129,26 @@ export function droitsChomage(e) {
     notes,
   };
 }
+
+/**
+ * Reprise d'emploi (version simplifiée) : l'indemnisation s'arrête la veille de la reprise ;
+ * les droits restants et le cumul avec un salaire ne sont pas modélisés.
+ */
+export function arreterALaReprise(chomage, dateReprise) {
+  if (!chomage || chomage.statut !== "indemnise" || !dateReprise || dateReprise > chomage.fin) return chomage;
+  const periodes = [];
+  for (const p of chomage.periodes) {
+    if (p.du >= dateReprise) continue;
+    const au = p.au < dateReprise ? p.au : ajouterJours(dateReprise, -1);
+    const jours = Math.round((Date.parse(au) - Date.parse(p.du)) / 864e5) + 1;
+    periodes.push({ ...p, au, jours });
+  }
+  const duree = periodes.reduce((n, p) => n + p.jours, 0);
+  return {
+    ...chomage, periodes, duree, fin: periodes.length ? periodes[periodes.length - 1].au : chomage.debut,
+    totalBrut: arrondi(periodes.reduce((t, p) => t + p.brut * p.jours, 0)),
+    totalNet: arrondi(periodes.reduce((t, p) => t + p.net * p.jours, 0)),
+    interrompuParReprise: true,
+    notes: [...chomage.notes, "Indemnisation arrêtée à la reprise d'emploi (droits restants non calculés)."],
+  };
+}

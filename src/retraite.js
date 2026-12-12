@@ -79,6 +79,14 @@ export function salaireAnnuelMoyen(revenus, e, aujourdHui) {
       lignes.push(Math.min(e.salaireAnnuel * joursEntre(debut, fin) / 365, pass));
     }
   }
+  // Reprise d'emploi : années de salaire jusqu'à l'âge du taux plein au plus (estimation).
+  if (e.reprise?.date && e.reprise.salaireAnnuel) {
+    const finReprise = annee(ajouterMois(e.naissance, v("ageTauxPlein") * 12));
+    for (let a = annee(e.reprise.date); a <= finReprise; a++) {
+      const debut = a === annee(e.reprise.date) ? e.reprise.date : `${a}-01-01`;
+      lignes.push(Math.min(e.reprise.salaireAnnuel * joursEntre(debut, `${a + 1}-01-01`) / 365, pass));
+    }
+  }
   const n = anneesRetenues(e);
   const meilleures = lignes.sort((x, y) => y - x).slice(0, n);
   return { sam: meilleures.length ? meilleures.reduce((s, x) => s + x, 0) / meilleures.length : 0, annees: Math.min(n, lignes.length), retenues: n };
@@ -157,7 +165,11 @@ function acquisitions(e, chomage, depart, aujourdHui, situation) {
   const indemnise = chomage && chomage.statut === "indemnise";
   const senior = indemnise && age >= ni.ageSenior && situation.cotises >= ni.cotisesSenior;
   const maxNi = (senior ? ni.trimestresSenior : ni.trimestres) * v("joursParTrimestreChomage");
-  repartir(finIndemnisation, ajouterJours(finIndemnisation, maxNi), "nonIndemnise", 1);
+  // Reprise d'emploi : salaire de la reprise jusqu'au départ ; le chômage non indemnisé s'arrête.
+  const reprise = e.reprise?.date ? e.reprise : null;
+  const finNi = ajouterJours(finIndemnisation, maxNi);
+  repartir(finIndemnisation, reprise && reprise.date < finNi ? reprise.date : finNi, "nonIndemnise", 1);
+  if (reprise) repartir(reprise.date, depart, "salaire", reprise.salaireAnnuel / 365);
 
   let trimestres = 0;
   let cotises = 0;
@@ -174,7 +186,8 @@ function acquisitions(e, chomage, depart, aujourdHui, situation) {
   // Points : salaire jusqu'à la fin du contrat, puis chômage indemnisé au même rythme (approximation).
   const pts = pointsAnnuels(e.salaireAnnuel);
   const joursSalaire = joursEntre(debutAnnee, (e.finContrat < depart ? ajouterJours(e.finContrat, 1) : depart));
-  const points = (pts * (joursSalaire + joursIndemnises)) / 365;
+  let points = (pts * (joursSalaire + joursIndemnises)) / 365;
+  if (reprise && reprise.date < depart) points += (pointsAnnuels(reprise.salaireAnnuel) * joursEntre(reprise.date, depart)) / 365;
   return { trimestres, cotises, chomageCotises, points, seniorNonIndemnise: senior };
 }
 
@@ -278,7 +291,8 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
     notes.push(`Carrière longue possible en principe (début avant ${cl.debutAvant} ans), mais la durée cotisée requise n'est pas atteinte dans cette simulation.`);
   if (cl && !e.anneesReleve?.length) notes.push("Carrière longue estimée à partir de l'âge du premier emploi : à vérifier sur info-retraite.fr.");
   if (cl && !e.trimestresCotises) notes.push("Carrière longue : trimestres cotisés supposés égaux aux trimestres validés ; vérifie-les sur ton relevé.");
-  notes.push("Hypothèse : aucune reprise d'emploi après la fin du contrat. Retravailler, même quelques années, augmente les trimestres et la pension.");
+  if (e.reprise?.date) notes.push(`Reprise d'emploi supposée le ${e.reprise.date.split("-").reverse().join("/")} et poursuivie jusqu'au départ en retraite.`);
+  else notes.push("Hypothèse : aucune reprise d'emploi après la fin du contrat. Retravailler, même quelques années, augmente les trimestres et la pension.");
   notes.push("Montants en euros d'aujourd'hui, sans revalorisation future ni surcote.");
 
   const horsPerimetre = e.horsPerimetre ?? [];

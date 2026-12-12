@@ -170,8 +170,22 @@ export const RETRAITE = {
   },
 };
 
+// ---------- Impôt et net ----------
+export const FISCAL = {
+  // Grille du taux neutre du prélèvement à la source (métropole), sur le revenu mensuel net imposable.
+  tauxNeutre: {
+    valeur: [[0, 0], [1635, 0.005], [1698, 0.013], [1807, 0.021], [1928, 0.029], [2060, 0.035], [2170, 0.041],
+      [2315, 0.053], [2738, 0.075], [3135, 0.099], [3571, 0.119], [4019, 0.138], [4690, 0.158], [5624, 0.179],
+      [7037, 0.2], [8789, 0.24], [12200, 0.28], [16523, 0.33], [25037, 0.38], [55558, 0.43]],
+    source: "BOFiP BOI-BAREME-000037, grille métropole 2026",
+    verifie: "2026-12-12",
+  },
+  // Hypothèse (pas une règle) : salaire net avant impôt ≈ 77 % du brut pour un salarié du privé.
+  netSurBrut: { valeur: 0.77, source: "Hypothèse du projet : cotisations salariales d'environ 23 %", verifie: "2026-12-12" },
+};
+
 /** Date de vérification la plus ancienne des paramètres : « règles à jour au » affiché sur le site. */
-export const DATE_PARAMETRES = [...Object.values(CHOMAGE), ...Object.values(RETRAITE)]
+export const DATE_PARAMETRES = [...Object.values(CHOMAGE), ...Object.values(RETRAITE), ...Object.values(FISCAL)]
   .map((p) => p.verifie)
   .sort()
   .shift();
