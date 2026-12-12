@@ -138,3 +138,12 @@ Restent ouverts :
 - 99 tests.
 
 Hors du code : réforme 2027 des indemnités (attente de la loi) ; CSG réduite des pensions modestes (dépend du revenu fiscal du foyer, hypothèse à expliquer dans la FAQ) ; conventions non vérifiées à la main ; relevés PDF supplémentaires ; relecture juridique.
+
+## Positionnement et budget en vitrine (12/12/2026, branche budget-vitrine)
+
+Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie et tests d'intention, monétisation après 3 à 6 mois d'usage (micro-entreprise à ce moment-là). Cible prioritaire envisagée : salariés du privé de 55 ans et plus. Promesse : « Pouvez-vous vous permettre de partir ? ».
+
+- Accueil : nouvelle promesse ; carte vedette « Mon budget jusqu'à la retraite ».
+- Tableau de bord « Votre budget jusqu'à la retraite » : phrase, trois chiffres clés, graphe des revenus, épargne (champs et courbe), curseur de date. En tête sur téléphone (barre de rappel en bas d'écran quand il n'est plus visible), colonne fixe à droite sur ordinateur (≥ 1000 px). Graphe fantôme et phrase d'invitation tant que la saisie est incomplète.
+- Emplacement réservé aux futures offres (#offres).
+- Suite : import du bulletin de salaire PDF (lu sur l'appareil, valeurs à confirmer), puis FAQ.
