@@ -10,6 +10,7 @@ import { construireFrise } from "./trajectoire.js";
 import { indemniteNette } from "./fiscal-rupture.js";
 import { generation, dateDepart, trimestresALaDate } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
+export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas } from "./phases.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
 export { DATE_PARAMETRES };
