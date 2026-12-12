@@ -26,6 +26,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 | 12/12/2026 | Après la frise : interface en onglets et design, puis solde de tout compte complet. |
 
 - 12/12/2026 : le site vouvoie ses utilisateurs (sérieux) ; page unique guidée plutôt qu'onglets.
+- 12/12/2026 : nom du site retenu : « Maîtriser son départ » (infinitif : ni tu ni vous, cohérent avec le vouvoiement). Domaine (.fr, .com) et INPI à vérifier par le propriétaire.
 
 ## Organisation du code
 
@@ -86,7 +87,8 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
 - [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
-- [ ] Choisir le nom du site et le nom de domaine.
+- [x] Choisir le nom du site : « Maîtriser son départ » (12/12/2026).
+- [ ] Vérifier et réserver le domaine (maitrisersondepart.fr, .com) ; recherche INPI (classes 35, 36, 42). Puis remplacer le nom dans les pages (titre, en-tête) avec la refonte du look and feel.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
 
 ## Pense-bête (12/12/2026, revues externes)
@@ -167,6 +169,6 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 ## Reprise de la prochaine séance (état au 12/12/2026 soir)
 
 - Tout est publié sur `main` ; aucune branche en cours. 105 tests passent.
-- Point 2 (nom) en cours. Pistes proposées : Partir Serein, Ma Fin de Carrière, Cap Retraite, Pont Retraite, Le Bon Moment, Départ Chiffré, Horizon Départ, Tenir Jusqu'à la Retraite. Avis donné : « Pont Retraite » ou « Le Bon Moment » les plus distinctifs. Attendu du propriétaire : 2 ou 3 noms ; Claude vérifie ensuite l'usage existant sur le web ; le propriétaire vérifie lui-même domaine (.fr) et base INPI.
+- Point 2 (nom) tranché : « Maîtriser son départ ». Écartés : Trajectoire / Ma Trajectoire (homonymes : modèle de microsimulation des retraites de la DREES, outil « Trajectoires » de l'Apec ; « Ma… » imite les sites publics), Stop ou encore (émission de RTL, titre défendu), Maîtrise le cap / Maîtrise ton départ (tutoiement), Départ Maîtrisé (gardé en réserve). Aucune marque trouvée sous « Maîtriser son départ » (recherche web rapide du 12/12/2026, pas une vérification de marque). Accroche à écrire : elle doit dire le parcours complet jusqu'au budget (des simulateurs gratuits concurrents existent sur l'indemnité seule).
 - Point 3 (look and feel) ensuite. Avant les maquettes, obtenir : ce qui gêne dans le design actuel, 2 ou 3 sites de référence, l'impression voulue (institutionnel, moderne chaleureux, conseiller haut de gamme). Puis 2 ou 3 directions visuelles en maquettes, inclure le graphe (lisibilité iPhone, différé nommé).
 - Économie : une conversation par point du planning ; captures d'écran seulement pour les changements d'interface.
