@@ -123,6 +123,7 @@
   td { padding: 10px 0; border-bottom: 1px solid var(--trait); vertical-align: top; }
   td + td { text-align: right; padding-left: 10px; white-space: nowrap; }
   tr.retenu td { font-weight: 650; }
+  .deduit { font-size: 14px; color: var(--doux); margin-top: -4px; }
   .tableau-defile { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
   table.compar { font-size: 13px; } table.compar td + td, table.compar th { padding-left: 7px; } table.compar td:first-child { width: 28%; }
   table.compar td + td { white-space: nowrap; }
@@ -138,6 +139,11 @@
   .legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--doux); margin-top: 8px; }
   .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
+  .def { border-bottom: 1px dotted currentColor; cursor: help; position: relative; outline: none; }
+  .def:focus::after, .def:hover::after { content: attr(data-def); position: absolute; left: 0; top: 130%; z-index: 20; width: min(280px, 78vw); background: var(--encre); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 10px 12px; border-radius: 10px; box-shadow: var(--ombre); white-space: normal; text-align: left; }
+  tr.choisissable { cursor: pointer; }
+  tr.choisi td:first-child::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+  tr.choisi td { font-weight: 650; }
   footer { color: var(--doux); font-size: 13px; padding: 28px 2px; line-height: 1.55; }
   @media (min-width: 620px) {
     .objectifs { grid-template-columns: repeat(3, 1fr); }
@@ -198,8 +204,12 @@
           <input type="number" id="salaire" min="0" step="any" inputmode="decimal" placeholder="Par exemple 3 200">
           <span class="petit">Moyenne des 12 derniers mois ou des 3 derniers, la plus élevée, primes comprises.</span>
         </label>
-        <div class="ligne-annuel" id="resumeAnnuel">Sur 12 mois : <b class="chiffre" id="valAnnuel">–</b> <span id="origineAnnuel">(12 × salaire mensuel)</span>
+        <div class="deduit" id="resumeAnnuel">Sur 12 mois : <b class="chiffre" id="valAnnuel">–</b> <span id="origineAnnuel">(12 × salaire mensuel)</span>
           <button type="button" class="lien" id="modifierAnnuel">Modifier</button></div>
+        <div class="deduit" id="resumeNet">Net estimé : <b class="chiffre" id="valNet">–</b> <span id="origineNet">par mois, avant impôt (77 % du brut)</span>
+          <button type="button" class="lien" id="modifierNet">Modifier</button></div>
+        <label id="ligNet" hidden>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal">
+          <span class="petit">Le « net à payer avant impôt » de votre fiche de paie. Effacez pour revenir à l'estimation.</span></label>
         <label id="ligAnnuel" hidden>Salaires bruts des 12 derniers mois, 13e mois et primes compris (€)
           <input type="number" id="annuel" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « cumul brut annuel » de votre fiche de paie de décembre. Sert au chômage et à la retraite. Effacez pour revenir à 12 × le salaire mensuel.</span>
@@ -236,10 +246,11 @@
       <p class="phrase" id="phrase"></p>
       <div class="kpis" id="kpis"></div>
       <div class="curseur">
-        <label for="curseurDate">Et si la notification avait lieu le…</label>
+        <label for="curseurDate">Tester une autre date de notification</label>
         <div class="date" id="curseurLibelle"></div>
         <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
         <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
+        <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir" style="color:#8fd1b0">↺ revenir</button></div>
       </div>
     </section>
 
@@ -275,10 +286,11 @@
         <p class="petit" id="etatPdf">Sur <b>info-retraite.fr</b>, connectez-vous avec FranceConnect, puis « Mon relevé de carrière » › « Télécharger ». Le fichier ne quitte pas votre appareil.</p>
       </div>
       <div id="champsReleve" hidden class="grille deux" style="margin-top:16px">
-        <label>Trimestres validés, tous régimes <input type="number" id="trim" min="0" inputmode="numeric"><span class="petit">Total en haut du relevé.</span></label>
+        <label><span><span class="def" tabindex="0" data-def="Tous les trimestres retenus pour la retraite : travail, mais aussi chômage, maladie, maternité, service militaire. Total en haut du relevé.">Trimestres validés</span>, tous régimes</span> <input type="number" id="trim" min="0" inputmode="numeric"><span class="petit">Total en haut du relevé.</span></label>
         <label>Points Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal"><span class="petit">Total de la partie Agirc-Arrco.</span></label>
-        <label>Salaire annuel moyen (€), facultatif <input type="number" id="sam" min="0" step="any" inputmode="decimal"><span class="petit" id="aideSam">Moyenne de vos 25 meilleures années revalorisées. Laissez vide : il est estimé.</span></label>
-        <label id="ligTrimCot">Trimestres travaillés <input type="number" id="trimCot" min="0" inputmode="numeric"><span class="petit">Sans chômage ni maladie. Ne sert que pour un départ anticipé (carrière longue).</span></label>
+        <p class="petit" id="samCalcule" hidden style="grid-column:1/-1;margin:0"></p>
+        <label id="ligSam"><span id="libSam">Moyenne de vos 25 meilleures années de salaire (€), facultatif</span> <input type="number" id="sam" min="0" step="any" inputmode="decimal"><span class="petit" id="aideSam">Ne figure pas sur le relevé. Laissez vide : elle est estimée.</span></label>
+        <label id="ligTrimCot"><span><span class="def" tabindex="0" data-def="Trimestres où vous avez réellement travaillé et cotisé, sans chômage ni maladie. Ils comptent pour un départ anticipé « carrière longue ».">Trimestres travaillés</span></span> <input type="number" id="trimCot" min="0" inputmode="numeric"><span class="petit">Sans chômage ni maladie. Ne sert que pour un départ anticipé (carrière longue).</span></label>
       </div>
       <div id="champsCommun" hidden class="grille deux" style="margin-top:14px">
         <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Avant 21 ans, un départ anticipé est possible.</span></label>
@@ -296,7 +308,7 @@
       <div class="etape">Vue d'ensemble</div>
       <h2>Vos revenus mois par mois</h2>
       <div class="grille deux" style="margin-top:14px">
-        <label id="ligAgeDepart">Départ en retraite <select id="ageDepart"></select></label>
+        <p id="ligAgeDepart" style="margin:0;align-self:center">Départ en retraite : <b id="ageChoisiTxt"></b> <a href="#sRetraite">changer</a></p>
         <label><span>Jusqu'à <span id="valHorizon">5 ans</span> après la retraite</span> <input type="range" id="horizon" min="0" max="15" value="5"></label>
       </div>
       <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:200px;display:block;margin-top:14px"></svg>
@@ -315,11 +327,10 @@
         <div class="grille deux" style="padding-bottom:8px">
           <label>Taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal"><span class="petit">Sur votre fiche de paie ou impots.gouv.fr. Vide : montants avant impôt.</span></label>
           <label class="case"><input type="checkbox" id="estimerPas"> <span>Je ne le connais pas : l'estimer<br><span class="petit">Grille officielle « personne seule » : surestime l'impôt d'un couple ou d'un parent.</span></span></label>
-          <label>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal"><span class="petit">Vide : estimé à 77 % du brut.</span></label>
           <label>Dépenses à la retraite, par mois (€) <input type="number" id="depensesRet" min="0" step="any" inputmode="decimal"><span class="petit">Si elles diffèrent d'aujourd'hui.</span></label>
           <label>Rendement espéré de l'épargne (% par an) <input type="number" id="rendement" step="0.1" inputmode="decimal" value="0"><span class="petit">Hypothèse sans garantie.</span></label>
           <label class="case"><input type="checkbox" id="lisser"> <span>Utiliser l'indemnité pour couvrir les mois sans revenu</span></label>
-          <label id="ligLisser" hidden>Montant mensuel prélevé (€) <input type="number" id="lisserMontant" min="0" step="any" inputmode="decimal"><span class="petit">Vide : votre salaire net.</span></label>
+          <label id="ligLisser" hidden>Montant mensuel prélevé (€) <input type="number" id="lisserMontant" min="0" step="any" inputmode="decimal"><span class="petit" id="aideLisser">Vide : votre salaire net.</span></label>
         </div>
       </details>
       <div id="comparaison"></div>
@@ -376,6 +387,7 @@
     $("valAnnuel").textContent = mensuel || saisi ? e0(saisi || 12 * mensuel) : "–";
     $("origineAnnuel").textContent = saisi ? "(montant saisi)" : "(12 × salaire mensuel)";
     $("modifierAnnuel").hidden = !$("ligAnnuel").hidden;
+    if (typeof majNet === "function") majNet();
   }
   $("modifierAnnuel").addEventListener("click", () => {
     $("ligAnnuel").hidden = false;
@@ -383,6 +395,17 @@
     majAnnuel(); $("annuel").focus();
   });
   $("annuel").addEventListener("change", () => { if (!$("annuel").value) $("ligAnnuel").hidden = true; majAnnuel(); });
+  // Net : estimé à 77 % du brut (hypothèse FISCAL.netSurBrut du moteur), modifiable.
+  const netEstime = () => num("salNet") || Math.round((Number($("salaire").value) || 0) * 0.77);
+  function majNet() {
+    const n = netEstime();
+    $("valNet").textContent = n ? e0(n) : "–";
+    $("origineNet").textContent = num("salNet") ? "par mois, avant impôt (montant saisi)" : "par mois, avant impôt (77 % du brut)";
+    $("modifierNet").hidden = !$("ligNet").hidden;
+    $("aideLisser").textContent = n ? `Vide : ${e0(n)} par mois (votre salaire net).` : "Vide : votre salaire net.";
+  }
+  $("modifierNet").addEventListener("click", () => { $("ligNet").hidden = false; if (!$("salNet").value) $("salNet").value = netEstime() || ""; majNet(); $("salNet").focus(); });
+  $("salNet").addEventListener("change", () => { if (!$("salNet").value) $("ligNet").hidden = true; majNet(); });
 
   // ---------- Motif ----------
   function adapterMotif() {
@@ -395,7 +418,7 @@
   $("idcc").addEventListener("change", () => { reponses = []; });
 
   // ---------- Retraite : mode et relevé ----------
-  let modeRetraite = null, releveImporte = null;
+  let modeRetraite = null, releveImporte = null, samRemplace = false, samCalc = null;
   function choisirModeRetraite(m, recalculer = true) {
     modeRetraite = m;
     document.querySelectorAll("#modesRetraite .tuile").forEach((t) => t.classList.toggle("actif", t.dataset.mode === m));
@@ -412,7 +435,9 @@
     $("ligAnneesSans").hidden = m !== "rapide";
     $("ligTrimCot").hidden = !(m === "pdf" || Number($("ageDebut").value) < 21);
     $("ligBenef").hidden = !Number($("enfants").value);
-    $("aideSam").textContent = m === "pdf" ? "Calculé à partir des revenus de votre relevé. Saisissez une valeur seulement pour remplacer le calcul." : "Moyenne de vos 25 meilleures années revalorisées. Laissez vide : il est estimé.";
+    $("ligSam").hidden = m === "pdf" && !samRemplace && !$("sam").value;
+    $("samCalcule").hidden = m !== "pdf" || !$("ligSam").hidden || !samCalc;
+    $("aideSam").textContent = m === "pdf" ? "Remplace le calcul fait à partir de votre relevé. Effacez pour revenir au calcul." : "Ne figure pas sur le relevé. Laissez vide : elle est estimée.";
   }
   function entreeRetraite() {
     if (!modeRetraite || (modeRetraite === "pdf" && !releveImporte)) return undefined;
@@ -435,7 +460,7 @@
       const lignes = await Moteur.lignesDuPdf(pdfjs, new Uint8Array(await fichier.arrayBuffer()));
       const r = Moteur.analyserReleve(lignes);
       if (r.trimestres == null || r.points == null) throw new Error(r.erreurs.join(" "));
-      releveImporte = r;
+      releveImporte = r; samRemplace = false;
       $("trim").value = r.trimestres; $("points").value = Math.round(r.points * 100) / 100; $("trimCot").value = r.trimestresCotises; $("sam").value = "";
       const alertes = [...r.erreurs, ...r.avertissements];
       etat.innerHTML = `<span class="pastille">Relevé lu</span> Arrêté au 31/12/${r.derniereAnnee} : <b>${r.trimestres} trimestres</b>, <b>${Math.round(r.points).toLocaleString("fr-FR")} points</b>. Vous pouvez corriger les valeurs ci-dessous.`
@@ -447,19 +472,37 @@
     }
     adapterRetraite(); calculer();
   }
+  $("sam").addEventListener("change", () => { if (!$("sam").value) { samRemplace = false; adapterRetraite(); } });
   $("fichierPdf").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) importerPdf(f); });
 
   // ---------- Questions de la convention ----------
+  // Questions officielles (rédigées à la 3e personne) reformulées en « vous » à l'affichage ; les règles ne changent pas.
+  function vouvoyer(q) {
+    let t = String(q).replace(/&nbsp;| /g, " ").replace(/\s+([?:])/g, " $1").trim();
+    const avant = t;
+    const verbes = { "a": "avez", "est": "êtes", "était": "étiez", "remplit": "remplissez", "fait": "faites" };
+    t = t.replace(/la durée du (préavis|travail) du salarié/i, "la durée de votre $1")
+      .replace(/^Quel(le)? est (le |la |l'|l’)(.+?) du salarié/i, (m, e, art, nom) => `${art === "le " ? "Quel" : art === "la " ? "Quelle" : "Quel" + (e || "")} est votre ${nom}`)
+      .replace(/\ble salarié concerné est-il\b/i, "êtes-vous")
+      .replace(/\ble salarié (a|est|était|remplit|fait)-(?:t-)?il\b/gi, (m, v) => `${verbes[v.toLowerCase()]}-vous`)
+      .replace(/\bLe contrat du salarié/, "Votre contrat")
+      .replace(/une faute du salarié/, "une faute de votre part")
+      .replace(/de mettre à la retraite le salarié par une décision adressée à celui-ci/, "de vous mettre à la retraite par une décision qui vous est adressée")
+      .replace(/\blui permet\b/, "vous permet");
+    if (t !== avant) t = t.replace(/\bson\b/g, "votre").replace(/\bsa\b/g, "votre").replace(/\bses\b/g, "vos").replace(/^A /, "À ");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
   let reponses = [];
   function repondre(q, valeur, libelle) { reponses.push({ cle: q.cle, texte: q.texte, valeur, libelle }); calculer(); }
   window.revenirA = (i) => { reponses = reponses.slice(0, i); calculer(); };
   function listeReponses() {
     if (!reponses.length) return "";
-    return `<ol class="reponses">${reponses.map((r, i) => `<li>${esc(r.texte)} <b>${esc(r.libelle)}</b> <button type="button" class="lien" onclick="revenirA(${i})">modifier</button></li>`).join("")}</ol>`;
+    return `<ol class="reponses">${reponses.map((r, i) => `<li>${esc(vouvoyer(r.texte))} <b>${esc(r.libelle)}</b> <button type="button" class="lien" onclick="revenirA(${i})">modifier</button></li>`).join("")}</ol>`;
   }
   function afficherQuestion(r) {
     const q = r.question;
-    let h = `<div class="question"><div class="petit" style="margin-bottom:4px">Question de votre convention collective</div><div class="q">${esc(q.texte)}</div>`;
+    let h = `<div class="question"><div class="petit" style="margin-bottom:4px">Question de votre convention collective</div><div class="q">${esc(vouvoyer(q.texte))}</div>`;
     if (q.choix.length) h += `<div class="choix">${q.choix.map((c, i) => `<button type="button" data-i="${i}">${esc(c.libelle)}</button>`).join("")}</div>`;
     else h += `<div class="saisie"><input id="rep" type="${q.type === "date" ? "date" : "number"}" inputmode="numeric"><button type="button" class="principal" id="okRep" style="width:auto">OK</button></div>`;
     h += listeReponses() + `</div>`;
@@ -472,7 +515,7 @@
   function entree() {
     const e = {
       idcc: $("idcc").value ? Number($("idcc").value) : undefined,
-      naissance: $("naissance").value, entree: $("entree").value, notification: $("notification").value,
+      naissance: $("naissance").value, entree: $("entree").value, notification: dateEssai || $("notification").value,
       salaireReference: Number($("salaire").value), salaireAnnuel: Number($("annuel").value) || undefined,
       motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
       joursConges: Number($("conges").value) || 0, supplementNegocie: Number($("supplement").value) || 0,
@@ -485,7 +528,7 @@
   }
   function optionsFrise() {
     const pas = num("tauxPas");
-    const ageSel = $("ageDepart").value ? JSON.parse($("ageDepart").value) : undefined;
+    const ageSel = ageChoisi || undefined;
     return {
       aujourdHui, age: ageSel, horizonAnnees: num("horizon") ?? 5, salaireNetMensuel: num("salNet"),
       tauxImpot: pas == null ? undefined : pas / 100, estimerTaux: $("estimerPas").checked && pas == null,
@@ -516,6 +559,7 @@
     if (resultat) {
       afficherDepart(r);
       afficherChomage(r);
+      remplirAges(r.retraite);
       afficherRetraite(r);
       const f = SECTIONS[objectif].includes("sRevenus") || r.retraite ? Moteur.simulerAvecFrise(entree(), optionsFrise()) : null;
       afficherSynthese(r, f);
@@ -549,6 +593,7 @@
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;
     h += `</table>`;
     if (i && i.statut === "non-due") h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
+    if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
     if (r.notes.length) h += `<details><summary>Comment est-ce calculé ?</summary><ul class="notes petit">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
     $("resultatDepart").innerHTML = h;
   }
@@ -560,14 +605,15 @@
     const p0 = c.periodes[0];
     let h = `<div class="gros">${e0(p0.mensuelNet)}<span class="petit" style="font-size:15px;font-weight:500"> net par mois</span></div>`;
     h += `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p><table><tr><td class="petit">Période</td><td class="petit">Net par mois</td></tr>`;
-    for (const p of c.periodes) h += `<tr><td>${esc(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
+    const defChomage = (n) => esc(n).replace(/\bARE\b/, `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi : l'allocation chômage versée par France Travail.">ARE</span>`).replace(/\bASP\b/, `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle : versée pendant le contrat de sécurisation professionnelle (CSP), après un licenciement économique.">ASP</span>`);
+    for (const p of c.periodes) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
     h += `<tr class="retenu"><td>Total</td><td>${e0(c.totalNet)}</td></tr></table>`;
     const d = c.differes, det = [];
     if (d.specifique) det.push(`${d.specifique} jours au titre des indemnités au-delà du minimum légal`);
     if (d.conges) det.push(`${d.conges} jours pour les congés payés`);
     if (d.attente) det.push(`${d.attente} jours de délai d'attente`);
     h += `<details><summary>Comment est-ce calculé ?</summary><div class="petit">`;
-    if (det.length) h += `<p>Avant le premier versement : ${det.join(", ")}.</p>`;
+    if (det.length) h += `<p>Avant le premier versement (<span class="def" tabindex="0" data-def="Délai pendant lequel France Travail ne verse rien, parce que vous avez reçu des sommes à la fin du contrat.">différé</span>) : ${det.join(", ")}.</p>`;
     h += `<p>Salaire journalier de référence ${eur(c.sjr)} ; allocation ${eur(c.allocationJournaliere)} brut par jour, nette de CSG, CRDS et cotisation retraite.</p>`;
     if (c.notes.length) h += `<ul class="notes">${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
     $("resultatChomage").innerHTML = h + `</div></details>`;
@@ -575,41 +621,59 @@
 
   function afficherRetraite(r) {
     const t = r.retraite;
-    remplirAges(t);
     if (!t) { $("resultatRetraite").innerHTML = ""; return; }
     if (t.statut !== "resultat") { $("resultatRetraite").innerHTML = `<p style="margin-top:14px">${esc(t.motif)}</p>`; return; }
+    const defs = (txt) => txt.replace("décote", `<span class="def" tabindex="0" data-def="Réduction définitive de la pension quand vous partez sans avoir tous vos trimestres, avant 67 ans.">décote</span>`)
+      .replace("taux plein", `<span class="def" tabindex="0" data-def="Pension sans réduction : vous avez tous vos trimestres, ou vous avez 67 ans.">taux plein</span>`);
+    // Au-delà du taux plein, les lignes identiques n'apportent rien : on les masque.
+    const lignes = t.resultats.filter((x, i, a) => i === 0 || x.motif === "legal" || x.motif === "carriere-longue" || x.decote || !t.montantsCalcules || a[i - 1].decote || x.netMensuel !== a[i - 1].netMensuel);
+    const masquees = t.resultats.length - lignes.length;
     const fiab = { faible: ["faible", "Fiabilité faible"], moyenne: ["", "Fiabilité moyenne"], bonne: ["", "Fiabilité bonne"], "hors-perimetre": ["alerte", "Régimes non pris en charge : montants non calculés"] }[t.fiabilite];
-    let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3><table><tr><td class="petit">Départ</td><td class="petit">Net par mois</td></tr>`;
-    for (const x of t.resultats) {
+    let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3><p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p><table><tr><td class="petit">Départ</td><td class="petit">Net par mois</td></tr>`;
+    for (const x of lignes) {
       const titre = x.libelle === `${x.age} ans` ? ageTexte(x) : `${x.libelle} · ${ageTexte(x)}`;
-      h += `<tr class="${x.motif === "legal" ? "retenu" : ""}"><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${x.decote ? `décote de ${x.decote} trimestres` : "taux plein"}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
+      const choisi = ageChoisi && x.age === ageChoisi.age && x.ageMois === ageChoisi.ageMois;
+      h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestres` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
     }
     h += `</table>`;
+    if (masquees) h += `<p class="petit" style="margin-top:8px">Au-delà, le montant n'augmente que si vous continuez à travailler.</p>`;
     const st = t.situation;
     h += `<details><summary>Comment est-ce calculé ?</summary><div class="petit"><p>Au 31 décembre dernier : ${st.trimestres} trimestres (dont ${st.cotises} travaillés), ${Math.round(st.points).toLocaleString("fr-FR")} points Agirc-Arrco, salaire annuel moyen ${e0(st.sam)} sur ${st.anneesSam} années. Trimestres requis pour votre génération : ${t.generation.trimestres}.</p>`;
     if (t.notes.length) h += `<ul class="notes">${t.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
     $("resultatRetraite").innerHTML = h + `</div></details>`;
-    if (modeRetraite === "pdf") $("sam").placeholder = `calculé : ${Math.round(st.sam).toLocaleString("fr-FR")} €`;
+    $("resultatRetraite").querySelectorAll("tr[data-age]").forEach((tr) => tr.addEventListener("click", (ev) => {
+      if (ev.target.closest(".def")) return;
+      ageChoisi = JSON.parse(tr.dataset.age); calculer();
+    }));
+    samCalc = st.sam;
+    if (modeRetraite === "pdf") {
+      $("sam").placeholder = `calculée : ${Math.round(st.sam).toLocaleString("fr-FR")} €`;
+      $("samCalcule").innerHTML = `Moyenne de vos ${st.anneesSam} meilleures années de salaire, calculée depuis le relevé : <b>${e0(st.sam)}</b> <button type="button" class="lien" id="remplacerSam">remplacer</button>`;
+      $("remplacerSam").onclick = () => { samRemplace = true; adapterRetraite(); $("sam").focus(); };
+      adapterRetraite();
+    }
   }
 
+  // Âge de départ choisi en touchant une ligne du tableau retraite (par défaut : âge légal).
+  let ageChoisi = null;
   function remplirAges(t) {
-    const sel = $("ageDepart"), avant = sel.value;
     const ok = t && t.statut === "resultat" && t.resultats.length;
     $("ligAgeDepart").hidden = !ok;
-    if (!ok) { sel.innerHTML = ""; return; }
-    sel.innerHTML = t.resultats.map((x) => `<option value='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'>${esc(x.libelle === x.age + " ans" ? ageTexte(x) : x.libelle + ", " + ageTexte(x))}</option>`).join("");
-    const legal = t.resultats.findIndex((x) => x.motif === "legal");
-    if ([...sel.options].some((o) => o.value === avant)) sel.value = avant; else if (legal >= 0) sel.selectedIndex = legal;
+    if (!ok) return null;
+    let x = ageChoisi && t.resultats.find((y) => y.age === ageChoisi.age && y.ageMois === ageChoisi.ageMois);
+    if (!x) { x = t.resultats.find((y) => y.motif === "legal") || t.resultats[0]; ageChoisi = { age: x.age, ageMois: x.ageMois }; }
+    $("ageChoisiTxt").textContent = `${ageTexte(x)}, le ${dateLongue(x.depart)}`;
+    return x;
   }
 
   // ---------- Résumé ----------
   function afficherSynthese(r, s) {
     const c = r.chomage, i = r.indemnite, f = s && s.statut === "resultat" ? s.frise : null, d = s && s.depart;
-    const notif = $("notification").value;
+    const notif = dateEssai || $("notification").value;
     const mot = r.motif === "rupture-conventionnelle" ? "Avec une rupture au" : r.motif === "demission" ? "Avec une démission remise le" : "Avec une notification le";
     let ph = `${mot} <b>${dateLongue(notif)}</b>, votre contrat prend fin le <b>${dateLongue(r.finContrat)}</b>.`;
     const montantIndemnite = (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
-    if (montantIndemnite) ph += ` Vous percevez une indemnité de <b>${e0(montantIndemnite)}</b>`;
+    if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, de" : "une indemnité de"} <b>${e0(montantIndemnite)}</b>`;
     if (c && c.statut === "indemnise") ph += `${montantIndemnite ? ", puis" : " Vous percevez"} environ <b>${e0(c.periodes[0].mensuelNet)} net par mois</b> de chômage jusqu'au <b>${dateLongue(c.fin)}</b>.`;
     else if (montantIndemnite) ph += ", sans allocation chômage.";
     if (d && d.pension) {
@@ -621,13 +685,15 @@
     if (f && f.capital) ph += f.capital.epuisement ? ` Votre épargne s'épuise en <b>${moisAn(f.capital.epuisement)}</b>.` : ` Votre épargne tient jusqu'à l'horizon choisi.`;
     $("phrase").innerHTML = ph;
     const kpi = (titre, val, sous) => `<div class="kpi"><small>${titre}</small><strong>${val}</strong><em>${sous}</em></div>`;
-    let k = kpi("Indemnité", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? "versée à la fin" : "non due");
+    let k = kpi(r.supplement ? "Indemnité + négocié" : "Indemnité", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? "versée à la fin" : "non due");
     k += c && c.statut === "indemnise" ? kpi("Chômage", e0(c.periodes[0].mensuelNet), `par mois, ${Math.round(c.duree / 30.42)} mois`) : kpi("Chômage", "–", "pas de droits");
     k += d && d.pension ? kpi("Retraite", e0(d.pension), `par mois, à ${d.age} ans`) : `<a href="#sRetraite" class="kpi" style="text-decoration:none;color:inherit"><small>Retraite</small><strong>…</strong><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer ↓" : "voir le parcours"}</em></a>`;
     $("kpis").innerHTML = k;
     const ecart = moisEntre(aujourdHui, notif);
     $("curseurDate").value = Math.max(0, Math.min(48, ecart));
     $("curseurLibelle").textContent = dateLongue(notif);
+    $("essaiInfo").hidden = !dateEssai;
+    $("essaiRef").textContent = dateEssai ? `Votre date : ${dateLongue($("notification").value)}` : "";
   }
   const moisEntre = (a, b) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
   function dateDuCurseur(n) {
@@ -636,13 +702,15 @@
     const dernierJour = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
     d.setUTCDate(Math.min(j, dernierJour)); return d.toISOString().slice(0, 10);
   }
-  let minuteurCurseur = null;
+  let minuteurCurseur = null, dateEssai = null;
   $("curseurDate").addEventListener("input", () => {
     const iso = dateDuCurseur(Number($("curseurDate").value));
     $("curseurLibelle").textContent = dateLongue(iso);
-    $("notification").value = iso;
+    dateEssai = iso === $("notification").value ? null : iso;
     clearTimeout(minuteurCurseur); minuteurCurseur = setTimeout(calculer, 120);
   });
+  $("revenir").addEventListener("click", () => { dateEssai = null; calculer(); });
+  $("notification").addEventListener("change", () => { dateEssai = null; });
 
   // ---------- Revenus et épargne ----------
   const COULEURS = { salaire: "#0a6b45", solde: "#5fae86", chomage: "#2f6fdb", reprise: "#7a4bd1", retraite: "#c2560c", indemnite: "#d69e2e" };
@@ -726,7 +794,7 @@
         const L = [
           ["Notification", (s) => court(s.notification)],
           ["Fin du contrat", (s) => court(s.simulation.finContrat)],
-          ["Indemnité", (s) => s.simulation.indemnite && s.simulation.indemnite.statut === "resultat" ? k(s.simulation.indemnite.montant) : "0"],
+          [entree().supplementNegocie ? "Indemnité + négocié" : "Indemnité", (s) => k((s.simulation.indemnite && s.simulation.indemnite.statut === "resultat" ? s.simulation.indemnite.montant : 0) + (s.simulation.supplement || 0))],
           ["Mois sans revenu", (s) => s.frise.chiffres.moisSansRevenu],
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
@@ -762,7 +830,7 @@
   $("parcours").addEventListener("input", (ev) => {
     if (ev.target.id === "curseurDate") return;
     if (ev.target.id === "horizon") $("valHorizon").textContent = `${ev.target.value} an${ev.target.value > 1 ? "s" : ""}`;
-    if (["salaire", "annuel"].includes(ev.target.id)) majAnnuel();
+    if (["salaire", "annuel", "salNet"].includes(ev.target.id)) majAnnuel();
     if (["ageDebut", "enfants"].includes(ev.target.id)) adapterRetraite();
     plusTard();
   });
@@ -770,7 +838,7 @@
   const nav = $("reperes");
   new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
-  adapterMotif(); adapterRetraite(); majAnnuel();
+  adapterMotif(); adapterRetraite(); majAnnuel(); majNet();
 </script>
 </body>
 </html>

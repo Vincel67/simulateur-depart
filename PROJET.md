@@ -81,6 +81,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Frise des revenus et capital, comparaison de trois dates.
 - [ ] Frise : indemnité supposée exonérée d'impôt et de cotisations (hypothèse) ; à affiner avec le solde de tout compte.
 - [x] Nouvelle interface (site/nouveau.html, 12/12/2026) : accueil avec 4 objectifs (indemnité, chômage, retraite, tout le parcours), page unique à révélation progressive, barre de repères collante avec coches, résumé en phrase + 3 chiffres clés + curseur « et si la notification avait lieu le… », « Comment est-ce calculé ? » sous chaque résultat, épargne mise en avant, comparaison compacte. Vouvoiement des utilisateurs (moteur compris).
+- [x] Corrections d'ergonomie (12/12/2026) : salaire saisi une fois (12 mois et net déduits, modifiables sur place), moyenne des 25 meilleures années affichée comme calcul, date testée au curseur distincte de la date saisie (↺ revenir), âge de retraite choisi dans le tableau, libellé « Indemnité + négocié », définitions des termes techniques, questions de convention reformulées en « vous » à l'affichage, lignes de retraite identiques au-delà du taux plein masquées.
 - [ ] Valider la nouvelle interface sur iPhone et iPad, puis la mettre à la place de index.html (l'ancienne page tutoie encore).
 - [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
 - [ ] V2 : couple, impôt du foyer.
