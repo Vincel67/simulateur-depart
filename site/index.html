@@ -53,10 +53,12 @@
     <label>Date d'entrée dans l'entreprise <input type="date" id="entree" value="2015-01-01" required></label>
     <label><span id="lib-date">Date de notification du licenciement</span> <input type="date" id="notification" value="2025-01-01" required>
       <span class="aide" id="aide-date">Date de première présentation de la lettre. Le préavis part de là.</span></label>
-    <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
-      <span class="aide">Moyenne des 12 ou des 3 derniers mois, la plus favorable.</span></label>
-    <label>Salaires bruts des 12 derniers mois, primes comprises (€) <input type="number" id="annuel" min="0" step="any" inputmode="decimal" placeholder="12 × salaire de référence">
-      <span class="aide">Sert au calcul du chômage. Laisse vide pour utiliser 12 fois le salaire de référence.</span></label>
+    <label>Salaire brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
+      <span class="aide">Ton salaire de référence : la moyenne des 12 derniers mois ou celle des 3 derniers, la plus élevée des deux, primes comprises.</span></label>
+    <p class="aide" id="resumeAnnuel" style="margin:-4px 0 0">Sur 12 mois, on retient <b id="valAnnuel">36 000 €</b> <span id="origineAnnuel">(12 × ton salaire mensuel)</span>.
+      <button type="button" id="modifierAnnuel" style="min-height:32px;padding:2px 10px;font-size:14px">Modifier</button></p>
+    <label id="ligAnnuel" hidden>Salaires bruts des 12 derniers mois, primes et 13e mois compris (€) <input type="number" id="annuel" min="0" step="any" inputmode="decimal">
+      <span class="aide">Utile si tu as un 13e mois, des primes ou un salaire qui a changé. Tu le trouves dans le cumul brut annuel de ta fiche de paie de décembre (ou la dernière, en ajoutant les mois manquants). Sert au chômage et à la retraite. Efface le champ pour revenir à 12 × le salaire mensuel.</span></label>
     <label>Jours de congés et de CET restants au départ <input type="number" id="conges" value="0" min="0" step="any" inputmode="decimal">
       <span class="aide">Payés avec le solde de tout compte ; ils retardent le début du chômage.</span></label>
     <label id="lig-supplement">Somme négociée au-delà du minimum (€) <input type="number" id="supplement" value="0" min="0" step="any" inputmode="decimal">
@@ -627,6 +629,21 @@
 
   // Changer de convention efface les réponses ; changer une autre donnée les garde.
   $("idcc").addEventListener("change", () => { reponses = []; calculer(); });
+  // Salaire sur 12 mois : 12 × le mensuel par défaut, modifiable.
+  function majAnnuel() {
+    const saisi = Number($("annuel").value);
+    $("valAnnuel").textContent = eur(saisi || 12 * (Number($("salaire").value) || 0));
+    $("origineAnnuel").textContent = saisi ? "(montant saisi)" : "(12 × ton salaire mensuel)";
+    $("modifierAnnuel").hidden = !$("ligAnnuel").hidden;
+  }
+  $("modifierAnnuel").addEventListener("click", () => {
+    $("ligAnnuel").hidden = false;
+    if (!$("annuel").value) $("annuel").value = 12 * (Number($("salaire").value) || 0);
+    majAnnuel(); $("annuel").focus();
+  });
+  for (const id of ["salaire", "annuel"]) $(id).addEventListener("input", majAnnuel);
+  $("annuel").addEventListener("change", () => { if (!$("annuel").value) $("ligAnnuel").hidden = true; majAnnuel(); });
+  majAnnuel();
   for (const id of ["naissance", "entree", "notification", "salaire", "dispense", "annuel", "conges", "supplement"]) {
     $(id).addEventListener("change", calculer);
   }
