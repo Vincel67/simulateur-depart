@@ -157,3 +157,53 @@ export function arreterALaReprise(chomage, dateReprise, note = "Indemnisation ar
     notes: [...chomage.notes, note],
   };
 }
+
+/**
+ * Reprise d'un emploi salarié pendant l'indemnisation : cumul partiel et droits conservés.
+ * Règles Unédic et France Travail (vérifiées le 12/12/2026) : l'allocation du mois est réduite de 70 % du salaire
+ * brut repris ; salaire + allocation ne dépassent pas le salaire de référence mensuel (SJR × 30,42) ; seuls les
+ * jours correspondant à l'allocation versée sont consommés, les autres restent acquis et repris en cas de nouvelle
+ * perte d'emploi (délai de déchéance : 3 ans + durée du droit). Hypothèse : le nouvel emploi dure jusqu'à la
+ * retraite ; avec un CSP, l'allocation est simplement suspendue.
+ */
+export function cumulAvecReprise(chomage, reprise, dateLimite) {
+  if (!chomage || chomage.statut !== "indemnise" || !reprise?.date || reprise.date > chomage.fin) return chomage;
+  const p = P.cumulReprise.valeur;
+  const avant = arreterALaReprise(chomage, reprise.date, "");
+  const droits = chomage.periodes.reduce((n, x) => n + x.jours, 0);
+  let consommes = avant.periodes.reduce((n, x) => n + x.jours, 0);
+  const csp = chomage.periodes.some((x) => /ASP/.test(x.nature));
+  const periodes = [...avant.periodes];
+  if (!csp) {
+    // Allocation journalière en fonction du nombre de jours déjà consommés (la dégressivité suit ces jours).
+    const auJour = (n) => { let c = 0; for (const x of chomage.periodes) { c += x.jours; if (n < c) return x; } return chomage.periodes[chomage.periodes.length - 1]; };
+    const salaireMensuel = (reprise.salaireAnnuel ?? 0) / 12;
+    for (let d = reprise.date; consommes < droits && (!dateLimite || d < dateLimite);) {
+      const finMois = ajouterJours(ajouterMois(d.slice(0, 8) + "01", 1), -1);
+      const au = dateLimite && finMois >= dateLimite ? ajouterJours(dateLimite, -1) : finMois;
+      const jours = joursEntre(d, au) + 1;
+      const joursDuMois = Number(finMois.slice(8, 10));
+      const part = jours / joursDuMois;
+      const x = auJour(consommes);
+      const sans = x.brut * jours;
+      const salaire = salaireMensuel * part;
+      let verse = Math.max(0, Math.min(sans - p.tauxDeduction * salaire, chomage.sjr * p.joursPlafond * part - salaire));
+      const joursConsommes = Math.min(droits - consommes, Math.floor(verse / x.brut));
+      verse = Math.min(verse, joursConsommes * x.brut);
+      consommes += joursConsommes;
+      if (verse > 0) periodes.push({ nature: "Allocation cumulée avec le salaire", du: d, au, jours, brut: verse / jours, net: (verse * (x.net / x.brut)) / jours, cumul: true, joursConsommes });
+      d = ajouterJours(au, 1);
+    }
+  }
+  const reliquat = Math.max(0, droits - consommes);
+  return {
+    ...chomage, periodes, fin: periodes.length ? periodes[periodes.length - 1].au : chomage.debut,
+    duree: consommes,
+    totalBrut: arrondi(periodes.reduce((t, x) => t + x.brut * x.jours, 0)),
+    totalNet: arrondi(periodes.reduce((t, x) => t + x.net * x.jours, 0)),
+    reliquatJours: reliquat,
+    notes: [...chomage.notes, csp
+      ? `Allocation suspendue pendant le nouvel emploi ; ${reliquat} jours de droits restent acquis.`
+      : `Nouvel emploi : allocation réduite de 70 % du salaire repris ; ${reliquat} jours de droits restent acquis en cas de nouvelle perte d'emploi.`],
+  };
+}

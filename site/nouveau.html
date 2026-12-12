@@ -229,7 +229,9 @@
       <details>
         <summary>Préavis, congés et somme négociée</summary>
         <div class="grille" style="padding-bottom:8px">
-          <label class="case"><input type="checkbox" id="dispense"> <span>Je suis dispensé de préavis<br><span class="petit">À l'initiative de l'employeur : le préavis vous est payé et la date de fin du contrat ne change pas.</span></span></label>
+          <label>Préavis
+            <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
+          <label id="ligDateDepart" hidden>Date de départ convenue <input type="date" id="dateDepart"><span class="petit">Vide : le jour de la notification.</span></label>
           <label>Jours de congés et de CET restants au départ <input type="number" id="conges" min="0" step="any" inputmode="decimal" value="0">
             <span class="petit">Payés avec le solde de tout compte ; ils retardent le début du chômage.</span></label>
           <label>Somme négociée en plus du minimum (€) <input type="number" id="supplement" min="0" step="any" inputmode="decimal" value="0">
@@ -415,6 +417,7 @@
     $("aideNotif").textContent = rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
   }
   $("motif").addEventListener("change", () => { reponses = []; adapterMotif(); });
+  $("dispense").addEventListener("change", () => { $("ligDateDepart").hidden = $("dispense").value !== "salarie"; });
   $("idcc").addEventListener("change", () => { reponses = []; });
 
   // ---------- Retraite : mode et relevé ----------
@@ -517,7 +520,7 @@
       idcc: $("idcc").value ? Number($("idcc").value) : undefined,
       naissance: $("naissance").value, entree: $("entree").value, notification: dateEssai || $("notification").value,
       salaireReference: Number($("salaire").value), salaireAnnuel: Number($("annuel").value) || undefined,
-      motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
+      motif: $("motif").value, dispense: $("dispense").value || undefined, dateDepart: $("dispense").value === "salarie" ? $("dateDepart").value || undefined : undefined,
       joursConges: Number($("conges").value) || 0, supplementNegocie: Number($("supplement").value) || 0,
       retraite: entreeRetraite(),
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
@@ -593,7 +596,7 @@
   function afficherDepart(r) {
     const p = r.preavis, i = r.indemnite;
     let h = `<h3>Résultat</h3><table>`;
-    if (p) h += `<tr><td>Préavis</td><td>${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}${p.effectue ? "" : " (payé, non effectué)"}</td></tr>`;
+    if (p) h += `<tr><td>Préavis</td><td>${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}${p.effectue ? "" : r.compensatrice ? " (payé, non effectué)" : " (non effectué, non payé)"}</td></tr>`;
     h += `<tr><td>Fin du contrat</td><td>${dateLongue(r.finContrat)}</td></tr>`;
     if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut</td></tr>`;
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
@@ -618,10 +621,20 @@
     if (c.statut !== "indemnise") { $("resultatChomage").innerHTML = `<p style="margin-top:10px">${esc(c.motif)}</p>`; return; }
     const p0 = c.periodes[0];
     let h = `<div class="gros">${e0(p0.mensuelNet)}<span class="petit" style="font-size:15px;font-weight:500"> net par mois</span></div>`;
-    h += `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p><table><tr><td class="petit">Période</td><td class="petit">Net par mois</td></tr>`;
+    h += c.periodes.some((p) => p.cumul)
+      ? `<p class="petit">Environ ${Math.round(c.duree / 30.42)} mois de droits, utilisés du ${dateLongue(c.debut)} au ${dateLongue(c.fin)} grâce au cumul avec le nouveau salaire.</p>`
+      : `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p>`;
+    h += `<table><tr><td class="petit">Période</td><td class="petit">Net par mois</td></tr>`;
     const defChomage = (n) => esc(n).replace(/\bARE\b/, `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi : l'allocation chômage versée par France Travail.">ARE</span>`).replace(/\bASP\b/, `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle : versée pendant le contrat de sécurisation professionnelle (CSP), après un licenciement économique.">ASP</span>`);
-    for (const p of c.periodes) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
-    h += `<tr class="retenu"><td>Total</td><td>${e0(c.totalNet)}</td></tr></table>`;
+    const cumul = c.periodes.filter((p) => p.cumul);
+    for (const p of c.periodes.filter((p) => !p.cumul)) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
+    if (cumul.length) {
+      const total = cumul.reduce((t, p) => t + p.net * p.jours, 0);
+      h += `<tr><td>Cumulée avec le nouveau salaire<br><span class="petit">${dateLongue(cumul[0].du)} → ${dateLongue(cumul[cumul.length - 1].au)}</span></td><td>${e0(total / cumul.length)} en moyenne</td></tr>`;
+    }
+    h += `<tr class="retenu"><td>Total</td><td>${e0(c.totalNet)}</td></tr>`;
+    if (c.reliquatJours) h += `<tr><td>Droits conservés, si vous perdez le nouvel emploi</td><td>${c.reliquatJours} jours</td></tr>`;
+    h += `</table>`;
     $("resultatChomage").innerHTML = h + alertes(c.notes);
   }
 

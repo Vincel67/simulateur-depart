@@ -75,6 +75,12 @@ export const CHOMAGE = {
     source: "Unédic, fiche « Retenues sociales sur les allocations » (seuil CSG-CRDS : 61 €, Smic journalier) ; France Travail, FAQ retenues sociales",
     verifie: "2026-12-12",
   },
+  // Cumul de l'allocation avec le salaire d'un emploi repris.
+  cumulReprise: {
+    valeur: { tauxDeduction: 0.7, joursPlafond: 30.42 },
+    source: "Unédic, fiche « Cumul allocation-salaire » (mise à jour 27/08/2026) ; France Travail, FAQ reprise d'emploi ; Unédic, droits rechargeables (reliquat repris, déchéance 3 ans + durée du droit)",
+    verifie: "2026-12-12",
+  },
   // Salaire de référence limité aux rémunérations soumises à contribution d'assurance chômage : 4 PASS.
   plafondSalaireReferencePass: {
     valeur: 4,
