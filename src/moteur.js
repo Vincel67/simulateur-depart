@@ -3,6 +3,11 @@
 // (@socialgouv/modeles-social 4.257.0, licence Apache 2.0, voir NOTICE),
 // vérifiées le 12/12/2026 contre les cas de référence de tests/.
 import modelesSocial from "@socialgouv/modeles-social";
+import { ajouterMois, ajouterJours, moisEntiers } from "./dates.js";
+import { droitsChomage } from "./chomage.js";
+import { DATE_PARAMETRES } from "./parametres.js";
+
+export { DATE_PARAMETRES };
 
 const {
   IndemniteLicenciementPublicodes,
@@ -25,31 +30,8 @@ const MAX_QUESTIONS = 30;
 const versMoteur = (iso) => iso.split("-").reverse().join("/");
 const sansHtml = (s) => String(s ?? "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
 const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const pad = (n) => String(n).padStart(2, "0");
 
-/** Ajoute des mois à une date ISO ; le jour est ramené au dernier jour du mois si besoin. */
-export function ajouterMois(iso, mois) {
-  const [a, m, j] = iso.split("-").map(Number);
-  const total = m - 1 + mois;
-  const annee = a + Math.floor(total / 12);
-  const moisFinal = ((total % 12) + 12) % 12;
-  const dernier = new Date(Date.UTC(annee, moisFinal + 1, 0)).getUTCDate();
-  return `${annee}-${pad(moisFinal + 1)}-${pad(Math.min(j, dernier))}`;
-}
-
-/** Ajoute des jours à une date ISO. */
-export function ajouterJours(iso, jours) {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + jours);
-  return d.toISOString().slice(0, 10);
-}
-
-/** Nombre de mois entiers entre deux dates ISO. */
-export function moisEntiers(debut, fin) {
-  const [a1, m1, j1] = debut.split("-").map(Number);
-  const [a2, m2, j2] = fin.split("-").map(Number);
-  return (a2 - a1) * 12 + (m2 - m1) - (j2 < j1 ? 1 : 0);
-}
+export { ajouterMois, ajouterJours, moisEntiers };
 
 /** Liste des conventions collectives couvertes par les règles officielles, triée par nom. */
 export const CONVENTIONS = Object.entries(indemniteLicenciementModeles)
@@ -318,7 +300,7 @@ const arrondi = (n) => Math.round(n * 100) / 100;
  *   3 mois, le surplus éventuel revenant au salarié ; sous un an, le préavis est payé au salarié.
  * - Indemnité compensatrice de préavis (dispense) : L1234-5, estimée à durée × salaire de référence.
  */
-export function simuler(e) {
+function simulerRupture(e) {
   const motif = e.motif ?? "personnel";
   const reponses = e.reponses ?? {};
   const base = { ...e, reponses };
@@ -408,6 +390,30 @@ export function simuler(e) {
     finContrat, indemnite: i, compensatrice, versementFranceTravail, notes,
     auto: [...p.auto, ...i.auto],
   };
+}
+
+/**
+ * Parcours complet : fin de contrat, puis droits au chômage.
+ * Champs supplémentaires de e :
+ * - salaireAnnuel : salaires bruts des 12 derniers mois, primes comprises (défaut : 12 × salaire de référence)
+ * - joursConges : jours ouvrés de congés et de CET restants, payés au départ
+ * - supplementNegocie : somme négociée au-delà du minimum (rupture conventionnelle, transaction)
+ * Indemnité de congés payés estimée à jours × salaire mensuel / 21,67 jours ouvrés.
+ */
+export function simuler(e) {
+  const r = simulerRupture(e);
+  if (r.statut !== "resultat") return r;
+  const salaireAnnuel = e.salaireAnnuel || e.salaireReference * 12;
+  const congesPayes = Math.round(((e.joursConges ?? 0) * e.salaireReference) / 21.67 * 100) / 100;
+  const i = r.indemnite;
+  const supplement = e.supplementNegocie ?? 0;
+  // Part supra-légale : ce qui dépasse l'indemnité légale (conventionnel en plus, somme négociée).
+  const supraLegal = Math.round(((i && i.statut === "resultat" ? Math.max(0, i.montant - (i.legal ?? i.montant)) : 0) + supplement) * 100) / 100;
+  const chomage = !e.naissance ? null : droitsChomage({
+    motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
+    salaireAnnuel, supraLegal, congesPayes,
+  });
+  return { ...r, congesPayes, supplement, supraLegal, chomage };
 }
 
 /** Ancien nom, gardé pour les tests : licenciement pour motif personnel ou inaptitude professionnelle. */

@@ -35,7 +35,7 @@
 </head>
 <body>
 <main>
-  <h1>Fin de contrat : préavis et indemnités</h1>
+  <h1>Fin de contrat : indemnités et chômage</h1>
   <p class="note"><b>Version de test.</b> CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
 
   <form id="f" class="carte" onsubmit="return false">
@@ -53,13 +53,19 @@
       <span class="aide" id="aide-date">Date de première présentation de la lettre. Le préavis part de là.</span></label>
     <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
       <span class="aide">Moyenne des 12 ou des 3 derniers mois, la plus favorable.</span></label>
+    <label>Salaires bruts des 12 derniers mois, primes comprises (€) <input type="number" id="annuel" min="0" step="any" inputmode="decimal" placeholder="12 × salaire de référence">
+      <span class="aide">Sert au calcul du chômage. Laisse vide pour utiliser 12 fois le salaire de référence.</span></label>
+    <label>Jours de congés et de CET restants au départ <input type="number" id="conges" value="0" min="0" step="any" inputmode="decimal">
+      <span class="aide">Payés avec le solde de tout compte ; ils retardent le début du chômage.</span></label>
+    <label id="lig-supplement">Somme négociée au-delà du minimum (€) <input type="number" id="supplement" value="0" min="0" step="any" inputmode="decimal">
+      <span class="aide">Indemnité supplémentaire, transactionnelle ou de rupture conventionnelle. Elle retarde le début du chômage.</span></label>
     <label class="check" id="lig-dispense"><input type="checkbox" id="dispense"> <span id="lib-dispense">L'employeur me dispense d'effectuer mon préavis</span></label>
   </form>
 
   <section id="questions" class="carte" hidden></section>
   <section id="resultat" class="carte" aria-live="polite"></section>
 
-  <footer>Règles de calcul : <a href="https://github.com/SocialGouv/code-du-travail-numerique">Code du travail numérique</a> (ministère du Travail), licence Apache 2.0.</footer>
+  <footer>Règles d'assurance chômage vérifiées au <span id="date-param"></span>. Règles de calcul des indemnités : <a href="https://github.com/SocialGouv/code-du-travail-numerique">Code du travail numérique</a> (ministère du Travail), licence Apache 2.0.</footer>
 </main>
 <script src="moteur.js"></script>
 <script>
@@ -82,6 +88,8 @@
       naissance: $("naissance").value, entree: $("entree").value, notification: $("notification").value,
       salaireReference: Number($("salaire").value),
       motif: $("motif").value, preavisNonEffectue: $("dispense").checked,
+      salaireAnnuel: Number($("annuel").value) || undefined, joursConges: Number($("conges").value) || 0,
+      supplementNegocie: Number($("supplement").value) || 0,
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
   }
@@ -159,7 +167,31 @@
       }
     } else html += `<p class="aide">Pas d'indemnité de rupture en cas de démission.</p>`;
     if (r.notes.length) html += `<ul class="aide" style="padding-left:18px;margin:12px 0 0">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+    html += afficherChomage(r);
     $("resultat").innerHTML = html;
+  }
+
+  const jours = (n) => `${n} jour${n > 1 ? "s" : ""}`;
+  function afficherChomage(r) {
+    const c = r.chomage;
+    if (!c) return "";
+    let h = `<h2 style="margin-top:20px">Chômage</h2>`;
+    if (c.statut !== "indemnise") return h + `<p>${esc(c.motif)}</p>`;
+    h += `<p>Premier jour indemnisé le <b>${frDate(c.debut)}</b>, pendant <b>${jours(c.duree)}</b> (environ ${Math.round(c.duree / 30.42)} mois), jusqu'au <b>${frDate(c.fin)}</b>.</p>`;
+    h += `<table><tr><td><b>Période</b></td><td><b>Par mois, net estimé</b></td></tr>`;
+    for (const p of c.periodes) {
+      h += `<tr><td>${esc(p.nature)}<br><span class="aide">du ${frDate(p.du)} au ${frDate(p.au)}</span></td><td>${eur(p.mensuelNet)}<br><span class="aide">${eur(p.mensuelBrut)} brut</span></td></tr>`;
+    }
+    h += `<tr class="retenu"><td>Total sur la période</td><td>${eur(c.totalNet)}</td></tr></table>`;
+    const d = c.differes;
+    const det = [];
+    if (d.specifique) det.push(`${jours(d.specifique)} pour les indemnités au-delà du minimum légal (${eur(r.supraLegal)} ÷ ${String(d.diviseur).replace(".", ",")})`);
+    if (d.conges) det.push(`${jours(d.conges)} pour les congés payés au départ`);
+    if (d.attente) det.push(`${jours(d.attente)} de délai d'attente`);
+    if (det.length) h += `<p class="aide">Avant le premier versement : ${det.join(", ")}.</p>`;
+    h += `<p class="aide">Salaire journalier de référence ${eur(c.sjr)} ; allocation ${eur(c.allocationJournaliere)} brut par jour. Net estimé après CSG, CRDS et cotisation retraite.</p>`;
+    if (c.notes.length) h += `<ul class="aide" style="padding-left:18px;margin:8px 0 0">${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+    return h;
   }
 
   // Libellés et options qui dépendent du motif.
@@ -176,6 +208,7 @@
     const dispense = ["personnel", "economique", "demission"].includes(m);
     $("lig-dispense").hidden = !dispense;
     if (!dispense) $("dispense").checked = false;
+    $("lig-supplement").hidden = ["demission", "faute-grave", "faute-lourde"].includes(m);
     $("lib-dispense").textContent = m === "demission" ? "L'employeur accepte que je n'effectue pas mon préavis" : "L'employeur me dispense d'effectuer mon préavis";
   }
   for (const m of Moteur.MOTIFS) {
@@ -183,6 +216,7 @@
   }
   $("motif").addEventListener("change", () => { reponses = []; adapterAuMotif(); calculer(); });
   adapterAuMotif();
+  $("date-param").textContent = Moteur.DATE_PARAMETRES.split("-").reverse().join("/");
 
   function calculer() {
     const e = entree();
@@ -200,7 +234,7 @@
 
   // Changer de convention efface les réponses ; changer une autre donnée les garde.
   $("idcc").addEventListener("change", () => { reponses = []; calculer(); });
-  for (const id of ["naissance", "entree", "notification", "salaire", "dispense"]) {
+  for (const id of ["naissance", "entree", "notification", "salaire", "dispense", "annuel", "conges", "supplement"]) {
     $(id).addEventListener("change", calculer);
   }
   $("salaire").addEventListener("input", calculer);

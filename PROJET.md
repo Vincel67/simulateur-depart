@@ -23,6 +23,10 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 
 ## Organisation du code
 
+- `src/parametres.js` : TOUS les paramètres réglementaires du chômage, avec source et date de vérification. Seul fichier à modifier quand une règle change.
+- `src/chomage.js` : calcul des droits au chômage.
+- `src/dates.js` : outils de dates.
+
 - `src/moteur.js` : fonctions de calcul, sans interface. Seul endroit où vivent les règles propres au projet.
 - `site/` : ce qui est publié. `site/moteur.js` est généré par `npm run build`, ne pas l'éditer.
 - `tests/` : cas de référence. `npm test` doit passer avant toute mise en ligne.
@@ -35,6 +39,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - 12/12/2026 : indemnité conventionnelle pour 47 conventions, par questions successives tirées des règles officielles (aucun code propre à une convention). Cas 4 (métallurgie, 33 605 €) et 5 (Syntec, 12 000 €) validés à la main.
 - 12/12/2026 : préavis de licenciement branché. Âge, ancienneté et catégorie déjà donnée sont déduits automatiquement (tranches lues dans les libellés des questions). Date de naissance ajoutée. 13 cas automatisés.
 - 12/12/2026 : tous les motifs de fin de contrat (fonction `simuler`). 21 cas automatisés. Cas 14 corrigé : 7 666,67 € (au-delà de 10 ans, 1/3 de mois par an).
+- 12/12/2026 : chômage branché (paramètres datés et sourcés ; avertissement si non revérifiés depuis 6 mois). 35 cas automatisés.
 
 ## À faire
 
@@ -46,6 +51,9 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - [ ] À valider : ancienneté retenue pour l'inaptitude professionnelle (arrêtée à la notification, hypothèse).
 - [ ] Look and feel : à reprendre avant la bêta, quand le parcours sera complet (décision du 12/12/2026).
 - [ ] Temps de réponse : 0,3 à 0,5 s par question sur ordinateur ; à surveiller sur iPad.
-- [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
+- [x] Chômage : ARE, durée (coefficient 0,75), dégressivité, différés, rupture conventionnelle depuis le 01/09/2026, CSP (ASP).
+- [ ] Retraite, puis trajectoire du capital.
+- [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
+- [ ] Vérifier le sort du CSP au-delà du 31/12/2026.
 - [ ] Choisir le nom du site et le nom de domaine.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.

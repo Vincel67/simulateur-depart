@@ -77,3 +77,19 @@ test("Démission Syntec, cadre → préavis 3 mois, pas d'indemnité", () => {
   assert.equal(r.indemnite, null);
   assert.equal(r.finContrat, "2025-02-01");
 });
+
+test("Parcours complet métallurgie : différé spécifique 136 j sur 15 271,67 € supra-légaux, 685 jours à 103,07 €", () => {
+  // Supra-légal : 33 605 − 18 333,33 = 15 271,67 € ; / 111,8 = 136 jours.
+  // SJR = 66 000 / 365 = 180,82 € ; ARE = 57 % = 103,07 € ; 56 ans → 685 jours.
+  // Congés : 20 j × 5 500 / 21,67 = 5 076,14 € ; / 180,82 = 28 jours.
+  const r = repondre(
+    { motif: "personnel", idcc: 3248, naissance: "1969-03-15", entree: "2013-01-01", notification: "2025-01-01", salaireReference: 5500, joursConges: 20 },
+    { "âge 55 ans et plus . position": "'F, G, H ou I'", "absence prolongée ou répétées": "non", "remplit conditions pour la retraite": "non" },
+  );
+  assert.equal(r.supraLegal, 15271.67);
+  assert.equal(r.chomage.differes.specifique, 136);
+  assert.equal(r.chomage.differes.conges, 28);
+  assert.equal(r.chomage.allocationJournaliere, 103.07);
+  assert.equal(r.chomage.duree, 685);
+  assert.equal(r.chomage.debut, "2025-12-20");
+});
