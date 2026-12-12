@@ -916,7 +916,7 @@
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
     if (i && i.statut !== "non-due") {
       h += `<tr class="retenu"><td>${r.motif === "rupture-conventionnelle" ? "Indemnité de rupture (minimum)" : "Indemnité de licenciement"}</td><td>${eur(i.montant)}</td></tr>`;
-      if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${eur(i.conventionnel)}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
+      if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${i.conventionnel ? eur(i.conventionnel) : "sans montant propre"}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
     } else h += `<tr class="retenu"><td>Indemnité</td><td>aucune</td></tr>`;
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;
     const n = r.indemniteNette;
