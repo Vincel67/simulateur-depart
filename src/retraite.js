@@ -115,7 +115,7 @@ export function situationDeDepart(e, aujourdHui) {
     }
 
     return {
-      trimestres: e.trimestres, cotises: e.trimestresCotises || e.trimestres, points: e.points, sam,
+      trimestres: e.trimestres, cotises: e.trimestresCotises ?? e.trimestres, points: e.points, sam,
       fiabilite, hypotheses,
     };
   }

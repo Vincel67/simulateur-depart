@@ -52,7 +52,7 @@ test("Décote à l'âge légal : 156 trimestres sur 172 à 63 ans 3 mois → 15 
   assert.equal(p.complementaireMensuelle, 1024.13);
 });
 
-test("Carrière longue : début à 17 ans, né en 1971, 185 trimestres cotisés → départ à 60 ans au taux plein", () => {
+test("Carrière longue : début à 17 ans, né en 1971, 165 trimestres cotisés au relevé → départ à 60 ans au taux plein", () => {
   const r = estimerRetraite(
     { ...base, naissance: "1971-01-01", ageDebut: 17, trimestres: 165, trimestresCotises: 165, finContrat: "2030-12-31" },
     null, JOUR,
@@ -80,4 +80,9 @@ test("Mode rapide : fiabilité faible et hypothèses affichées", () => {
   // 2026 − (1975 + 22) − 1 = 28 années → 112 trimestres au 31/12/2025.
   assert.equal(r.situation.trimestres, 112);
   assert.ok(r.notes.length >= 3);
+});
+
+test("Trimestres travaillés saisis à 0 : conservés à 0, pas remplacés par les trimestres validés", () => {
+  const r = estimerRetraite({ ...base, trimestres: 160, trimestresCotises: 0 }, null, JOUR);
+  assert.equal(r.situation.cotises, 0);
 });
