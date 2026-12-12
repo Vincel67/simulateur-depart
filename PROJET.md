@@ -20,6 +20,10 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 | 12/12/2026 | Indemnités et préavis : règles officielles du Code du travail numérique (@socialgouv/modeles-social), 50 conventions. |
 | 12/12/2026 | Clause d'exclusivité du contrat de travail vérifiée : pas d'obstacle. |
 | 12/12/2026 | Dépôt public, sans licence (tous droits réservés) ; règles reprises sous Apache 2.0, voir NOTICE. |
+| 12/12/2026 | Frise des revenus jusqu'à la retraite + 5 ans ; capital en option (épargne, dépenses, point mort) ; reprise d'emploi simplifiée ; autres revenus du foyer en un montant. |
+| 12/12/2026 | Impôt V1 : taux de prélèvement à la source saisi ; vide = « avant impôt » ; option grille du taux neutre (surestime pour couple ou parent). |
+| 12/12/2026 | V2 : couple et calcul complet de l'impôt du foyer. |
+| 12/12/2026 | Après la frise : interface en onglets et design, puis solde de tout compte complet. |
 
 ## Organisation du code
 
@@ -71,7 +75,10 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Deux parcours séparés : avec relevé PDF (rien à saisir, valeurs corrigeables) / sans relevé (questions expliquées).
 - [ ] Janvier 2027 : coefficients de revalorisation des salaires 2027 (circulaire Cnav de fin décembre).
 - [ ] Option « je reprends un emploi » (aujourd'hui : aucune reprise supposée).
-- [ ] Trajectoire du capital (cahier des charges à valider).
+- [ ] Frise des revenus et capital (cahier des charges validé le 12/12/2026).
+- [ ] Interface en onglets et design.
+- [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
+- [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
 - [ ] Vérifier le sort du CSP au-delà du 31/12/2026.
 - [ ] Choisir le nom du site et le nom de domaine.
