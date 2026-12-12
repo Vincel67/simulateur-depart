@@ -50,8 +50,8 @@ test("Cas 4 complet : métallurgie F-I, 55 ans à la notification → préavis 6
     {
       "âge 55 ans et plus . position": "'F, G, H ou I'",
       "indemnité de licenciement . catégorie professionnelle": "'F, G, H ou I'",
-      "absence prolongée ou répétées": "non",
-      "remplit conditions pour la retraite": "non",
+      "absence prolongée ou répétées": "'Non'",
+      "remplit conditions pour la retraite": "'Non'",
     },
   );
   assert.equal(r.statut, "resultat");

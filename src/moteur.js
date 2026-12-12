@@ -102,12 +102,16 @@ function reponseAuto(question, ctx) {
   const dernier = question.cle.split(" . ").pop().toLowerCase();
 
   // Catégorie déjà donnée pour l'autre calcul (ex. groupe F-I au préavis, puis à l'indemnité) :
-  // même valeur exacte parmi les choix → on la reprend.
+  // même valeur parmi les choix (sans tenir compte des majuscules, accents ni ponctuation : « Ingénieurs et Cadres »
+  // au préavis = « Ingénieurs et cadres » à l'indemnité) → on la reprend.
   if (/catégorie|groupe|position/.test(dernier) && question.type === "liste") {
+    const norme = (v) => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const deja = Object.entries(ctx.reponses ?? {})
       .filter(([cle]) => /catégorie|groupe|position/.test(cle.split(" . ").pop()))
-      .map(([, v]) => v);
-    const reprise = question.choix.filter((c) => deja.includes(c.valeur));
+      .map(([, v]) => norme(v));
+    let reprise = question.choix.filter((c) => deja.includes(norme(c.valeur)));
+    // Libellés différents pour la même catégorie (« Techniciens et agents de maîtrise TAM » / « TAM ») : sigle commun.
+    if (!reprise.length) reprise = question.choix.filter((c) => deja.some((d) => /\btam\b/.test(d) && /\btam\b/.test(norme(c.valeur))));
     if (reprise.length === 1) return { valeur: reprise[0].valeur, libelle: reprise[0].libelle };
   }
 
@@ -139,6 +143,21 @@ function reponseAuto(question, ctx) {
   return bonnes.length === 1 ? { valeur: bonnes[0].valeur, libelle: bonnes[0].libelle } : null;
 }
 
+// Code de la convention dans les règles officielles : IDCC sur 4 chiffres ('IDCC0016', 'IDCC0573', 'IDCC1486').
+// Corrigé le 13/12/2026 : sans le zéro initial, les 10 conventions de numéro inférieur à 1000 n'étaient jamais
+// appliquées (seul le minimum légal était calculé) ; voir tests/conventions.test.js.
+// Douze mois de salaire identiques précédant la date donnée, au format de la bibliothèque officielle ("mars 2025").
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function douzeMois(date, salaire) {
+  const [a, m] = date.split("-").map(Number);
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(a, m - 2 - i, 1));
+    return { month: `${MOIS_FR[d.getUTCMonth()]} ${d.getUTCFullYear()}`, value: salaire };
+  });
+}
+
+export const codeIdcc = (idcc) => `'IDCC${String(idcc).padStart(4, "0")}'`;
+
 // ---------- Moteurs officiels gardés en mémoire ----------
 // Préparer un moteur coûte cher (analyse de toutes les règles) ; chaque calcul reconstruit sa situation
 // à partir des données fournies, on peut donc réutiliser la même instance.
@@ -159,7 +178,9 @@ function decrireQuestion(manquante) {
     type === "liste"
       ? Object.entries(cdtn.valeurs ?? {}).map(([libelle, valeur]) => ({ libelle, valeur }))
       : type === "oui-non"
-        ? [{ libelle: "Oui", valeur: "oui" }, { libelle: "Non", valeur: "non" }]
+        // Les règles officielles comparent les réponses oui/non à des textes ('Oui', 'Non'), pas à des booléens.
+        // Corrigé le 13/12/2026 : avec oui/non, une réponse « Oui » n'était jamais reconnue (majorations ignorées).
+        ? [{ libelle: "Oui", valeur: "'Oui'" }, { libelle: "Non", valeur: "'Non'" }]
         : [];
   return { cle: noeud.nom ?? manquante.name, texte: sansHtml(noeud.question), type, choix };
 }
@@ -195,7 +216,7 @@ function derouler(creerMoteur, situationBase, reponses, ctx) {
 // ---------- Préavis ----------
 
 function preavis(Classe, modeles, e) {
-  const situation = { [CC]: e.idcc ? `'IDCC${e.idcc}'` : "''" };
+  const situation = { [CC]: e.idcc ? codeIdcc(e.idcc) : "''" };
   const d = derouler(
     () => moteur(Classe, modeles, e.idcc),
     situation,
@@ -267,10 +288,18 @@ function indemniteDepart(Classe, modeles, e) {
     [L + "inaptitude suite à un accident ou maladie professionnelle"]: e.inaptitudePro ? "oui" : "non",
     [L + "arrêt de travail"]: "non",
     [L + "salaire de référence"]: String(e.salaireReference),
-    [L + "salaire de référence conventionnel"]: String(e.salaireReference),
+    // Salaire de référence conventionnel : calculé par la bibliothèque officielle, selon les règles propres à chaque
+    // convention (1/13 du salaire annuel dans la banque, salaire annuel dans les assurances, etc.), à partir de
+    // 12 mois identiques au salaire de référence saisi. Corrigé le 13/12/2026 : il était jusque-là forcé au salaire
+    // mensuel, ce qui sous-estimait d'un facteur 12 les conventions qui raisonnent en salaire annuel (1606, 1672, 2148).
+    salaryPeriods: JSON.stringify(douzeMois(e.notification ?? e.sortie, e.salaireReference)),
+    hasVariablePay: "non",
     absencePeriods: "[]",
   };
-  if (e.idcc) situation[CC] = `'IDCC${e.idcc}'`;
+  if (e.idcc) situation[CC] = codeIdcc(e.idcc);
+  // Particuliers employeurs (3239) : la bibliothèque attend des données propres (salaires par employeur) que nous
+  // n'avons pas ; elle renverrait 0. On garde le salaire saisi comme salaire de référence conventionnel.
+  if (e.idcc === 3239) { delete situation.salaryPeriods; situation[L + "salaire de référence conventionnel"] = String(e.salaireReference); }
   const d = derouler(
     () => moteur(Classe, modeles, e.idcc),
     situation,
@@ -281,7 +310,7 @@ function indemniteDepart(Classe, modeles, e) {
   const r = d.resultat;
   if (r.type === "ineligibility") return { statut: "non-due", motif: sansHtml(r.ineligibility), auto: d.auto };
   const det = r.detail ?? {};
-  return {
+  const res = {
     statut: "resultat",
     montant: r.result.value,
     legal: det.legalResult?.value,
@@ -289,6 +318,23 @@ function indemniteDepart(Classe, modeles, e) {
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
   };
+  return plafondsOmis(res, e);
+}
+
+/**
+ * Plafonds prévus par le texte de la convention mais absents de la bibliothèque officielle (enveloppe, sans modifier
+ * ses règles). Hospitalisation privée (IDCC 2264), article 47, cadres : 12 mois de salaire au plus, 15 mois au-delà
+ * de 15 ans d'ancienneté. Source : Légifrance, KALIARTI000020981961 (avenant n° 22 du 24 avril 2009, en vigueur
+ * étendu) ; vérifié le 13/12/2026.
+ */
+function plafondsOmis(res, e) {
+  if (e.idcc !== 2264 || res.conventionnel == null) return res;
+  const cadre = Object.entries(e.reponses ?? {}).some(([k, v]) => k.endsWith("hospitalisation privées . indemnité de licenciement . catégorie professionnelle") && v === "'Cadres'");
+  if (!cadre) return res;
+  const plafond = (moisEntiers(e.entree, e.sortie) > 15 * 12 ? 15 : 12) * e.salaireReference;
+  if (res.conventionnel <= plafond) return res;
+  const conventionnel = plafond, legal = res.legal ?? 0;
+  return { ...res, conventionnel, montant: Math.max(legal, conventionnel), retenu: conventionnel > legal ? "conventionnel" : conventionnel === legal ? "identique" : "legal", plafonne: true };
 }
 
 /** Raccourci : indemnité légale seule (Code du travail, sans convention). */

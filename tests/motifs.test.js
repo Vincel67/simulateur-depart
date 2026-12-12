@@ -63,7 +63,7 @@ test("Rupture conventionnelle métallurgie F-I, 56 ans, 10 ans → minimum 18 00
   // (7 × 1/5 + 3 × 3/5) × 3 000 = 9 600 € ; +30 % = 12 480 € ; plancher 55-60 ans : 6 mois = 18 000 €.
   const r = repondre(
     { naissance: "1968-06-01", entree: "2014-11-01", notification: "2024-11-01", salaireReference: 3000, idcc: 3248, motif: "rupture-conventionnelle" },
-    { "catégorie professionnelle": "'F, G, H ou I'", "absence prolongée ou répétées": "non", "remplit conditions pour la retraite": "non" },
+    { "catégorie professionnelle": "'F, G, H ou I'", "absence prolongée ou répétées": "'Non'", "remplit conditions pour la retraite": "'Non'" },
   );
   assert.equal(r.indemnite.montant, 18000);
 });
@@ -84,7 +84,7 @@ test("Parcours complet métallurgie : différé spécifique 136 j sur 15 271,67 
   // Congés : 20 j × 5 500 / 21,67 = 5 076,14 € ; / 180,82 = 28 jours.
   const r = repondre(
     { motif: "personnel", idcc: 3248, naissance: "1969-03-15", entree: "2013-01-01", notification: "2025-01-01", salaireReference: 5500, joursConges: 20 },
-    { "âge 55 ans et plus . position": "'F, G, H ou I'", "absence prolongée ou répétées": "non", "remplit conditions pour la retraite": "non" },
+    { "âge 55 ans et plus . position": "'F, G, H ou I'", "absence prolongée ou répétées": "'Non'", "remplit conditions pour la retraite": "'Non'" },
   );
   assert.equal(r.supraLegal, 15271.67);
   assert.equal(r.chomage.differes.specifique, 136);
