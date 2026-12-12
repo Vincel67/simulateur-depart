@@ -1,0 +1,19 @@
+BULLETIN DE PAIE
+Du 01-10-2026 au 31-10-2026
+Convention Collective: Métallurgie
+Siret: 00000000000000 APE: 0000Z
+Date d'entrée | : | 15-03-2012 | 1 rue de l'Exemple
+Groupe / Classe | : | E / 9
+Emploi | : | Technicienne
+Salaire ETP | : | 3500.00
+Salaire forfaitaire | 3500,00
+Prime exceptionnelle | 200,00
+APEC | 3700,00 | 0,90
+NET A PAYER AVANT IMPOT SUR LE REVENU | 2849,00
+Impôt sur le revenu prélevé à la source [taux personnalisé] | 2950,00 | 6,30% | 185,85
+Brut | 3700.00 | Brut | 35200.00 | Solde | PAYER :
+Net imposable | 2950.00 | Net imposable | 28500.00 | CP Acquis | 25.00
+CP En Cours | 12.50
+CP Reliquat | 2.00
+Charges Sal. | 851.00 | Charges Sal. | 8100.00 | CET | 0.00
+Cumul impôt sur le revenu prélevé à la source | 1795,50

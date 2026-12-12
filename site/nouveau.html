@@ -254,6 +254,9 @@
       <div class="etape">Étape 1</div>
       <h2>Votre contrat</h2>
       <p class="petit">Contrat à durée indéterminée, à temps plein, dans le secteur privé.</p>
+      <label class="tuile" for="fichierBulletin" style="margin-top:14px;cursor:pointer"><span class="ico">⇪</span><span><b>Remplir avec mon bulletin de salaire (PDF)</b><span>Le plus récent, idéalement celui de décembre. Lu sur votre appareil : rien n'est envoyé.</span></span></label>
+      <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
+      <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
       <div class="grille deux" style="margin-top:14px">
         <label>Date de naissance <input type="date" id="naissance" autocomplete="bday"></label>
         <label>Date d'entrée dans l'entreprise <input type="date" id="entree"></label>
@@ -502,6 +505,43 @@
     if (modeRetraite === "pdf") Object.assign(r, { chomageCotisesPasses: releveImporte.chomageCotisesPasses, anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees, horsPerimetre: releveImporte.horsPerimetre, revenusAnnuels: releveImporte.revenus });
     return r;
   }
+  // ---------- Bulletin de salaire ----------
+  let bulletinLu = null;
+  async function importerBulletin(fichier) {
+    const etat = $("etatBulletin");
+    etat.textContent = "Lecture du bulletin…";
+    try {
+      const pdfjs = await import("./pdf/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("./pdf/pdf.worker.min.mjs", location.href).href;
+      const lignes = await Moteur.lignesDuPdf(pdfjs, new Uint8Array(await fichier.arrayBuffer()));
+      const b = Moteur.lireBulletin(lignes), v = Moteur.valeursDuBulletin(b);
+      const idcc = Moteur.conventionDuBulletin(b, Moteur.CONVENTIONS);
+      if (!v.salaireMensuel && !v.entree) throw new Error("rien de lu");
+      bulletinLu = b;
+      const lus = [];
+      const mettre = (id, valeur, libelle) => { if (valeur == null) return; $(id).value = valeur; lus.push(libelle); };
+      mettre("entree", v.entree, `date d'entrée ${v.entree ? dateLongue(v.entree) : ""}`);
+      if (idcc) { $("idcc").value = idcc; reponses = []; lus.push(`convention ${esc(b.convention ?? "")}`); }
+      else if (b.convention) lus.push(`convention « ${esc(b.convention)} » non reconnue : choisissez-la dans la liste`);
+      mettre("salaire", v.salaireMensuel, `salaire mensuel moyen ${v.salaireMensuel ? e0(v.salaireMensuel) : ""}`);
+      if (v.salaireAnnuel) { $("annuel").value = v.salaireAnnuel; $("ligAnnuel").hidden = false; lus.push(`salaire sur 12 mois ${e0(v.salaireAnnuel)}`); }
+      if (v.netMensuel) { $("salNet").value = v.netMensuel; $("ligNet").hidden = false; lus.push(`net avant impôt ${e0(v.netMensuel)}`); }
+      mettre("tauxPas", v.tauxPas, `taux de prélèvement ${String(v.tauxPas).replace(".", ",")} %`);
+      mettre("conges", v.joursConges, `${String(v.joursConges).replace(".", ",")} jours de congés et de CET`);
+      const mois = b.periode?.fin ? moisAn(b.periode.fin) : "";
+      etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
+        + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
+        + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
+      majAnnuel(); majNet();
+    } catch (err) {
+      console.error(err);
+      bulletinLu = null;
+      etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> Ce bulletin n'a pas pu être lu (scan ou photo ?). Saisissez les valeurs ci-dessous.`;
+    }
+    calculer();
+  }
+  $("fichierBulletin").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) importerBulletin(f); });
+
   async function importerPdf(fichier) {
     const etat = $("etatPdf");
     etat.textContent = "Lecture du relevé…";
@@ -553,7 +593,13 @@
   }
   function afficherQuestion(r) {
     const q = r.question;
+    let indice = "";
+    if (bulletinLu) {
+      if (bulletinLu.classification && /groupe|classe|coefficient|niveau|position|échelon/i.test(q.texte)) indice = `D'après votre bulletin : ${esc(bulletinLu.classification)}`;
+      else if (bulletinLu.cadre != null && /catégorie professionnelle|cadre/i.test(q.texte)) indice = `D'après votre bulletin : ${bulletinLu.cadre ? "cadre" : "non-cadre"}`;
+    }
     let h = `<div class="question"><div class="petit" style="margin-bottom:4px">Question de votre convention collective</div><div class="q">${esc(vouvoyer(q.texte))}</div>`;
+    if (indice) h += `<p class="petit" style="margin:-6px 0 10px"><span class="pastille">${indice}</span></p>`;
     if (q.choix.length) h += `<div class="choix">${q.choix.map((c, i) => `<button type="button" data-i="${i}">${esc(c.libelle)}</button>`).join("")}</div>`;
     else h += `<div class="saisie"><input id="rep" type="${q.type === "date" ? "date" : "number"}" inputmode="numeric"><button type="button" class="principal" id="okRep" style="width:auto">OK</button></div>`;
     h += listeReponses() + `</div>`;
@@ -951,7 +997,7 @@
     if (["ageDebut", "enfants"].includes(ev.target.id)) adapterRetraite();
     plusTard();
   });
-  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "fichierPdf") plusTard(); });
+  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "fichierPdf" && ev.target.id !== "fichierBulletin") plusTard(); });
   const nav = $("hautCollant");
   new IntersectionObserver(([e]) => $("reperes").classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });

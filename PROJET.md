@@ -151,3 +151,10 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 ## À reprendre : graphe du budget (retour du 12/12/2026)
 
 - Le graphe des revenus est très peu lisible sur iPhone (barres fines, échelle, miniature de 46 px). Décision : le garder tel quel pour l'instant et le refaire plus tard. Vérifications iPad et Mac à faire par le propriétaire.
+
+## Import du bulletin de salaire (12/12/2026, branche bulletin)
+
+- src/bulletin.js : lecture sur l'appareil d'un bulletin PDF texte (intitulés tolérants) : période, convention (nom ou IDCC), date d'entrée, classification, emploi, salaire de base, brut du mois et cumul brut, net avant impôt, taux de prélèvement, cadre (APEC), congés et CET. Aucune donnée d'identité extraite.
+- Valeurs déduites : salaire annuel = cumul brut + salaire de base pour les mois restants de l'année civile (ou cumul rapporté à 12 mois en cas d'entrée dans l'année) ; net mensuel au prorata du net avant impôt du mois ; jours = CP acquis + en cours + reliquat + CET.
+- Page : tuile « Remplir avec mon bulletin de salaire (PDF) » dans le contrat ; valeurs reportées dans les champs avec un récapitulatif à vérifier ; indice « D'après votre bulletin : … » dans les questions de convention.
+- Testé sur un bulletin réel (dossier privé, jamais dans le dépôt) et deux bulletins fictifs de mises en page différentes. Photos et scans (OCR) : plus tard. D'autres logiciels de paie restent à tester avec des bulletins de bêta-testeurs.
