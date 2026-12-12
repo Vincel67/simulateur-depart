@@ -9,6 +9,8 @@ import { estimerRetraite } from "./retraite.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
 export { DATE_PARAMETRES };
+export { lireReleve } from "./releve.js";
+export { lignesDuPdf } from "./pdf-lignes.js";
 
 const {
   IndemniteLicenciementPublicodes,

@@ -26,6 +26,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - `src/parametres.js` : TOUS les paramètres réglementaires du chômage, avec source et date de vérification. Seul fichier à modifier quand une règle change.
 - `src/chomage.js` : calcul des droits au chômage.
 - `src/retraite.js` : estimation de la retraite par âge de départ.
+- `src/releve.js` et `src/pdf-lignes.js` : lecture du relevé de carrière PDF. `site/pdf/` (généré) : pdf.js chargé à la demande.
 - `src/dates.js` : outils de dates.
 
 - `src/moteur.js` : fonctions de calcul, sans interface. Seul endroit où vivent les règles propres au projet.
@@ -42,6 +43,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - 12/12/2026 : tous les motifs de fin de contrat (fonction `simuler`). 21 cas automatisés. Cas 14 corrigé : 7 666,67 € (au-delà de 10 ans, 1/3 de mois par an).
 - 12/12/2026 : chômage branché (paramètres datés et sourcés ; avertissement si non revérifiés depuis 6 mois). 35 cas automatisés.
 - 12/12/2026 : retraite branchée (paramètres datés : point Agirc-Arrco 1,4587 € depuis le 01/11/2026, PASS 2026). Cohérente à 1 % près avec un simulateur de référence (écart = hausse du point). 43 cas automatisés.
+- 12/12/2026 : import du relevé PDF. 49 cas automatisés.
 
 ## À faire
 
@@ -55,7 +57,9 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - [ ] Temps de réponse : 0,3 à 0,5 s par question sur ordinateur ; à surveiller sur iPad.
 - [x] Chômage : ARE, durée (coefficient 0,75), dégressivité, différés, rupture conventionnelle depuis le 01/09/2026, CSP (ASP).
 - [x] Retraite : mode rapide et saisie du relevé ; âge légal par génération (suspension), décote, Agirc-Arrco, enfants, chômage, carrière longue (générations 1966+).
-- [ ] Retraite : import du relevé PDF (développé sur un seul relevé réel, jamais publié).
+- [x] Retraite : import du relevé PDF (lu dans le navigateur avec pdf.js ; totaux, détail par année, condition de début de carrière longue). Développé sur un seul relevé réel, gardé hors du dépôt ; tests sur un relevé fictif.
+- [ ] Fiabiliser l'import avec d'autres relevés réels (bêta).
+- [ ] Salaire annuel moyen exact à partir des revenus du relevé (tables de revalorisation des salaires à intégrer).
 - [ ] Option « je reprends un emploi » (aujourd'hui : aucune reprise supposée).
 - [ ] Trajectoire du capital (cahier des charges à valider).
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).

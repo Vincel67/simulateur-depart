@@ -4,6 +4,7 @@
 // polypensionnés, pénibilité, handicap.
 import { RETRAITE as P } from "./parametres.js";
 import { ajouterJours, ajouterMois, moisEntiers } from "./dates.js";
+import { borneCarriereLongue } from "./releve.js";
 
 const v = (cle) => P[cle].valeur;
 const arrondi = (n) => Math.round(n * 100) / 100;
@@ -85,7 +86,8 @@ export function situationDeDepart(e, aujourdHui) {
  * année civile par année civile (4 trimestres par an au plus).
  */
 function acquisitions(e, chomage, depart, aujourdHui, situation) {
-  const debutAnnee = `${annee(aujourdHui)}-01-01`;
+  // Le relevé est arrêté au 31/12 de sa dernière année ; sinon, au 31/12 de l'an dernier.
+  const debutAnnee = `${(e.anneeReleve ?? annee(aujourdHui) - 1) + 1}-01-01`;
   const parAn = {};
   const ajout = (a, cle, n) => { parAn[a] ??= { salaire: 0, chomage: 0, nonIndemnise: 0 }; parAn[a][cle] += n; };
   const repartir = (du, au, cle, parJour) => {
@@ -134,7 +136,12 @@ function carriereLongue(e, gen) {
   const cl = v("carriereLongue");
   const g = annee(e.naissance);
   if (g < cl.depuisGeneration) return null;
-  const borne = cl.bornes.find((b) => e.ageDebut < b.debutAvant);
+  // Avec le relevé : condition exacte (trimestres année par année) ; sinon, âge du premier emploi.
+  const borneReleve = e.anneesReleve?.length ? borneCarriereLongue(e.anneesReleve, e.naissance) : undefined;
+  if (borneReleve === null) return null;
+  const borne = borneReleve
+    ? cl.bornes.find((b) => b.debutAvant === borneReleve)
+    : e.ageDebut != null ? cl.bornes.find((b) => e.ageDebut < b.debutAvant) : null;
   if (!borne) return null;
   return { debutAvant: borne.debutAvant, age: borne.ageParGeneration?.[g] ?? borne.age };
 }
@@ -207,7 +214,7 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
   const situation = situationDeDepart(e, aujourdHui);
 
   const departs = [];
-  const cl = e.ageDebut != null ? carriereLongue(e, gen) : null;
+  const cl = carriereLongue(e, gen);
   if (cl) departs.push({ age: cl.age, motif: "carriere-longue", libelle: `Carrière longue (début avant ${cl.debutAvant} ans)` });
   departs.push({ age: gen.age, motif: "legal", libelle: "Âge légal" });
   for (let a = gen.age[0] + 1; a <= v("ageTauxPlein") + 2; a++) {
@@ -222,7 +229,8 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
   const notes = [...situation.hypotheses];
   if (cl && !resultats.some((r) => r.motif === "carriere-longue"))
     notes.push(`Carrière longue possible en principe (début avant ${cl.debutAvant} ans), mais la durée cotisée requise n'est pas atteinte dans cette simulation.`);
-  if (e.mode === "rapide" && cl) notes.push("Carrière longue estimée sans le détail des trimestres cotisés : à vérifier sur info-retraite.fr.");
+  if (cl && !e.anneesReleve?.length) notes.push("Carrière longue estimée à partir de l'âge du premier emploi : à vérifier sur info-retraite.fr.");
+  if (cl && !e.trimestresCotises) notes.push("Carrière longue : trimestres cotisés supposés égaux aux trimestres validés ; vérifie-les sur ton relevé.");
   notes.push("Hypothèse : aucune reprise d'emploi après la fin du contrat. Retravailler, même quelques années, augmente les trimestres et la pension.");
   notes.push("Montants en euros d'aujourd'hui, sans revalorisation future ni surcote.");
 

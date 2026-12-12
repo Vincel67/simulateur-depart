@@ -69,13 +69,26 @@
       <label>Comment veux-tu renseigner ta carrière ?
         <select id="modeRetraite">
           <option value="rapide">Estimation rapide, sans relevé</option>
-          <option value="releve">Avec mon relevé de carrière info-retraite.fr</option>
+          <option value="pdf">J'importe mon relevé de carrière (PDF)</option>
+          <option value="releve">Je recopie les chiffres de mon relevé</option>
         </select>
       </label>
       <label>Âge à ton premier emploi <input type="number" id="ageDebut" value="22" min="14" max="40" inputmode="numeric">
         <span class="aide">Sert aussi à vérifier la retraite anticipée pour carrière longue.</span></label>
       <div id="champsRapide" style="display:grid;gap:14px">
         <label>Années sans activité depuis (études exclues) <input type="number" id="anneesSans" value="0" min="0" inputmode="numeric"></label>
+      </div>
+      <div id="champsPdf" hidden style="display:grid;gap:10px">
+        <details class="aide"><summary style="font-size:14px;min-height:auto">Comment obtenir mon relevé ?</summary>
+          <ol style="margin:6px 0;padding-left:18px">
+            <li>Va sur info-retraite.fr et connecte-toi avec FranceConnect (impots.gouv, Ameli, La Poste…).</li>
+            <li>Ouvre ton relevé de carrière.</li>
+            <li>Télécharge-le en PDF, puis choisis-le ci-dessous.</li>
+          </ol>
+          Le fichier est lu sur ton appareil : il n'est envoyé nulle part.
+        </details>
+        <label>Ton relevé de carrière (PDF) <input type="file" id="fichierPdf" accept="application/pdf,.pdf"></label>
+        <p id="etatPdf" class="aide" style="margin:0"></p>
       </div>
       <div id="champsReleve" hidden style="display:grid;gap:14px">
         <p class="aide" style="margin:0">Sur info-retraite.fr, connecte-toi avec FranceConnect, puis ouvre ton relevé de carrière. Reporte les totaux arrêtés au 31 décembre de l'an dernier.</p>
@@ -126,11 +139,12 @@
       salaireAnnuel: Number($("annuel").value) || undefined, joursConges: Number($("conges").value) || 0,
       supplementNegocie: Number($("supplement").value) || 0,
       retraite: !$("avecRetraite").checked ? undefined : {
-        mode: $("modeRetraite").value, ageDebut: Number($("ageDebut").value) || undefined,
+        mode: $("modeRetraite").value === "rapide" ? "rapide" : "releve", ageDebut: Number($("ageDebut").value) || undefined,
         anneesSansActivite: Number($("anneesSans").value) || 0,
         trimestres: Number($("trim").value) || 0, trimestresCotises: Number($("trimCot").value) || undefined,
         points: Number($("points").value) || 0, sam: Number($("sam").value) || undefined,
         enfants: Number($("enfants").value) || 0, beneficiaireEnfants: $("benef").value,
+        ...(releveImporte && $("modeRetraite").value === "pdf" ? { anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees } : {}),
       },
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
@@ -256,11 +270,43 @@
     return h;
   }
 
+  // Relevé importé (lu sur l'appareil, jamais envoyé).
+  let releveImporte = null;
+  async function importerPdf(fichier) {
+    const etat = $("etatPdf");
+    etat.textContent = "Lecture du relevé…";
+    try {
+      const pdfjs = await import("./pdf/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("./pdf/pdf.worker.min.mjs", location.href).href;
+      const lignes = await Moteur.lignesDuPdf(pdfjs, new Uint8Array(await fichier.arrayBuffer()));
+      const r = Moteur.lireReleve(lignes);
+      if (r.trimestres == null || r.points == null) {
+        releveImporte = null;
+        etat.innerHTML = `<b>Lecture impossible.</b> ${esc(r.erreurs.join(" "))} Recopie les chiffres à la main ci-dessous.`;
+      } else {
+        releveImporte = r;
+        $("trim").value = r.trimestres;
+        $("points").value = Math.round(r.points);
+        const date = r.edition ? r.edition.split("-").reverse().join("/") : "date inconnue";
+        etat.innerHTML = `Relevé du ${date} lu : <b>${r.trimestres} trimestres</b> et <b>${Math.round(r.points).toLocaleString("fr-FR")} points</b> au 31/12/${r.derniereAnnee}. Vérifie-les ci-dessous et corrige si besoin.`
+          + (r.erreurs.length ? ` <b>Attention :</b> ${esc(r.erreurs.join(" "))}` : "");
+      }
+    } catch (err) {
+      console.error(err);
+      releveImporte = null;
+      etat.innerHTML = "<b>Lecture impossible</b> avec ce navigateur ou ce fichier. Recopie les chiffres à la main ci-dessous.";
+    }
+    adapterRetraite();
+    calculer();
+  }
+  $("fichierPdf").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) importerPdf(f); });
+
   function adapterRetraite() {
     $("blocRetraite").hidden = !$("avecRetraite").checked;
-    const releve = $("modeRetraite").value === "releve";
-    $("champsRapide").hidden = releve;
-    $("champsReleve").hidden = !releve;
+    const mode = $("modeRetraite").value;
+    $("champsRapide").hidden = mode !== "rapide";
+    $("champsPdf").hidden = mode !== "pdf";
+    $("champsReleve").hidden = mode === "rapide" || (mode === "pdf" && !releveImporte && !$("etatPdf").textContent.startsWith("Lecture impossible"));
     $("ligBenef").hidden = !Number($("enfants").value);
   }
   $("fr").addEventListener("change", () => { adapterRetraite(); calculer(); });

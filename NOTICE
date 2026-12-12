@@ -3,3 +3,6 @@ Ce projet utilise les règles de calcul du Code du travail numérique
 sous licence Apache 2.0 :
 https://github.com/SocialGouv/code-du-travail-numerique
 Ces règles sont utilisées sans modification.
+
+La lecture des PDF utilise pdf.js (Mozilla, pdfjs-dist), licence Apache 2.0 :
+https://github.com/mozilla/pdf.js
