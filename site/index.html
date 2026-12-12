@@ -262,10 +262,12 @@
         <label>Date d'entrée dans l'entreprise <input type="date" id="entree"></label>
       </div>
       <div class="grille" style="margin-top:14px">
-        <label>Convention collective
-          <select id="idcc"><option value="">Aucune ou je ne sais pas (règles du Code du travail)</option></select>
-          <span class="petit">Elle figure sur votre fiche de paie. Elle peut prévoir une indemnité plus élevée que la loi.</span>
-        </label>
+        <div style="display:grid;gap:6px">
+          <label for="idccRecherche">Convention collective</label>
+          <input type="search" id="idccRecherche" placeholder="Rechercher : métallurgie, Syntec, n° IDCC…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <select id="idcc" aria-label="Convention collective"><option value="">Aucune ou je ne sais pas (règles du Code du travail)</option></select>
+          <span class="petit" id="aideIdcc" aria-live="polite">Elle figure sur votre fiche de paie. Elle peut prévoir une indemnité plus élevée que la loi.</span>
+        </div>
         <label>Salaire brut mensuel (€)
           <input type="number" id="salaire" min="0" step="any" inputmode="decimal" placeholder="Par exemple 3 200">
           <span class="petit">Moyenne des 12 derniers mois ou des 3 derniers, la plus élevée, primes comprises.</span>
@@ -411,7 +413,28 @@
   // ---------- Initialisation ----------
   $("dateParam").textContent = dateLongue(Moteur.DATE_PARAMETRES);
   $("confDate").textContent = `Paramètres vérifiés le ${dateLongue(Moteur.DATE_PARAMETRES)}`;
-  for (const c of [...Moteur.CONVENTIONS].sort((a, b) => a.nom.localeCompare(b.nom, "fr"))) $("idcc").add(new Option(`${c.nom} (IDCC ${c.idcc})`, c.idcc));
+  // Liste des conventions, filtrée par la barre de recherche (une seule correspondance : elle est choisie).
+  const AIDE_IDCC = $("aideIdcc").textContent;
+  const optionConvention = (c) => new Option(`${c.nom} (IDCC ${c.idcc})`, c.idcc);
+  function listerConventions() {
+    const sel = $("idcc"), choisie = sel.value, q = $("idccRecherche").value.trim();
+    const liste = Moteur.filtrerConventions(Moteur.CONVENTIONS, q);
+    sel.length = 1;
+    for (const c of liste) sel.add(optionConvention(c));
+    const c0 = choisie && !liste.some((c) => String(c.idcc) === choisie) && Moteur.CONVENTIONS.find((c) => String(c.idcc) === choisie);
+    if (c0) sel.add(optionConvention(c0));
+    sel.value = choisie;
+    if (q && liste.length === 1 && sel.value !== String(liste[0].idcc)) {
+      sel.value = String(liste[0].idcc);
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    $("aideIdcc").textContent = !q ? AIDE_IDCC
+      : liste.length === 0 ? "Aucune convention trouvée. Elle n'est peut-être pas encore prise en charge : laissez « Aucune ou je ne sais pas »."
+      : liste.length === 1 ? `Trouvée et choisie : ${liste[0].nom} (IDCC ${liste[0].idcc}).`
+      : `${liste.length} conventions trouvées : choisissez dans la liste.`;
+  }
+  listerConventions();
+  $("idccRecherche").addEventListener("input", listerConventions);
   for (const m of Moteur.MOTIFS) $("motif").add(new Option(m.libelle, m.code));
   $("notification").value = aujourdHui;
 
@@ -521,7 +544,7 @@
       const lus = [];
       const mettre = (id, valeur, libelle) => { if (valeur == null) return; $(id).value = valeur; lus.push(libelle); };
       mettre("entree", v.entree, `date d'entrée ${v.entree ? dateLongue(v.entree) : ""}`);
-      if (idcc) { $("idcc").value = idcc; reponses = []; lus.push(`convention ${esc(b.convention ?? "")}`); }
+      if (idcc) { $("idccRecherche").value = ""; listerConventions(); $("idcc").value = idcc; reponses = []; lus.push(`convention ${esc(b.convention ?? "")}`); }
       else if (b.convention) lus.push(`convention « ${esc(b.convention)} » non reconnue : choisissez-la dans la liste`);
       mettre("salaire", v.salaireMensuel, `salaire mensuel moyen ${v.salaireMensuel ? e0(v.salaireMensuel) : ""}`);
       if (v.salaireAnnuel) { $("annuel").value = v.salaireAnnuel; $("ligAnnuel").hidden = false; lus.push(`salaire sur 12 mois ${e0(v.salaireAnnuel)}`); }
@@ -991,13 +1014,13 @@
   let minuteur = null;
   const plusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(calculer, 250); };
   $("parcours").addEventListener("input", (ev) => {
-    if (ev.target.id === "curseurDate") return;
+    if (ev.target.id === "curseurDate" || ev.target.id === "idccRecherche") return;
     if (ev.target.id === "horizon") $("valHorizon").textContent = `${ev.target.value} an${ev.target.value > 1 ? "s" : ""}`;
     if (["salaire", "annuel", "salNet"].includes(ev.target.id)) majAnnuel();
     if (["ageDebut", "enfants"].includes(ev.target.id)) adapterRetraite();
     plusTard();
   });
-  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "fichierPdf" && ev.target.id !== "fichierBulletin") plusTard(); });
+  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "idccRecherche" && ev.target.id !== "fichierPdf" && ev.target.id !== "fichierBulletin") plusTard(); });
   const nav = $("hautCollant");
   new IntersectionObserver(([e]) => $("reperes").classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });

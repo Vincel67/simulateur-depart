@@ -31,6 +31,7 @@ export function analyserReleve(lignes) {
 }
 export { lignesDuPdf } from "./pdf-lignes.js";
 export { lireBulletin, valeursDuBulletin, conventionDuBulletin } from "./bulletin.js";
+export { filtrerConventions } from "./conventions-recherche.js";
 
 const {
   IndemniteLicenciementPublicodes,
