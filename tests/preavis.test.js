@@ -63,7 +63,7 @@ test("Cas 4 complet : métallurgie F-I, 55 ans à la notification → préavis 6
 
 test("Cas 15 complet : inaptitude professionnelle, 10 ans, 3 000 € → 15 000 € + compensatrice 6 000 €", () => {
   const r = simulerLicenciement({
-    entree: "2014-11-01", notification: "2024-11-01", salaireReference: 3000, inaptitudePro: true,
+    naissance: "1975-05-10", entree: "2014-11-01", notification: "2024-11-01", salaireReference: 3000, inaptitudePro: true,
   });
   assert.equal(r.statut, "resultat");
   assert.equal(r.preavis.duree, 2);

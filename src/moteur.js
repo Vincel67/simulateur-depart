@@ -7,6 +7,8 @@ import { ajouterMois, ajouterJours, moisEntiers } from "./dates.js";
 import { droitsChomage, arreterALaReprise } from "./chomage.js";
 import { estimerRetraite } from "./retraite.js";
 import { construireFrise } from "./trajectoire.js";
+import { indemniteNette } from "./fiscal-rupture.js";
+import { generation, dateDepart } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
 import { DATE_PARAMETRES } from "./parametres.js";
 
@@ -428,7 +430,32 @@ function simulerRupture(e) {
  * - supplementNegocie : somme négociée au-delà du minimum (rupture conventionnelle, transaction)
  * Indemnité de congés payés estimée à jours × salaire mensuel / 21,67 jours ouvrés.
  */
+// ---------- Contrôle des saisies ----------
+// Le moteur refuse les données incohérentes plutôt que de produire un résultat d'apparence valide.
+const dateValide = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
+const negatif = (x) => x != null && x !== "" && !(Number(x) >= 0);
+
+/** Message d'erreur si les données sont incohérentes, sinon null. */
+export function verifierEntree(e) {
+  for (const [cle, nom] of [["naissance", "de naissance"], ["entree", "d'entrée"], ["notification", "de notification"]]) {
+    if (!dateValide(e[cle])) return `La date ${nom} n'est pas valide.`;
+  }
+  const age = moisEntiers(e.naissance, e.notification) / 12;
+  if (age < 16 || age > 75) return "L'âge à la date de notification doit être compris entre 16 et 75 ans.";
+  if (moisEntiers(e.naissance, e.entree) < 14 * 12) return "La date d'entrée doit être postérieure à vos 14 ans.";
+  if (e.entree > e.notification) return "La date d'entrée doit précéder la date de notification.";
+  const limite = new Date(); limite.setUTCFullYear(limite.getUTCFullYear() + 10);
+  if (e.notification > limite.toISOString().slice(0, 10)) return "La date de notification doit être dans les 10 prochaines années : les règles futures ne sont pas connues.";
+  if (!(Number(e.salaireReference) > 0)) return "Le salaire mensuel doit être supérieur à zéro.";
+  if ([e.salaireAnnuel, e.joursConges, e.supplementNegocie, e.reprise?.salaireAnnuel].some(negatif)) return "Les montants et les jours ne peuvent pas être négatifs.";
+  const t = e.retraite;
+  if (t && [t.trimestres, t.trimestresCotises, t.points, t.sam, t.enfants, t.anneesSansActivite].some(negatif)) return "Les trimestres, points et montants de retraite ne peuvent pas être négatifs.";
+  return null;
+}
+
 export function simuler(e) {
+  const erreur = verifierEntree(e);
+  if (erreur) return { statut: "erreur", message: erreur };
   const r = simulerRupture(e);
   if (r.statut !== "resultat") return r;
   const salaireAnnuel = e.salaireAnnuel || e.salaireReference * 12;
@@ -443,12 +470,29 @@ export function simuler(e) {
   });
   // Reprise d'emploi (facultative) : { date, salaireAnnuel } ; ignorée si avant la fin du contrat.
   const reprise = e.reprise?.date && e.reprise.date > r.finContrat ? e.reprise : null;
-  const chomage = reprise ? arreterALaReprise(chomageComplet, reprise.date) : chomageComplet;
+  // L'allocation cesse à l'âge du taux plein automatique (67 ans) : Unédic, fin d'indemnisation à l'âge
+  // permettant une retraite à taux plein (au plus tard 67 ans). Vérifié le 12/12/2026.
+  const date67 = e.naissance ? dateDepart(e.naissance, [PARAM_RETRAITE.ageTauxPlein.valeur, 0]) : null;
+  const chomageBorne = date67 ? arreterALaReprise(chomageComplet, date67, "Allocation arrêtée à 67 ans, âge du taux plein automatique.") : chomageComplet;
+  const chomage = reprise ? arreterALaReprise(chomageBorne, reprise.date) : chomageBorne;
   // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
   const retraite = e.retraite && e.naissance
     ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomage)
     : null;
-  return { ...r, congesPayes, supplement, supraLegal, chomage, retraite, reprise, salaireAnnuel };
+  // Net de l'indemnité. En rupture conventionnelle, tout est soumis si une pension de base est déjà possible
+  // à la date de rupture (âge légal ou carrière longue estimée).
+  let retraitePossible = false;
+  if (r.motif === "rupture-conventionnelle" && e.naissance) {
+    const gen = generation(e.naissance);
+    const departs = retraite?.statut === "resultat" ? retraite.resultats.map((x) => x.depart) : [];
+    if (gen) departs.push(dateDepart(e.naissance, gen.age));
+    retraitePossible = departs.some((d) => d <= r.finContrat) || !gen;
+  }
+  const net = indemniteNette({
+    minimum: i && i.statut === "resultat" ? i.montant : 0, supplement, salaireAnnuel, retraitePossible,
+  });
+  if (retraitePossible) r.notes.push("Vous pourrez déjà percevoir votre retraite à la date de rupture : l'indemnité est imposable et soumise à cotisations dès le premier euro.");
+  return { ...r, congesPayes, supplement, supraLegal, chomage, retraite, reprise, salaireAnnuel, indemniteNette: net, retraitePossible };
 }
 
 /** Ancien nom, gardé pour les tests : licenciement pour motif personnel ou inaptitude professionnelle. */

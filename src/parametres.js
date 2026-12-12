@@ -66,7 +66,19 @@ export const CHOMAGE = {
   // CSG 6,2 % et CRDS 0,5 % sur 98,25 % de l'allocation.
   prelevements: {
     valeur: { retraite: 0.03, csg: 0.062, crds: 0.005, assiette: 0.9825 },
-    source: "Unédic, paramètres utiles ; exonérations des petites allocations non modélisées",
+    source: "Unédic, fiche « Retenues sociales sur les allocations » : retraite 3 % du SJR, CSG 6,2 % et CRDS 0,5 % sur 98,25 % de l'allocation après retenue retraite",
+    verifie: "2026-12-12",
+  },
+  // Retenues limitées pour ne pas faire passer l'allocation sous ces seuils (exonération ou écrêtement).
+  seuilsExonerationAllocation: {
+    valeur: { retraite: 32.13, csgCrds: 61 },
+    source: "Unédic, fiche « Retenues sociales sur les allocations » (seuil CSG-CRDS : 61 €, Smic journalier) ; France Travail, FAQ retenues sociales",
+    verifie: "2026-12-12",
+  },
+  // Salaire de référence limité aux rémunérations soumises à contribution d'assurance chômage : 4 PASS.
+  plafondSalaireReferencePass: {
+    valeur: 4,
+    source: "Unédic, assiette des contributions limitée à 4 PASS (16 020 € par mois en 2026), qui borne le salaire de référence",
     verifie: "2026-12-12",
   },
 };
@@ -172,6 +184,18 @@ export const RETRAITE = {
 
 // ---------- Impôt et net ----------
 export const FISCAL = {
+  // Indemnités de rupture (licenciement, rupture conventionnelle) : régime 2026, art. 80 duodecies CGI et L242-1 CSS.
+  indemnitesRupture: {
+    valeur: {
+      plafondExonerationImpotPass: 6, // part exonérée d'impôt : max(légal ou conventionnel, 2 × salaire annuel, 50 % de l'indemnité), plafonnée à 6 PASS
+      plafondExonerationCotisationsPass: 2, // part exonérée de cotisations : part exonérée d'impôt, dans la limite de 2 PASS
+      seuilAssujettissementTotalPass: 10, // au-delà de 10 PASS : cotisations dès le premier euro
+      csgCrds: 0.097, // CSG 9,2 % + CRDS 0,5 % sur la part au-delà de l'indemnité légale ou conventionnelle (sans abattement)
+      cotisationsSalariales: 0.135, // hypothèse : cotisations salariales hors CSG-CRDS sur la part soumise
+    },
+    source: "impots.gouv.fr (indemnités de rupture, modifié le 08/04/2026) ; LégiSocial et Culture RH, régime 2026 ; rupture conventionnelle avec droit à retraite soumise dès le premier euro (Tissot, CMS). Réforme du budget 2027 (plafond unique de 1 PASS) non intégrée tant qu'elle n'est pas promulguée",
+    verifie: "2026-12-12",
+  },
   // Grille du taux neutre du prélèvement à la source (métropole), sur le revenu mensuel net imposable.
   tauxNeutre: {
     valeur: [[0, 0], [1635, 0.005], [1698, 0.013], [1807, 0.021], [1928, 0.029], [2060, 0.035], [2170, 0.041],

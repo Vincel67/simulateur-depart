@@ -2,9 +2,8 @@
 // Tous les montants et seuils viennent de parametres.js (sources et dates de vérification).
 // Simplifications assumées, signalées à l'utilisateur :
 // - salaire de référence = salaires bruts des 12 derniers mois, emploi continu, temps plein ;
-// - pas de rechargement de droits ni de reprise d'activité ;
-// - net estimé sans les exonérations des petites allocations.
-import { CHOMAGE as P, valeurA } from "./parametres.js";
+// - pas de rechargement de droits ni de cumul avec une reprise d'activité.
+import { CHOMAGE as P, RETRAITE, valeurA } from "./parametres.js";
 import { ajouterJours, ajouterMois, moisEntiers } from "./dates.js";
 
 const v = (cle) => P[cle].valeur;
@@ -23,9 +22,15 @@ export function allocationJournaliere(sjr) {
 }
 
 /** Estimation de l'allocation journalière nette. */
+// Retenues dans l'ordre de l'Unédic : retraite complémentaire (3 % du SJR, sans descendre sous l'allocation
+// minimale), puis CSG et CRDS sur 98,25 % de l'allocation restante, sans descendre sous le Smic journalier
+// (exonération ou écrêtement).
 export function netJournalier(brut, sjr) {
-  const p = v("prelevements");
-  return arrondi(Math.max(0, brut - p.retraite * sjr - (p.csg + p.crds) * p.assiette * brut));
+  const p = v("prelevements"), seuil = v("seuilsExonerationAllocation");
+  const retraite = Math.min(p.retraite * sjr, Math.max(0, brut - seuil.retraite));
+  const apresRetraite = brut - retraite;
+  const csgCrds = Math.min((p.csg + p.crds) * p.assiette * apresRetraite, Math.max(0, apresRetraite - seuil.csgCrds));
+  return arrondi(Math.max(0, apresRetraite - csgCrds));
 }
 
 /**
@@ -49,8 +54,8 @@ export function droitsChomage(e) {
     };
   }
 
-  // Salaire journalier de référence : 12 derniers mois / 365 jours.
-  const sjr = arrondi(e.salaireAnnuel / 365);
+  // Salaire journalier de référence : 12 derniers mois / 365 jours, salaire limité à 4 PASS.
+  const sjr = arrondi(Math.min(e.salaireAnnuel, v("plafondSalaireReferencePass") * RETRAITE.pass.valeur) / 365);
   const aj = allocationJournaliere(sjr);
 
   // Durée : jours calendaires d'emploi dans la période de référence, plafonnés selon l'âge, × coefficient.
@@ -134,7 +139,7 @@ export function droitsChomage(e) {
  * Reprise d'emploi (version simplifiée) : l'indemnisation s'arrête la veille de la reprise ;
  * les droits restants et le cumul avec un salaire ne sont pas modélisés.
  */
-export function arreterALaReprise(chomage, dateReprise) {
+export function arreterALaReprise(chomage, dateReprise, note = "Indemnisation arrêtée à la reprise d'emploi (droits restants non calculés).") {
   if (!chomage || chomage.statut !== "indemnise" || !dateReprise || dateReprise > chomage.fin) return chomage;
   const periodes = [];
   for (const p of chomage.periodes) {
@@ -149,6 +154,6 @@ export function arreterALaReprise(chomage, dateReprise) {
     totalBrut: arrondi(periodes.reduce((t, p) => t + p.brut * p.jours, 0)),
     totalNet: arrondi(periodes.reduce((t, p) => t + p.net * p.jours, 0)),
     interrompuParReprise: true,
-    notes: [...chomage.notes, "Indemnisation arrêtée à la reprise d'emploi (droits restants non calculés)."],
+    notes: [...chomage.notes, note],
   };
 }

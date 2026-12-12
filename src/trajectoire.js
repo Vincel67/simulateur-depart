@@ -40,7 +40,9 @@ export function construireFrise(r, e, o = {}) {
 
   // Sommes versées à la fin du contrat : indemnité de rupture (nette, hypothèse) et éléments de salaire
   // (préavis non effectué, congés payés : nets de cotisations, imposables).
-  const indemnite = r.indemnite?.statut === "resultat" ? r.indemnite.montant + (r.supplement ?? 0) : 0;
+  // Indemnité nette de CSG-CRDS et de cotisations ; sa part imposable entre dans l'impôt du mois de versement.
+  const indemnite = r.indemniteNette ? r.indemniteNette.net : r.indemnite?.statut === "resultat" ? r.indemnite.montant + (r.supplement ?? 0) : 0;
+  const indemniteImposable = r.indemniteNette ? r.indemniteNette.imposable : 0;
   const soldeSalarial = ((r.compensatrice ?? 0) + (r.congesPayes ?? 0)) * netSurBrut;
 
   // Lissage de l'indemnité sur les mois sans revenu avant le chômage (frise seulement).
@@ -79,7 +81,8 @@ export function construireFrise(r, e, o = {}) {
     // Impôt (prélèvement à la source) sur les revenus imposables du mois (l'indemnité est supposée exonérée).
     const imposable = l.salaire + l.solde + l.chomage + l.reprise + l.retraite;
     const taux = o.tauxImpot != null && o.tauxImpot !== "" ? o.tauxImpot : o.estimerTaux ? tauxNeutre(imposable) : 0;
-    l.impot = imposable * taux;
+    const imposableIndemnite = r.finContrat >= m && r.finContrat < mFin ? indemniteImposable : 0;
+    l.impot = (imposable + imposableIndemnite) * taux;
     l.total = imposable - l.impot + l.indemnite;
     l.regulier = imposable - l.impot; // hors indemnité
     for (const k of ["salaire", "solde", "indemnite", "chomage", "reprise", "retraite", "impot", "total", "regulier"]) l[k] = arrondi(l[k]);

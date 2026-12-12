@@ -109,3 +109,15 @@ Audit (branche audit-corrections) — points à trancher :
 - Dispense de préavis demandée par le salarié (non payée, fin anticipée) : option absente.
 - Surcote en cas de reprise après le taux plein : absente.
 - Dépôt public : copiable ; passer en privé suppose un compte GitHub payant (à décider avant de faire connaître le site).
+
+## Lot A de l'audit (12/12/2026, branche audit-corrections)
+
+- Net de l'indemnité (src/fiscal-rupture.js) : CSG-CRDS 9,7 % sur la part au-delà du minimum légal ou conventionnel, plafonds 2026 (impôt 6 PASS, cotisations 2 PASS, 10 PASS) ; rupture conventionnelle avec retraite possible soumise dès le premier euro (cotisations salariales hors CSG supposées à 13,5 %). Le net alimente le résumé, la frise et l'épargne ; la part imposable entre dans l'impôt du mois de versement.
+- Chômage : salaire de référence plafonné à 4 PASS ; retenues dans l'ordre de l'Unédic avec seuils (32,13 € pour la retraite, 61 € pour la CSG-CRDS) ; allocation arrêtée à 67 ans.
+- Contrôle des saisies dans le moteur (dates, âges 16-75 ans, montants négatifs, notification à plus de 10 ans) : statut « erreur » avec message.
+- 23 cas de référence indépendants (tests/reference-independants.test.js), tous conformes au calcul à la main. 89 tests au total.
+
+Restent ouverts :
+- Réforme 2027 des indemnités (plafond unique de 1 PASS) : à intégrer dès la promulgation de la loi de finances.
+- Syntec cadre au-delà de 36 ans d'ancienneté : plafond de 12 mois cité par certains guides, absent des règles officielles ; à confirmer sur le texte de Légifrance.
+- Chômage : arrêt plus tôt quand tous les trimestres sont acquis à l'âge légal (non modélisé) ; cumul et reliquat en cas de reprise (lot B).

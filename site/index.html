@@ -618,7 +618,8 @@
       if (d && sal) e.reprise = { date: d, salaireAnnuel: sal * 12 };
       const r = Moteur.simuler(e);
       derniereSimulation = r;
-      if (r.statut === "question") { afficherQuestion(r); $("sectionFrise").hidden = true; }
+      if (r.statut === "erreur") { $("resultat").innerHTML = `<p>${r.message}</p>`; $("sectionFrise").hidden = true; }
+      else if (r.statut === "question") { afficherQuestion(r); $("sectionFrise").hidden = true; }
       else { afficherResultat(r); afficherFrise(); }
     } catch (err) {
       console.error(err);
