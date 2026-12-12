@@ -25,6 +25,8 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 | 12/12/2026 | V2 : couple et calcul complet de l'impôt du foyer. |
 | 12/12/2026 | Après la frise : interface en onglets et design, puis solde de tout compte complet. |
 
+- 12/12/2026 : le site vouvoie ses utilisateurs (sérieux) ; page unique guidée plutôt qu'onglets.
+
 ## Organisation du code
 
 - `src/parametres.js` : TOUS les paramètres réglementaires du chômage, avec source et date de vérification. Seul fichier à modifier quand une règle change.
@@ -78,7 +80,8 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Option « je reprends un emploi » (date + salaire brut).
 - [x] Frise des revenus et capital, comparaison de trois dates.
 - [ ] Frise : indemnité supposée exonérée d'impôt et de cotisations (hypothèse) ; à affiner avec le solde de tout compte.
-- [ ] Interface en onglets et design.
+- [x] Nouvelle interface (site/nouveau.html, 12/12/2026) : accueil avec 4 objectifs (indemnité, chômage, retraite, tout le parcours), page unique à révélation progressive, barre de repères collante avec coches, résumé en phrase + 3 chiffres clés + curseur « et si la notification avait lieu le… », « Comment est-ce calculé ? » sous chaque résultat, épargne mise en avant, comparaison compacte. Vouvoiement des utilisateurs (moteur compris).
+- [ ] Valider la nouvelle interface sur iPhone et iPad, puis la mettre à la place de index.html (l'ancienne page tutoie encore).
 - [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
 - [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).

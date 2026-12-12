@@ -340,7 +340,7 @@ function simulerRupture(e) {
     const p = preavisDemission(base);
     if (p.statut === "question") return question("préavis", p);
     const finContrat = finPreavis(e.notification, p.duree, p.unite);
-    if (!p.duree) notes.push("Le Code du travail ne fixe pas de préavis de démission : la durée dépend de la convention, du contrat de travail ou des usages. Vérifie ton contrat.");
+    if (!p.duree) notes.push("Le Code du travail ne fixe pas de préavis de démission : la durée dépend de la convention, du contrat de travail ou des usages. Vérifiez votre contrat.");
     if (e.preavisNonEffectue) notes.push("Une dispense de préavis demandée par le salarié et acceptée par l'employeur n'est pas payée.");
     return { statut: "resultat", motif, preavis: { ...p, effectue: true }, finContrat, indemnite: null, compensatrice: 0, versementFranceTravail: 0, notes, auto: p.auto };
   }
@@ -394,12 +394,12 @@ function simulerRupture(e) {
       const verse = Math.min(mois, 3);
       versementFranceTravail = arrondi(verse * e.salaireReference);
       compensatrice = arrondi(Math.max(0, mois - 3) * e.salaireReference);
-      notes.push("Avec le CSP, l'employeur verse le préavis à France Travail (3 mois au plus) ; tu touches l'allocation de sécurisation professionnelle.");
+      notes.push("Avec le CSP, l'employeur verse le préavis à France Travail (3 mois au plus) ; vous percevez l'allocation de sécurisation professionnelle.");
     } else {
       compensatrice = arrondi(mois * e.salaireReference);
-      notes.push("Moins d'un an d'ancienneté : le préavis t'est payé et tu relèves de l'assurance chômage classique.");
+      notes.push("Moins d'un an d'ancienneté : le préavis vous est payé et vous relevez de l'assurance chômage classique.");
     }
-    notes.push("Le CSP est prolongé d'année en année ; vérifie qu'il est toujours en vigueur à ta date de rupture.");
+    notes.push("Le CSP est prolongé d'année en année ; vérifiez qu'il est toujours en vigueur à votre date de rupture.");
   } else if (e.preavisNonEffectue) {
     compensatrice = arrondi(mois * e.salaireReference);
   }

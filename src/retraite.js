@@ -107,7 +107,7 @@ export function situationDeDepart(e, aujourdHui) {
       const calc = salaireAnnuelMoyen(e.revenusAnnuels, e, aujourdHui);
       sam = calc.sam;
       fiabilite = "bonne";
-      hypotheses.push(`Salaire annuel moyen calculé sur tes ${calc.annees} meilleures années (revenus du relevé plafonnés et revalorisés, puis salaire actuel jusqu'à la fin du contrat).`);
+      hypotheses.push(`Salaire annuel moyen calculé sur vos ${calc.annees} meilleures années (revenus du relevé plafonnés et revalorisés, puis salaire actuel jusqu'à la fin du contrat).`);
     }
     if (!sam) {
       sam = Math.min(hyp.samSalaire * e.salaireAnnuel, hyp.samPass * v("pass"));
@@ -290,7 +290,7 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
   if (cl && !resultats.some((r) => r.motif === "carriere-longue"))
     notes.push(`Carrière longue possible en principe (début avant ${cl.debutAvant} ans), mais la durée cotisée requise n'est pas atteinte dans cette simulation.`);
   if (cl && !e.anneesReleve?.length) notes.push("Carrière longue estimée à partir de l'âge du premier emploi : à vérifier sur info-retraite.fr.");
-  if (cl && !e.trimestresCotises) notes.push("Carrière longue : trimestres cotisés supposés égaux aux trimestres validés ; vérifie-les sur ton relevé.");
+  if (cl && !e.trimestresCotises) notes.push("Carrière longue : trimestres cotisés supposés égaux aux trimestres validés ; vérifiez-les sur votre relevé.");
   if (e.reprise?.date) notes.push(`Reprise d'emploi supposée le ${e.reprise.date.split("-").reverse().join("/")} et poursuivie jusqu'au départ en retraite.`);
   else notes.push("Hypothèse : aucune reprise d'emploi après la fin du contrat. Retravailler, même quelques années, augmente les trimestres et la pension.");
   notes.push("Montants en euros d'aujourd'hui, sans revalorisation future ni surcote.");
