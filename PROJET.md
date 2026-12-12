@@ -191,6 +191,12 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 - Phases déplacées dans le moteur (src/phases.js), 5 cas de référence. 117 tests.
 - À surveiller : montants des blocs absents quand le bloc est trop étroit (la légende prend le relais) ; taux d'impôt unique pour salaire, chômage et retraite (prudent, à expliquer dans la FAQ).
 
+## Études limitées rétablies (12/12/2026, 21 h 15)
+
+- Décision du propriétaire : proposer l'étude complète ou une étude limitée. Accueil : « Faire l'étude complète » (indemnité, chômage, retraite et épargne, mois par mois), puis « Ou seulement : » et trois boutons : Mon indemnité de départ, Mon allocation chômage, Ma retraite.
+- Tableau de bord adapté à l'étude : indemnité (indemnité nette, préavis, fin du contrat ; sans graphe ni épargne), chômage (montant, premier versement après différé, durée des droits ; graphe en escalier), retraite (pension, âge, date ; sans graphe). Lien « Et ensuite ? » vers l'étude complète, saisies conservées. Barre : « Résumé » au lieu de « Budget ».
+- À mesurer avec l'audience : quels parcours servent vraiment.
+
 ## Reprise de la prochaine séance (état au 12/12/2026 soir)
 
 - Tout est publié sur `main` ; aucune branche en cours. 117 tests passent.

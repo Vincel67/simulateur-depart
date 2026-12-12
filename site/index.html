@@ -41,6 +41,11 @@
   .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 30px; border-radius: 999px; background: #fff; color: var(--nuit); font: inherit; font-weight: 600; font-size: 16px; border: 0; cursor: pointer; transition: transform .15s, background .15s; }
   .cta:hover { background: #e9f1fc; }
   .cta:active { transform: scale(.98); }
+  .sous-cta { margin: 4px 0 0; font-size: 14px; color: var(--brume-2); }
+  .ou { margin: 22px 0 0; font-size: 14px; color: var(--brume-2); }
+  .limitees { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .limitees button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #2c4a78; background: none; color: var(--pale); font: inherit; font-size: 15px; cursor: pointer; transition: border-color .15s, color .15s; }
+  .limitees button:hover { border-color: var(--ciel); color: #fff; }
   .autres { font-size: 15px; color: var(--brume-2); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 4px; }
   .autres button { background: none; border: 0; font: inherit; color: var(--ciel); cursor: pointer; min-height: 44px; padding: 0 4px; }
   .autres button:hover { color: #fff; }
@@ -251,7 +256,14 @@
     <h1>Pouvez-vous vous permettre de partir&nbsp;?</h1>
     <p class="accroche">Indemnité, chômage, retraite. Mois par mois, jusqu'au bout.</p>
     <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
-      <button type="button" class="cta" data-objectif="parcours">Faire le calcul</button>
+      <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
+      <p class="sous-cta">Indemnité, chômage, retraite et épargne, mois par mois.</p>
+      <p class="ou">Ou seulement&nbsp;:</p>
+      <div class="limitees">
+        <button type="button" data-objectif="indemnite">Mon indemnité de départ</button>
+        <button type="button" data-objectif="chomage">Mon allocation chômage</button>
+        <button type="button" data-objectif="retraite">Ma retraite</button>
+      </div>
     </div>
   </section>
 </div>
@@ -274,11 +286,11 @@
     <!-- Tableau de bord : le budget, en tête sur téléphone, fixe à droite sur ordinateur -->
     <aside class="colonne-budget" id="sBudget" aria-live="polite" hidden>
       <div class="carte-budget">
-        <p class="surtitre">Votre budget jusqu'à la retraite</p>
+        <p class="surtitre" id="surtitre">Votre budget jusqu'à la retraite</p>
         <h2 id="titreBudget"></h2>
         <p id="sousTitre" hidden></p>
         <div class="kpis" id="kpis"></div>
-        <div class="frise">
+        <div class="frise" id="frise">
           <svg id="escalier" role="img" aria-label="Vos revenus mensuels, phase par phase, et vos dépenses" style="width:100%;height:200px;display:block"></svg>
           <div class="legende-bande" id="legendeBande"></div>
           <p id="bandeInfo" hidden></p>
@@ -511,6 +523,8 @@
   function choisirObjectif(o, defiler = true) {
     objectif = o;
     $("hautCollant").hidden = false;
+    $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
+    document.querySelector('#reperes a[data-s="sBudget"]').textContent = o === "parcours" ? "Budget" : "Résumé";
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
     $("objectifChoisi").innerHTML = `Objectif : <b>${libelles[o]}</b> <button type="button" class="lien" id="changerObjectif">changer</button>`;
     $("objectifChoisi").hidden = true; // une seule entrée (« Faire le calcul ») : rien à rappeler
@@ -814,7 +828,7 @@
       const id = a.dataset.s;
       a.hidden = !SECTIONS[objectif].includes(id);
       a.classList.toggle("inactif", $(id).hidden);
-      const fait = id === "sBudget" ? resultat && !!optionsFrise().capital : id === "sContrat" ? contratComplet() : id === "sDepart" || id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
+      const fait = id === "sBudget" ? resultat && (objectif !== "parcours" || !!optionsFrise().capital) : id === "sContrat" ? contratComplet() : id === "sDepart" || id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
       a.classList.toggle("fait", !!fait);
       a.classList.remove("courant");
     });
@@ -960,6 +974,40 @@
     let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}une fois, le ${court(r.finContrat)}` : "non due");
     k += c && c.statut === "indemnise" ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
     k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
+    // Études limitées : le tableau de bord ne montre que ce qui a été demandé.
+    $("phrase").hidden = objectif !== "parcours";
+    if (objectif === "indemnite") {
+      const p = r.preavis;
+      $("titreBudget").innerHTML = montantIndemnite ? `Environ ${e0(montantIndemnite)} net d'indemnité.` : "Pas d'indemnité de départ.";
+      $("sousTitre").textContent = `Votre contrat prend fin le ${dateLongue(r.finContrat)}.`; $("sousTitre").hidden = false;
+      k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? (r.supplement ? "négocié compris" : "versée à la fin du contrat") : "non due")
+        + kpi("Préavis", p ? `${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}` : "aucun", p && !p.effectue ? (r.compensatrice ? "payé, non effectué" : "non effectué, non payé") : "effectué")
+        + kpi("Fin du contrat", court(r.finContrat), dateLongue(r.finContrat));
+    } else if (objectif === "chomage") {
+      if (c && c.statut === "indemnise") {
+        $("titreBudget").innerHTML = `Environ ${e0(net(c.periodes[0].mensuelNet))} par mois de chômage.`;
+        $("sousTitre").textContent = `Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}.`;
+        k = kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), c.periodes.length > 1 ? "au début, puis il diminue" : "pendant toute la durée", "chomage")
+          + kpi("Premier versement", court(c.debut), differe ? `après un différé de ${duree(differe)}` : "sans différé")
+          + kpi("Durée des droits", `${Math.round(c.duree / 30.42)} mois`, `jusqu'au ${court(c.fin)}`);
+      } else {
+        $("titreBudget").innerHTML = "Pas d'allocation chômage.";
+        $("sousTitre").textContent = c ? c.motif : "";
+      }
+      $("sousTitre").hidden = !$("sousTitre").textContent;
+    } else if (objectif === "retraite") {
+      if (d && d.pension) {
+        $("titreBudget").innerHTML = `Environ ${e0(net(d.pension))} par mois de retraite.`;
+        $("sousTitre").textContent = `À partir du ${dateLongue(d.depart)}, à ${ageTexte(d)}.`;
+        k = kpi("Retraite / mois", e0(net(d.pension)), d.libelle && d.libelle !== `${d.age} ans` ? d.libelle : "nette", "retraite")
+          + kpi("Âge de départ", ageTexte(d), "touchez un autre âge plus bas pour comparer")
+          + kpi("Date de départ", court(d.depart), dateLongue(d.depart));
+      } else {
+        $("titreBudget").innerHTML = "Votre retraite apparaîtra ici.";
+        $("sousTitre").textContent = "Choisissez plus bas comment l'estimer.";
+      }
+      $("sousTitre").hidden = !$("sousTitre").textContent;
+    }
     const taux = num("tauxPas");
     k += `<p class="note-kpis">${avantImpot ? "Montants nets, avant impôt sur le revenu." : taux != null ? `Montants nets, après prélèvement à la source de ${String(taux).replace(".", ",")}&nbsp;%.` : "Montants nets, après impôt estimé (grille du taux neutre)."}</p>`;
     $("kpis").innerHTML = k;
@@ -1119,13 +1167,15 @@
   function afficherBudget(s) {
     if (!s || s.statut !== "resultat") return;
     derniereFrise = s;
-    $("blocEpargne").hidden = false; $("bandeauBas").hidden = false;
+    $("blocEpargne").hidden = objectif !== "parcours"; $("bandeauBas").hidden = false;
+    $("frise").hidden = !["parcours", "chomage"].includes(objectif);
     dessinerEscalier(s); graphCapital(s); chiffres(s);
   }
   // Tableau de bord vide : phrase d'invitation et graphe fantôme.
   function budgetVide(message) {
     derniereFrise = null; phaseChoisie = null;
-    $("blocEpargne").hidden = !$("epargne").value && !$("depenses").value; $("bandeauBas").hidden = true;
+    $("blocEpargne").hidden = objectif !== "parcours" || (!$("epargne").value && !$("depenses").value); $("bandeauBas").hidden = true;
+    $("frise").hidden = !["parcours", "chomage"].includes(objectif); $("phrase").hidden = true;
     $("titreBudget").textContent = "Votre budget apparaîtra ici.";
     $("sousTitre").hidden = false; $("sousTitre").textContent = message;
     $("phrase").innerHTML = "";
@@ -1262,8 +1312,9 @@
     $("ensuiteRetraite").innerHTML = objectif === "retraite" ? lien("Voir tout le parcours : chômage, revenus et épargne") : "";
     const syn = document.querySelector("#sBudget .carte-budget");
     let e = syn.querySelector(".ensuite");
-    if (objectif === "indemnite") { if (!e) $("kpis").insertAdjacentHTML("afterend", `<a href="#" class="ensuite" data-parcours>Et ensuite ? Chômage, retraite et épargne</a>`); }
-    else if (e) e.remove();
+    if (e) e.remove();
+    const suite = { indemnite: "Et ensuite ? Chômage, retraite et épargne", chomage: "Et ensuite ? Retraite et épargne", retraite: "Et ensuite ? Indemnité, chômage et épargne" }[objectif];
+    if (suite) $("kpis").insertAdjacentHTML("afterend", `<a href="#" class="ensuite" data-parcours>${suite}</a>`);
     document.querySelectorAll("[data-parcours]").forEach((a) => a.onclick = (ev) => {
       ev.preventDefault(); if (!modeRetraite) choisirModeRetraite("pdf", false);
       choisirObjectif("parcours", false); setTimeout(() => $("sChomage").scrollIntoView({ behavior: "smooth" }), 60);
