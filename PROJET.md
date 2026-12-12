@@ -89,7 +89,9 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
 - [x] Choisir le nom du site : « Maîtriser son départ » (12/12/2026).
-- [ ] Vérifier et réserver le domaine (maitrisersondepart.fr, .com) ; recherche INPI (classes 35, 36, 42). Puis remplacer le nom dans les pages (titre, en-tête) avec la refonte du look and feel.
+- [x] Domaines maitrisersondepart.fr et .com commandés chez OVH le 12/12/2026 (≈ 16 € TTC la 1re année, ≈ 26,50 € TTC/an ensuite), avec l'hébergement gratuit (1 adresse email 15 Go, pour contact@maitrisersondepart.fr) ; sans Zimbra payant. Le site reste sur GitHub Pages.
+- [ ] Brancher le domaine sur GitHub Pages (fichier CNAME, enregistrements DNS chez OVH, HTTPS), créer contact@maitrisersondepart.fr.
+- [ ] Recherche INPI (classes 35, 36, 42) sur data.inpi.fr.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
 
 ## Pense-bête (12/12/2026, revues externes)
