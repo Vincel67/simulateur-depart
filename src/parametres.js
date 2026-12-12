@@ -114,6 +114,7 @@ export const RETRAITE = {
     source: "LFSS 2026 (suspension) ; tableaux par génération Assurance retraite / Service-Public",
     verifie: "2026-12-12",
   },
+  surcoteParTrimestre: { valeur: 0.0125, source: "Code de la sécurité sociale, L351-1-2 ; Service-public.fr (surcote : 1,25 % par trimestre civil travaillé après l'âge légal et la durée requise)", verifie: "2026-12-12" },
   ageTauxPlein: { valeur: 67, source: "Code de la sécurité sociale, inchangé par la suspension", verifie: "2026-12-12" },
   tauxPlein: { valeur: 0.5, source: "Régime général", verifie: "2026-12-12" },
   decoteParTrimestre: { valeur: 0.00625, source: "Régime général : 0,625 point par trimestre", verifie: "2026-12-12" },

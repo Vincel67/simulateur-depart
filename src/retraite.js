@@ -219,7 +219,7 @@ function pensionA(depart, e, situation, chomage, gen, aujourdHui, motifDepart) {
   // Carrière longue : durée cotisée (chômage indemnisé et enfants dans leurs limites).
   const cl = v("carriereLongue");
   const cotises = situation.cotises + acq.cotises
-    + Math.min(cl.chomageCotiseMax, acq.chomageCotises)
+    + Math.min(Math.max(0, cl.chomageCotiseMax - (e.chomageCotisesPasses ?? 0)), acq.chomageCotises)
     + Math.min(cl.enfantsCotisesMax, trimEnfants);
   const carriereLongueOk = motifDepart === "carriere-longue" && cotises >= gen.trimestres;
 
@@ -232,7 +232,13 @@ function pensionA(depart, e, situation, chomage, gen, aujourdHui, motifDepart) {
   const m = v("majorationTroisEnfants");
   const troisEnfants = enfants >= 3;
 
-  let base = Math.min(situation.sam * taux * prorata, v("pass") * v("tauxPlein"));
+  // Surcote : trimestres travaillés (reprise d'emploi) après l'âge légal, au-delà de la durée requise.
+  let qSurcote = 0;
+  if (e.reprise?.date && qDecote === 0 && trimestres > gen.trimestres) {
+    const debut = [dateDepart(e.naissance, gen.age), e.reprise.date].sort()[1];
+    if (debut < depart) qSurcote = Math.min(trimestres - gen.trimestres, Math.floor(moisEntiers(debut, depart) / 3));
+  }
+  let base = Math.min(situation.sam * taux * prorata, v("pass") * v("tauxPlein")) * (1 + v("surcoteParTrimestre") * qSurcote);
   if (troisEnfants) base *= 1 + m.taux;
 
   const points = situation.points + acq.points;
@@ -246,7 +252,7 @@ function pensionA(depart, e, situation, chomage, gen, aujourdHui, motifDepart) {
   return {
     depart, age: Math.floor(moisEntiers(e.naissance, depart) / 12), ageMois: moisEntiers(e.naissance, depart) % 12,
     trimestres, trimestresRequis: gen.trimestres, trimestresEnfants: trimEnfants, cotises,
-    decote: qDecote, tauxPlein: qDecote === 0, carriereLongue: carriereLongueOk,
+    decote: qDecote, surcote: qSurcote, tauxPlein: qDecote === 0, carriereLongue: carriereLongueOk,
     points: Math.round(points), coefficientAgircArrco: arrondi(coef),
     baseMensuelle: arrondi(base / 12), complementaireMensuelle: arrondi(complementaire / 12),
     brutMensuel: arrondi(brutAnnuel / 12), netMensuel: arrondi(netAnnuel / 12),
@@ -304,4 +310,13 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
     situation: { trimestres: situation.trimestres, cotises: situation.cotises, points: situation.points, sam: Math.round(situation.sam), anneesSam: anneesRetenues(e) },
     resultats, notes,
   };
+}
+
+/** Trimestres validés à une date donnée (pour savoir si le taux plein est atteint à l'âge légal). */
+export function trimestresALaDate(e, chomage, date, aujourdHui = new Date().toISOString().slice(0, 10)) {
+  const gen = generation(e.naissance);
+  const situation = situationDeDepart(e, aujourdHui);
+  const acq = acquisitions(e, chomage, date, aujourdHui, situation);
+  const enfants = (e.enfants ?? 0) * (v("trimestresParEnfant")[e.beneficiaireEnfants] ?? 0);
+  return { trimestres: situation.trimestres + acq.trimestres + enfants, requis: gen?.trimestres, cotises: situation.cotises };
 }

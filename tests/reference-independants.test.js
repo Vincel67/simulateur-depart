@@ -195,3 +195,43 @@ test("Reprise mieux payée que l'ancien salaire : plus d'allocation, droits cons
   assert.equal(c.periodes.filter((p) => p.cumul).length, 0);
   assert.ok(c.reliquatJours > 400, `reliquat ${c.reliquatJours}`);
 });
+
+// ---------- Lot C : fin de carrière, carrière longue, surcote, affiliation ----------
+const fin = (naissance, trimestres, x = {}) => simuler({
+  motif: "personnel", naissance, entree: "2005-01-03", notification: "2026-01-02", salaireReference: 4000, salaireAnnuel: 48000,
+  retraite: { mode: "releve", trimestres, points: 8000, sam: 40000, enfants: 0, beneficiaireEnfants: "non" }, ...x,
+});
+
+test("Tous les trimestres à l'âge légal : le chômage s'arrête la veille de l'âge légal", () => {
+  // Né le 15/01/1964 : âge légal 62 ans et 9 mois, soit le 01/11/2026 (premier jour du mois suivant).
+  const r = fin("1964-01-15", 175);
+  assert.equal(r.chomage.fin, "2026-10-31");
+});
+
+test("Trimestres manquants à l'âge légal, conditions réunies : allocation maintenue jusqu'à 67 ans", () => {
+  const r = fin("1965-01-15", 120);
+  assert.ok(r.chomage.periodes.some((p) => /maintien/.test(p.nature)), "période de maintien");
+  assert.equal(r.chomage.fin, "2032-01-31");
+});
+
+test("Carrière longue : le chômage déjà compté comme cotisé sur le relevé réduit celui de la projection", () => {
+  const e = { mode: "releve", naissance: "1966-03-01", trimestres: 140, trimestresCotises: 130, points: 8000, sam: 40000, salaireAnnuel: 48000, enfants: 0, beneficiaireEnfants: "non", finContrat: "2026-06-30", ageDebut: 17 };
+  const chomage = { statut: "indemnise", debut: "2026-07-08", fin: "2028-12-31", periodes: [] };
+  const sans = estimerRetraite({ ...e, chomageCotisesPasses: 0 }, chomage, "2026-12-12").resultats[0].cotises;
+  const avec = estimerRetraite({ ...e, chomageCotisesPasses: 4 }, chomage, "2026-12-12").resultats[0].cotises;
+  assert.equal(sans - avec, 4);
+});
+
+test("Surcote : reprise d'emploi au-delà de l'âge légal avec tous les trimestres → 1,25 % par trimestre", () => {
+  const r = fin("1964-01-15", 175, { reprise: { date: "2026-06-01", salaireAnnuel: 36000 } });
+  const a66 = r.retraite.resultats.find((x) => x.age === 66);
+  const attendu = Math.min(a66.trimestres - a66.trimestresRequis, Math.floor(((Date.parse(a66.depart) - Date.parse("2026-11-01")) / 864e5) / 91.31));
+  assert.ok(a66.surcote > 0);
+  assert.ok(Math.abs(a66.surcote - attendu) <= 1, `${a66.surcote} contre ${attendu}`);
+});
+
+test("Ouverture des droits : 4 mois dans l'entreprise + 6 mois d'emploi antérieur → indemnisé", () => {
+  const e = { motif: "personnel", naissance: "1990-01-01", entree: "2025-10-01", notification: "2026-01-01", salaireReference: 2500, salaireAnnuel: 30000 };
+  assert.equal(simuler(e).chomage.statut, "non-indemnise");
+  assert.equal(simuler({ ...e, moisEmploiAnterieur: 6 }).chomage.statut, "indemnise");
+});

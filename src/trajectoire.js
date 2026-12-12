@@ -60,7 +60,11 @@ export function construireFrise(r, e, o = {}) {
 
     l.salaire = (salaireNet * chevauchement(depuis, mFin, depuis, finContratExclu)) / nbJours;
     if (r.finContrat >= m && r.finContrat < mFin) l.solde = soldeSalarial;
-    if (chomage) for (const p of chomage.periodes) l.chomage += p.net * chevauchement(m, mFin, p.du, ajouterJours(p.au, 1));
+    // Le chômage cesse au départ en retraite choisi.
+    if (chomage) for (const p of chomage.periodes) {
+      const au = ajouterJours(p.au, 1);
+      l.chomage += p.net * chevauchement(m, mFin, p.du, o.depart && o.depart < au ? o.depart : au);
+    }
     if (reprise) l.reprise = (repriseNet * chevauchement(depuis, mFin, reprise.date, o.depart ?? fin)) / nbJours;
     if (o.depart && o.pension) l.retraite = (o.pension * chevauchement(m, mFin, o.depart, fin)) / nbJours;
 
