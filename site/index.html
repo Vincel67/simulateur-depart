@@ -134,6 +134,16 @@
   .curseur .bornes { display: flex; justify-content: space-between; align-items: center; color: var(--doux); font-size: 12px; margin-top: -4px; }
   .mini-titre { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--pale); }
   .pied-carte { margin-top: 18px; }
+  /* Fausses portes : services envisagés, pour mesurer l'intérêt avant de les construire */
+  #offres { margin-top: 14px; }
+  .porte { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 14px; border: 1px dashed #3d5680; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .porte span { font-size: 12.5px; font-weight: 400; color: var(--brume-2); }
+  .porte:hover { border-color: var(--ciel); }
+  .porte.claire { margin-top: 22px; border-color: var(--trait); color: var(--encre); }
+  .porte.claire span { color: var(--doux); }
+  .porte.claire:hover { border-color: var(--marine); }
+  .porte-reponse { margin: 8px 2px 0; font-size: 13px; line-height: 1.45; color: var(--pale); }
+  .porte.claire + .porte-reponse { color: var(--doux); }
   /* Continuer : autres études, saisies conservées */
   .suite { display: grid; gap: 8px; margin-top: 16px; }
   .suite p { margin: 0 0 2px; font-size: 13px; color: var(--brume-2); }
@@ -264,7 +274,7 @@
     .note-kpis { grid-column: 1 / -1; margin-top: 0; }
     .frise { margin-top: 16px; }
     .legende-bande { margin-top: 8px; gap: 0; font-size: 12.5px; }
-    .legende-bande button, .legende-bande .ligne-depenses { min-height: 24px; }
+    .legende-bande button, .legende-bande .ligne-depenses { min-height: 20px; }
     .mini-titre { margin-top: 14px; }
     .suite { margin-top: 12px; }
     .suite button { min-height: 42px; font-size: 14px; }
@@ -330,7 +340,9 @@
           <div id="resultatCapital"></div>
         </div>
         <!-- Emplacement réservé aux futures offres (tests d'intention) -->
-        <div id="offres"></div>
+        <div id="offres" hidden>
+          <button type="button" class="porte" data-porte="rapport">Mon rapport complet (PDF)<span>Toutes vos simulations, à imprimer ou à partager</span></button>
+        </div>
         <div class="pied-carte">
         <button type="button" class="manque" id="manque" hidden></button>
         <div class="suite" id="suite" hidden></div>
@@ -400,6 +412,9 @@
       </details>
       <div id="questions"></div>
       <div id="resultatDepart"></div>
+      <div id="porteNegocier" hidden>
+        <button type="button" class="porte claire" data-porte="negocier">Combien négocier&nbsp;?<span>La somme à obtenir pour que votre épargne tienne jusqu'à la retraite</span></button>
+      </div>
         <div class="curseur" id="bandeauBas" hidden>
           <label for="curseurDate">Tester une autre date de notification</label>
           <div class="date" id="curseurLibelle"></div>
@@ -508,13 +523,25 @@
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
         <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
-        <p>Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé.</p>
+        <p>Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
       </div>
     </details>
   </div>
 </footer>
 
 <script src="moteur.js"></script>
+<script>
+  // Mesure d'audience anonyme, sans cookie (GoatCounter). Vide : aucune mesure. Ne jamais envoyer de saisie.
+  window.MESURE = { code: "" };
+  if (window.MESURE.code) {
+    const sc = document.createElement("script");
+    sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+    sc.dataset.goatcounter = `https://${window.MESURE.code}.goatcounter.com/count`;
+    document.head.appendChild(sc);
+  }
+  // Compte un événement (nom fixe, sans donnée personnelle). Sans mesure configurée : ne fait rien.
+  window.compter = (nom) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: nom, title: nom, event: true }); } catch (e) {} };
+</script>
 <script>
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -561,6 +588,7 @@
     retraite: ["sBudget", "sContrat", "sDepart", "sRetraite"], parcours: ["sBudget", "sContrat", "sDepart", "sChomage", "sRetraite", "sEpargne", "sRevenus"] };
   let objectif = null;
   function choisirObjectif(o, defiler = true) {
+    if (o !== objectif) compter(`etude-${o}`);
     objectif = o;
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
@@ -820,6 +848,9 @@
       afficherBudget(f);
       if (SECTIONS[objectif].includes("sRevenus")) afficherRevenus(f);
       afficherSuite();
+      if (!resultatCompte[objectif]) { resultatCompte[objectif] = true; compter(`resultat-${objectif}`); }
+      $("offres").hidden = objectif !== "parcours";
+      $("porteNegocier").hidden = objectif !== "parcours";
     } else budgetVide(!ok ? "Commencez par votre contrat : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
       : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
@@ -1126,10 +1157,10 @@
   function ajusterHauteurs() {
     if (window.innerWidth < 1000) { hEscalier = 200; hCapital = 150; }
     else {
-      const reste = window.innerHeight - 104 - 520 - (objectif === "parcours" ? 0 : 120);
+      const reste = window.innerHeight - 104 - 520 - (objectif === "parcours" ? 58 : 120);
       const avecEpargne = objectif === "parcours" && optionsFrise().capital;
-      hEscalier = Math.round(Math.max(110, Math.min(200, avecEpargne ? reste * .55 : reste)));
-      hCapital = Math.round(Math.max(90, Math.min(160, reste * .45)));
+      hEscalier = Math.round(Math.max(100, Math.min(200, avecEpargne ? reste * .55 : reste)));
+      hCapital = Math.round(Math.max(80, Math.min(160, reste * .45)));
     }
     $("escalier").style.height = hEscalier + "px"; $("graphCapital").style.height = hCapital + "px";
   }
@@ -1372,7 +1403,18 @@
     for (const id of ["suite", "suiteBas"]) { $(id).innerHTML = h; $(id).hidden = !h; }
     document.querySelectorAll("[data-suite]").forEach((b) => b.onclick = () => continuer(b.dataset.suite));
   }
+  // Fausses portes : on compte le clic et on dit honnêtement que le service n'existe pas encore.
+  const PORTES = {
+    rapport: "Ce rapport n'est pas encore disponible. Nous le préparons : prix envisagé 29 €, en paiement unique. Merci, votre intérêt a été compté.",
+    negocier: "Ce calcul n'est pas encore disponible. Nous le préparons, il sera inclus dans le rapport complet (prix envisagé 29 €). Merci, votre intérêt a été compté.",
+  };
+  document.querySelectorAll("[data-porte]").forEach((b) => b.addEventListener("click", () => {
+    compter(`porte-${b.dataset.porte}`);
+    if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<p class="porte-reponse">${PORTES[b.dataset.porte]}</p>`);
+  }));
+  const resultatCompte = {};
   function continuer(o) {
+    compter(`continuer-${objectif}-vers-${o}`);
     const avant = new Set(SECTIONS[objectif].filter((id) => !$(id).hidden));
     if ((o === "retraite" || o === "parcours") && !modeRetraite) choisirModeRetraite("pdf", false);
     choisirObjectif(o, false);
