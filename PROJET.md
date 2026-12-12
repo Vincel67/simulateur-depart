@@ -82,7 +82,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [ ] Frise : indemnité supposée exonérée d'impôt et de cotisations (hypothèse) ; à affiner avec le solde de tout compte.
 - [x] Nouvelle interface (site/nouveau.html, 12/12/2026) : accueil avec 4 objectifs (indemnité, chômage, retraite, tout le parcours), page unique à révélation progressive, barre de repères collante avec coches, résumé en phrase + 3 chiffres clés + curseur « et si la notification avait lieu le… », « Comment est-ce calculé ? » sous chaque résultat, épargne mise en avant, comparaison compacte. Vouvoiement des utilisateurs (moteur compris).
 - [x] Corrections d'ergonomie (12/12/2026) : salaire saisi une fois (12 mois et net déduits, modifiables sur place), moyenne des 25 meilleures années affichée comme calcul, date testée au curseur distincte de la date saisie (↺ revenir), âge de retraite choisi dans le tableau, libellé « Indemnité + négocié », définitions des termes techniques, questions de convention reformulées en « vous » à l'affichage, lignes de retraite identiques au-delà du taux plein masquées.
-- [ ] Valider la nouvelle interface sur iPhone et iPad, puis la mettre à la place de index.html (l'ancienne page tutoie encore).
+- [x] Nouvelle interface devenue la page principale (site/index.html, 12/12/2026) ; nouveau.html redirige vers elle. L'ancienne page (tutoiement) est supprimée.
 - [ ] Solde de tout compte complet (congés payés, prorata 13e mois, net).
 - [ ] V2 : couple, impôt du foyer.
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
@@ -159,3 +159,7 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 - Page : tuile « Remplir avec mon bulletin de salaire (PDF) » dans le contrat ; valeurs reportées dans les champs avec un récapitulatif à vérifier ; indice « D'après votre bulletin : … » dans les questions de convention.
 - Testé sur un bulletin réel (dossier privé, jamais dans le dépôt) et deux bulletins fictifs de mises en page différentes. Photos et scans (OCR) : plus tard. D'autres logiciels de paie restent à tester avec des bulletins de bêta-testeurs.
 - Graphe : nommer les mois vides entre la fin du contrat et le début du chômage (différés congés payés et spécifique, délai d'attente de 7 jours) : zone hachurée « Différé avant indemnisation » avec infobulle détaillant les jours, et repère distinct pour le chômage non indemnisé (après la fin des droits). Fine-tuning à faire avec la refonte du graphe ; ne pas faire avant.
+
+## Planning révisé (12/12/2026)
+
+1. Page principale remplacée (fait). 2. Nom du site. 3. Refonte du look and feel (point critique du propriétaire) : 2 ou 3 directions visuelles en maquettes, choix, puis application au site entier ; inclut le graphe (lisibilité iPhone, différé nommé). 4. FAQ. 5. Mesure d'audience sans cookie et tests d'intention. 6. Paramètres 2027 et réforme des indemnités. 7. Contrôle à la main de 5 à 10 conventions. 8. Pages légales, juriste, dépôt public ou privé. 9. Bêta privée, corrections, lancement.
