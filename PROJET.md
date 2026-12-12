@@ -147,3 +147,7 @@ Décisions : lancement 100 % gratuit et anonyme, mesure d'audience sans cookie e
 - Tableau de bord « Votre budget jusqu'à la retraite » : phrase, trois chiffres clés, graphe des revenus, épargne (champs et courbe), curseur de date. En tête sur téléphone (barre de rappel en bas d'écran quand il n'est plus visible), colonne fixe à droite sur ordinateur (≥ 1000 px). Graphe fantôme et phrase d'invitation tant que la saisie est incomplète.
 - Emplacement réservé aux futures offres (#offres).
 - Suite : import du bulletin de salaire PDF (lu sur l'appareil, valeurs à confirmer), puis FAQ.
+
+## À reprendre : graphe du budget (retour du 12/12/2026)
+
+- Le graphe des revenus est très peu lisible sur iPhone (barres fines, échelle, miniature de 46 px). Décision : le garder tel quel pour l'instant et le refaire plus tard. Vérifications iPad et Mac à faire par le propriétaire.
