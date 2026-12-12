@@ -33,13 +33,16 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 - 12/12/2026 : test décisif réussi, les règles officielles tournent dans le navigateur (62 ms, 240 Ko compressé).
 - 12/12/2026 : socle en place ; page de test de l'indemnité légale ; cas 1, 2, 3 et 15 automatisés.
 - 12/12/2026 : indemnité conventionnelle pour 47 conventions, par questions successives tirées des règles officielles (aucun code propre à une convention). Cas 4 (métallurgie, 33 605 €) et 5 (Syntec, 12 000 €) validés à la main.
+- 12/12/2026 : préavis de licenciement branché. Âge, ancienneté et catégorie déjà donnée sont déduits automatiquement (tranches lues dans les libellés des questions). Date de naissance ajoutée. 13 cas automatisés.
 
 ## À faire
 
 - [x] Activer GitHub Pages (Settings > Pages > Source : GitHub Actions) — fait le 12/12/2026.
 - [x] Brancher les conventions collectives (indemnité de licenciement).
 - [ ] Contrôler les 26 autres conventions du top 30 (3 cas chacune), puis les petites (1 cas).
-- [ ] Préavis, rupture conventionnelle, faute grave, CSP.
+- [x] Préavis de licenciement (légal et conventionnel), fin de contrat calculée, indemnité compensatrice.
+- [ ] Rupture conventionnelle, faute grave, inaptitude non professionnelle, CSP.
+- [ ] Temps de réponse : 0,3 à 0,5 s par question sur ordinateur ; à surveiller sur iPad.
 - [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
 - [ ] Choisir le nom du site et le nom de domaine.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.

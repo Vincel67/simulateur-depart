@@ -35,7 +35,7 @@
 </head>
 <body>
 <main>
-  <h1>Indemnité de licenciement</h1>
+  <h1>Licenciement : préavis et indemnités</h1>
   <p class="note"><b>Version de test.</b> Licenciement pour motif personnel ou inaptitude, CDI à temps plein. Estimation indicative : ni conseil juridique ni conseil financier. Tes saisies restent dans ton navigateur.</p>
 
   <form id="f" class="carte" onsubmit="return false">
@@ -43,12 +43,14 @@
       <select id="idcc"><option value="">Je ne sais pas / aucune (Code du travail)</option></select>
       <span class="aide">Elle figure sur ta fiche de paie. 47 conventions disponibles pour l'instant.</span>
     </label>
+    <label>Date de naissance <input type="date" id="naissance" value="1975-06-15" required>
+      <span class="aide">Sert aux règles qui dépendent de l'âge.</span></label>
     <label>Date d'entrée dans l'entreprise <input type="date" id="entree" value="2015-01-01" required></label>
-    <label>Date de notification du licenciement <input type="date" id="notification" value="2024-11-01" required></label>
-    <label>Date de fin du contrat <input type="date" id="sortie" value="2025-01-01" required>
-      <span class="aide">Fin du préavis, qu'il soit effectué ou non.</span></label>
+    <label>Date de notification du licenciement <input type="date" id="notification" value="2025-01-01" required>
+      <span class="aide">Date de première présentation de la lettre. Le préavis part de là.</span></label>
     <label>Salaire de référence brut mensuel (€) <input type="number" id="salaire" value="3000" min="0" step="any" inputmode="decimal" required>
       <span class="aide">Moyenne des 12 ou des 3 derniers mois, la plus favorable.</span></label>
+    <label class="check"><input type="checkbox" id="dispense"> L'employeur me dispense d'effectuer mon préavis</label>
     <label class="check"><input type="checkbox" id="inap"> Inaptitude d'origine professionnelle (accident du travail ou maladie professionnelle)</label>
   </form>
 
@@ -75,8 +77,9 @@
   function entree() {
     return {
       idcc: $("idcc").value ? Number($("idcc").value) : undefined,
-      entree: $("entree").value, sortie: $("sortie").value, notification: $("notification").value,
-      salaireReference: Number($("salaire").value), inaptitudePro: $("inap").checked,
+      naissance: $("naissance").value, entree: $("entree").value, notification: $("notification").value,
+      salaireReference: Number($("salaire").value),
+      inaptitudePro: $("inap").checked, preavisNonEffectue: $("dispense").checked,
       reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
     };
   }
@@ -88,55 +91,76 @@
 
   function revenirA(i) { reponses = reponses.slice(0, i); calculer(); }
 
-  function afficherQuestion(q) {
+  const frDate = (iso) => iso.split("-").reverse().join("/");
+  const duree = (p) => `${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}`;
+
+  function historique(auto) {
+    let html = "";
+    if (reponses.length) html += `<ol class="faites">${reponses.map((r, i) => `<li>${esc(r.texte)} <b>${esc(r.libelle)}</b><button type="button" onclick="revenirA(${i})">modifier</button></li>`).join("")}</ol>`;
+    if (auto && auto.length) {
+      const vus = new Set();
+      const uniques = auto.filter((a) => { const k = a.texte + a.libelle; if (vus.has(k)) return false; vus.add(k); return true; });
+      html += `<p class="aide" style="margin:8px 0 0">Déduit de tes réponses et de tes dates : ${uniques.map((a) => `${esc(a.texte.replace(/\s*\?\s*$/, ""))} → <b>${esc(a.libelle)}</b>`).join(" ; ")}.</p>`;
+    }
+    return html;
+  }
+
+  function afficherQuestion(r) {
+    const q = r.question;
     const zone = $("questions");
     zone.hidden = false;
-    let html = `<h2>Question de ta convention</h2><div>${esc(q.texte)}</div>`;
+    let html = `<h2>Question de ta convention · ${r.etape}</h2><div>${esc(q.texte)}</div>`;
     if (q.choix.length) {
       html += `<div class="choix">${q.choix.map((c, i) => `<button type="button" data-i="${i}">${esc(c.libelle)}</button>`).join("")}</div>`;
     } else {
       const type = q.type === "date" ? "date" : "number";
       html += `<div class="saisie"><input id="rep" type="${type}" ${type === "number" ? 'inputmode="numeric" min="0"' : ""}><button type="button" class="valider" id="ok">Valider</button></div>`;
     }
-    html += historique();
+    html += historique(r.auto);
     zone.innerHTML = html;
     zone.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {
       const c = q.choix[Number(b.dataset.i)]; repondre(q, c.valeur, c.libelle);
     }));
     const ok = $("ok");
     if (ok) ok.addEventListener("click", () => { const v = $("rep").value; if (v) repondre(q, v, v); });
-    $("resultat").innerHTML = "<span class='aide'>Réponds à la question ci-dessus pour obtenir le montant.</span>";
-  }
-
-  function historique() {
-    if (!reponses.length) return "";
-    return `<ol class="faites">${reponses.map((r, i) => `<li>${esc(r.texte)} <b>${esc(r.libelle)}</b><button type="button" onclick="revenirA(${i})">modifier</button></li>`).join("")}</ol>`;
+    $("resultat").innerHTML = "<span class='aide'>Réponds à la question ci-dessus pour obtenir le résultat.</span>";
   }
 
   function afficherResultat(r) {
     const zone = $("questions");
-    zone.hidden = !reponses.length;
-    zone.innerHTML = reponses.length ? `<h2>Tes réponses</h2>${historique()}` : "";
-    const out = $("resultat");
-    if (r.statut === "non-due") { out.innerHTML = `<b>Pas d'indemnité de licenciement.</b> ${esc(r.motif)}`; return; }
-    let html = `<div>Indemnité de licenciement estimée</div><div class="montant">${eur(r.montant)}</div>`;
-    if (r.conventionnel !== undefined && r.legal !== undefined) {
-      html += `<table>
-        <tr class="${r.retenu === "legal" ? "retenu" : ""}"><td>Indemnité légale</td><td>${eur(r.legal)}</td></tr>
-        <tr class="${r.retenu !== "legal" ? "retenu" : ""}"><td>Indemnité conventionnelle</td><td>${eur(r.conventionnel)}</td></tr>
-      </table><p class="aide">Le montant retenu est le plus favorable des deux.</p>`;
+    const h = historique(r.auto);
+    zone.hidden = !h;
+    zone.innerHTML = h ? `<h2>Tes réponses</h2>${h}` : "";
+    const p = r.preavis, i = r.indemnite;
+    let html = `<h2>Préavis</h2><div><b>${duree(p)}</b> · fin du contrat le <b>${frDate(r.sortie)}</b></div>`;
+    if (p.conventionnel !== undefined && p.legal !== undefined && p.retenu !== "legal")
+      html += `<p class="aide">Durée de la convention, plus favorable que le Code du travail (${String(p.legal).replace(".", ",")} ${p.unite}).</p>`;
+    if (r.compensatrice) html += `<p>Indemnité compensatrice de préavis : <b>${eur(r.compensatrice)}</b> brut (estimation).</p>`;
+    else if ($("dispense").checked === false && !$("inap").checked) html += `<p class="aide">Préavis effectué et payé normalement.</p>`;
+
+    html += `<h2 style="margin-top:16px">Indemnité de licenciement</h2>`;
+    if (i.statut === "non-due") html += `<b>Pas d'indemnité de licenciement.</b> ${esc(i.motif)}`;
+    else {
+      html += `<div class="montant">${eur(i.montant)}</div>`;
+      if (i.conventionnel !== undefined && i.legal !== undefined) {
+        html += `<table>
+          <tr class="${i.retenu === "legal" ? "retenu" : ""}"><td>Indemnité légale</td><td>${eur(i.legal)}</td></tr>
+          <tr class="${i.retenu !== "legal" ? "retenu" : ""}"><td>Indemnité conventionnelle</td><td>${eur(i.conventionnel)}</td></tr>
+        </table><p class="aide">Le montant retenu est le plus favorable des deux.</p>`;
+      }
     }
-    out.innerHTML = html;
+    $("resultat").innerHTML = html;
   }
 
   function calculer() {
     const e = entree();
-    if (!e.entree || !e.sortie || !e.notification || !$("salaire").value) { $("resultat").textContent = "Remplis tous les champs."; return; }
+    if (!e.naissance || !e.entree || !e.notification || !$("salaire").value) { $("resultat").textContent = "Remplis tous les champs."; return; }
     try {
-      const r = Moteur.indemniteLicenciement(e);
-      if (r.statut === "question") afficherQuestion(r.question);
+      const r = Moteur.simulerLicenciement(e);
+      if (r.statut === "question") afficherQuestion(r);
       else afficherResultat(r);
     } catch (err) {
+      console.error(err);
       $("questions").hidden = true;
       $("resultat").textContent = "Calcul impossible avec ces données : vérifie les dates.";
     }
@@ -144,10 +168,10 @@
 
   // Changer de convention efface les réponses ; changer une autre donnée les garde.
   $("idcc").addEventListener("change", () => { reponses = []; calculer(); });
-  for (const id of ["entree", "notification", "sortie", "salaire", "inap"]) {
-    $(id).addEventListener("input", calculer);
+  for (const id of ["naissance", "entree", "notification", "salaire", "inap", "dispense"]) {
     $(id).addEventListener("change", calculer);
   }
+  $("salaire").addEventListener("input", calculer);
   calculer();
 </script>
 </body>
