@@ -88,3 +88,36 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [ ] Janvier 2027 : mettre à jour le diviseur du différé spécifique (plafond de la Sécurité sociale 2027).
 - [ ] Choisir le nom du site et le nom de domaine.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
+
+## Pense-bête (12/12/2026, revues externes)
+
+Décisions :
+- Un seul avertissement, en pied de page. Pas de renvoi vers des sites officiels. On ne traite pas l'inflation (euros d'aujourd'hui, rendement 0 % par défaut).
+- Plus de blocs « Comment est-ce calculé ? » : seules les alertes qui changent la décision (2 au plus par bloc). Les explications générales iront dans une FAQ (aussi utile au référencement), écrite après l'audit.
+- Positionnement à étudier : le budget (« pouvez-vous vous permettre de partir, jusqu'à quand votre épargne tient ») mis en avant, avec un grand graphe en haut qui se remplit au fil de la saisie ; mise en page ordinateur avec le graphe fixe à droite. Après les corrections du moteur.
+
+Audit (branche audit-corrections) — points à trancher :
+- Indemnité : CSG-CRDS sur la part négociée au-delà du minimum ; plafonds d'exonération ; rupture conventionnelle imposable si la retraite est possible.
+- Reprise d'emploi : droits au chômage reportés (non perdus), cumul possible.
+- Affiliation : seul le contrat actuel est compté (emploi précédent ignoré).
+- Salaire journalier de référence : 12 mois / 365 (approximation ; arrêts maladie, primes exceptionnelles).
+- CSG : exonération des petites allocations ; taux réduits sur les pensions modestes.
+- Carrière longue : périodes assimilées retenues, à faire relire.
+- Contrôle de fraîcheur des paramètres : bloquant au-delà de 9 mois.
+- Tests comparés aux simulateurs officiels (pas seulement nos propres calculs).
+- Saisies absurdes (valeurs négatives, montants extrêmes) ; relevé des échanges réseau pour la confidentialité.
+- Dispense de préavis demandée par le salarié (non payée, fin anticipée) : option absente.
+- Surcote en cas de reprise après le taux plein : absente.
+- Dépôt public : copiable ; passer en privé suppose un compte GitHub payant (à décider avant de faire connaître le site).
+
+## Lot A de l'audit (12/12/2026, branche audit-corrections)
+
+- Net de l'indemnité (src/fiscal-rupture.js) : CSG-CRDS 9,7 % sur la part au-delà du minimum légal ou conventionnel, plafonds 2026 (impôt 6 PASS, cotisations 2 PASS, 10 PASS) ; rupture conventionnelle avec retraite possible soumise dès le premier euro (cotisations salariales hors CSG supposées à 13,5 %). Le net alimente le résumé, la frise et l'épargne ; la part imposable entre dans l'impôt du mois de versement.
+- Chômage : salaire de référence plafonné à 4 PASS ; retenues dans l'ordre de l'Unédic avec seuils (32,13 € pour la retraite, 61 € pour la CSG-CRDS) ; allocation arrêtée à 67 ans.
+- Contrôle des saisies dans le moteur (dates, âges 16-75 ans, montants négatifs, notification à plus de 10 ans) : statut « erreur » avec message.
+- 23 cas de référence indépendants (tests/reference-independants.test.js), tous conformes au calcul à la main. 89 tests au total.
+
+Restent ouverts :
+- Réforme 2027 des indemnités (plafond unique de 1 PASS) : à intégrer dès la promulgation de la loi de finances.
+- Syntec cadre au-delà de 36 ans d'ancienneté : plafond de 12 mois cité par certains guides, absent des règles officielles ; à confirmer sur le texte de Légifrance.
+- Chômage : arrêt plus tôt quand tous les trimestres sont acquis à l'âge légal (non modélisé) ; cumul et reliquat en cas de reprise (lot B).

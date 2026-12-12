@@ -163,7 +163,7 @@
     <h1>Votre fin de contrat, chiffrée mois par mois.</h1>
     <p class="sous">Indemnité, chômage, retraite et épargne : sachez ce que vous percevrez et jusqu'à quand, avant de décider.</p>
     <div class="objectifs" role="group" aria-label="Que souhaitez-vous savoir ?">
-      <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Tout mon parcours, jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Environ 5 minutes.</span></button>
+      <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Tout mon parcours, jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Quelques minutes, un peu plus avec la convention collective.</span></button>
       <button type="button" class="objectif" data-objectif="indemnite"><span class="ico">€</span><b>Mon indemnité</b><span>Préavis et indemnité de départ. 1 minute.</span></button>
       <button type="button" class="objectif" data-objectif="chomage"><span class="ico">↻</span><b>Mon chômage</b><span>Montant, début et durée de vos droits.</span></button>
       <button type="button" class="objectif" data-objectif="retraite"><span class="ico">◷</span><b>Ma retraite</b><span>Âge de départ et pension estimée.</span></button>
@@ -229,7 +229,7 @@
       <details>
         <summary>Préavis, congés et somme négociée</summary>
         <div class="grille" style="padding-bottom:8px">
-          <label class="case"><input type="checkbox" id="dispense"> <span>Je suis dispensé de préavis<br><span class="petit">Il vous est alors payé, et votre contrat s'arrête plus tôt pour le chômage.</span></span></label>
+          <label class="case"><input type="checkbox" id="dispense"> <span>Je suis dispensé de préavis<br><span class="petit">À l'initiative de l'employeur : le préavis vous est payé et la date de fin du contrat ne change pas.</span></span></label>
           <label>Jours de congés et de CET restants au départ <input type="number" id="conges" min="0" step="any" inputmode="decimal" value="0">
             <span class="petit">Payés avec le solde de tout compte ; ils retardent le début du chômage.</span></label>
           <label>Somme négociée en plus du minimum (€) <input type="number" id="supplement" min="0" step="any" inputmode="decimal" value="0">
@@ -339,7 +339,7 @@
   </div>
 
   <footer>
-    <p><b>Simulation indicative.</b> Elle applique les règles officielles mais ne remplace pas l'avis d'un avocat, de France Travail ou de votre caisse de retraite. Montants nets estimés, en euros d'aujourd'hui, sans inflation.</p>
+    <p><b>Simulation indicative, sans valeur juridique, à faire confirmer avant toute décision.</b> Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
     <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
     <p>Vos données ne sont ni envoyées ni conservées : tout est calculé sur votre appareil.</p>
   </footer>
@@ -537,6 +537,16 @@
     };
   }
 
+  // ---------- Alertes ----------
+  // Seules les alertes qui changent la décision de l'utilisateur sont affichées (deux au plus par bloc) ;
+  // les explications générales iront dans la FAQ.
+  const ALERTES_RETENUES = [/ne fixe pas de préavis/, /n'est pas payée/, /plafonnée à \d+ jours pour une rupture conventionnelle/,
+    /CSP n'est prolongé que/, /durée cotisée requise n'est pas atteinte/, /trimestres cotisés supposés égaux/, /soumise à cotisations dès le premier euro/, /arrêtée à 67 ans/];
+  function alertes(notes) {
+    const a = (notes || []).filter((n) => ALERTES_RETENUES.some((re) => re.test(n))).slice(0, 2);
+    return a.length ? `<div style="margin-top:12px">${a.map((n) => `<p class="petit" style="margin:0 0 6px"><span class="pastille faible">À savoir</span> ${esc(n)}</p>`).join("")}</div>` : "";
+  }
+
   // ---------- Calcul et affichage ----------
   const contratComplet = () => $("naissance").value && $("entree").value && Number($("salaire").value) > 0 && $("entree").value > $("naissance").value;
   let dernier = null;
@@ -553,7 +563,8 @@
     }
     dernier = r;
     const resultat = r && r.statut === "resultat";
-    if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
+    if (r && r.statut === "erreur") { $("questions").innerHTML = ""; $("resultatDepart").innerHTML = `<p style="margin-top:14px"><span class="pastille alerte">À corriger</span> ${esc(r.message)}</p>`; }
+    else if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
     else $("questions").innerHTML = reponses.length ? `<div class="petit" style="margin-top:14px">Vos réponses sur la convention :</div>${listeReponses()}` : "";
     for (const s of ["sSynthese", "sChomage", "sRetraite", "sRevenus"]) montrer(s, resultat);
     if (resultat) {
@@ -591,10 +602,13 @@
       if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${eur(i.conventionnel)}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
     } else h += `<tr class="retenu"><td>Indemnité</td><td>aucune</td></tr>`;
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;
+    const n = r.indemniteNette;
+    if (n && n.brut && n.net !== n.brut) h += `<tr class="retenu"><td>Net estimé, après CSG-CRDS${n.cotisations ? " et cotisations" : ""}</td><td>${eur(n.net)}</td></tr>`;
+    if (n && n.imposable) h += `<tr><td class="petit">dont imposable</td><td class="petit">${eur(n.imposable)}</td></tr>`;
     h += `</table>`;
     if (i && i.statut === "non-due") h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
     if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
-    if (r.notes.length) h += `<details><summary>Comment est-ce calculé ?</summary><ul class="notes petit">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+    h += alertes(r.notes);
     $("resultatDepart").innerHTML = h;
   }
 
@@ -608,15 +622,7 @@
     const defChomage = (n) => esc(n).replace(/\bARE\b/, `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi : l'allocation chômage versée par France Travail.">ARE</span>`).replace(/\bASP\b/, `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle : versée pendant le contrat de sécurisation professionnelle (CSP), après un licenciement économique.">ASP</span>`);
     for (const p of c.periodes) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
     h += `<tr class="retenu"><td>Total</td><td>${e0(c.totalNet)}</td></tr></table>`;
-    const d = c.differes, det = [];
-    if (d.specifique) det.push(`${d.specifique} jours au titre des indemnités au-delà du minimum légal`);
-    if (d.conges) det.push(`${d.conges} jours pour les congés payés`);
-    if (d.attente) det.push(`${d.attente} jours de délai d'attente`);
-    h += `<details><summary>Comment est-ce calculé ?</summary><div class="petit">`;
-    if (det.length) h += `<p>Avant le premier versement (<span class="def" tabindex="0" data-def="Délai pendant lequel France Travail ne verse rien, parce que vous avez reçu des sommes à la fin du contrat.">différé</span>) : ${det.join(", ")}.</p>`;
-    h += `<p>Salaire journalier de référence ${eur(c.sjr)} ; allocation ${eur(c.allocationJournaliere)} brut par jour, nette de CSG, CRDS et cotisation retraite.</p>`;
-    if (c.notes.length) h += `<ul class="notes">${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
-    $("resultatChomage").innerHTML = h + `</div></details>`;
+    $("resultatChomage").innerHTML = h + alertes(c.notes);
   }
 
   function afficherRetraite(r) {
@@ -638,9 +644,7 @@
     h += `</table>`;
     if (masquees) h += `<p class="petit" style="margin-top:8px">Au-delà, le montant n'augmente que si vous continuez à travailler.</p>`;
     const st = t.situation;
-    h += `<details><summary>Comment est-ce calculé ?</summary><div class="petit"><p>Au 31 décembre dernier : ${st.trimestres} trimestres (dont ${st.cotises} travaillés), ${Math.round(st.points).toLocaleString("fr-FR")} points Agirc-Arrco, salaire annuel moyen ${e0(st.sam)} sur ${st.anneesSam} années. Trimestres requis pour votre génération : ${t.generation.trimestres}.</p>`;
-    if (t.notes.length) h += `<ul class="notes">${t.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
-    $("resultatRetraite").innerHTML = h + `</div></details>`;
+    $("resultatRetraite").innerHTML = h + alertes(t.notes);
     $("resultatRetraite").querySelectorAll("tr[data-age]").forEach((tr) => tr.addEventListener("click", (ev) => {
       if (ev.target.closest(".def")) return;
       ageChoisi = JSON.parse(tr.dataset.age); calculer();
@@ -672,8 +676,8 @@
     const notif = dateEssai || $("notification").value;
     const mot = r.motif === "rupture-conventionnelle" ? "Avec une rupture au" : r.motif === "demission" ? "Avec une démission remise le" : "Avec une notification le";
     let ph = `${mot} <b>${dateLongue(notif)}</b>, votre contrat prend fin le <b>${dateLongue(r.finContrat)}</b>.`;
-    const montantIndemnite = (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
-    if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, de" : "une indemnité de"} <b>${e0(montantIndemnite)}</b>`;
+    const montantIndemnite = r.indemniteNette ? r.indemniteNette.net : (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
+    if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, d'environ" : "une indemnité d'environ"} <b>${e0(montantIndemnite)} net</b>`;
     if (c && c.statut === "indemnise") ph += `${montantIndemnite ? ", puis" : " Vous percevez"} environ <b>${e0(c.periodes[0].mensuelNet)} net par mois</b> de chômage jusqu'au <b>${dateLongue(c.fin)}</b>.`;
     else if (montantIndemnite) ph += ", sans allocation chômage.";
     if (d && d.pension) {
@@ -685,7 +689,7 @@
     if (f && f.capital) ph += f.capital.epuisement ? ` Votre épargne s'épuise en <b>${moisAn(f.capital.epuisement)}</b>.` : ` Votre épargne tient jusqu'à l'horizon choisi.`;
     $("phrase").innerHTML = ph;
     const kpi = (titre, val, sous) => `<div class="kpi"><small>${titre}</small><strong>${val}</strong><em>${sous}</em></div>`;
-    let k = kpi(r.supplement ? "Indemnité + négocié" : "Indemnité", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? "versée à la fin" : "non due");
+    let k = kpi(r.supplement ? "Indemnité + négocié" : "Indemnité", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? "net, à la fin" : "non due");
     k += c && c.statut === "indemnise" ? kpi("Chômage", e0(c.periodes[0].mensuelNet), `par mois, ${Math.round(c.duree / 30.42)} mois`) : kpi("Chômage", "–", "pas de droits");
     k += d && d.pension ? kpi("Retraite", e0(d.pension), `par mois, à ${d.age} ans`) : `<a href="#sRetraite" class="kpi" style="text-decoration:none;color:inherit"><small>Retraite</small><strong>…</strong><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer ↓" : "voir le parcours"}</em></a>`;
     $("kpis").innerHTML = k;
@@ -764,7 +768,6 @@
     const c = f.chiffres, k = f.capital;
     let h = `<table><tr><td>Mois sans aucun revenu${d ? " avant la retraite" : ""}</td><td><b>${c.moisSansRevenu}</b></td></tr>`;
     h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${e0(c.totalJusquARetraite)}</td></tr><tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${e0(c.revenuMensuelMoyen)}</td></tr></table>`;
-    if (c.impotEstime) h += `<p class="petit" style="margin-top:8px">Impôt estimé avec la grille « personne seule » : sans doute surestimé pour un couple ou un parent.</p>`;
     $("chiffres").innerHTML = h;
     let hc = "";
     if (k) {
@@ -794,7 +797,7 @@
         const L = [
           ["Notification", (s) => court(s.notification)],
           ["Fin du contrat", (s) => court(s.simulation.finContrat)],
-          [entree().supplementNegocie ? "Indemnité + négocié" : "Indemnité", (s) => k((s.simulation.indemnite && s.simulation.indemnite.statut === "resultat" ? s.simulation.indemnite.montant : 0) + (s.simulation.supplement || 0))],
+          [entree().supplementNegocie ? "Indemnité + négocié" : "Indemnité", (s) => k(s.simulation.indemniteNette ? s.simulation.indemniteNette.net : 0)],
           ["Mois sans revenu", (s) => s.frise.chiffres.moisSansRevenu],
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
@@ -839,6 +842,8 @@
   new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
   adapterMotif(); adapterRetraite(); majAnnuel(); majNet();
+  // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
+  if (/^#s[A-Z]/.test(location.hash)) { choisirObjectif("parcours", false); history.replaceState(null, "", location.pathname); }
 </script>
 </body>
 </html>
