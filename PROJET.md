@@ -35,7 +35,7 @@ Priorités : 1) apprendre à construire un vrai site avec Claude ; 2) estimation
 
 ## À faire
 
-- [ ] Activer GitHub Pages (Settings > Pages > Source : GitHub Actions) — propriétaire du dépôt.
+- [x] Activer GitHub Pages (Settings > Pages > Source : GitHub Actions) — fait le 12/12/2026.
 - [ ] Brancher les conventions collectives (questions supplémentaires par convention, ex. catégorie et âge en métallurgie).
 - [ ] Préavis, rupture conventionnelle, faute grave, CSP.
 - [ ] Chômage (ARE, différés), puis retraite, puis trajectoire du capital.
