@@ -50,7 +50,8 @@
   .confiance li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-right: 6px; }
 
   /* Repères */
-  nav.reperes { position: sticky; top: 0; z-index: 10; background: rgba(245,246,243,.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); margin: 0 -18px; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid transparent; }
+  .haut-collant { position: sticky; top: 0; z-index: 10; background: rgba(245,246,243,.9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); margin: 0 -18px; }
+  nav.reperes { padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid transparent; }
   nav.reperes.colle { border-bottom-color: var(--trait); }
   nav.reperes::-webkit-scrollbar { display: none; }
   nav.reperes a { flex: none; text-decoration: none; color: var(--encre); font-size: 14px; font-weight: 500; padding: 7px 13px; border-radius: 99px; background: var(--carte); border: 1px solid var(--trait); white-space: nowrap; }
@@ -58,7 +59,7 @@
   nav.reperes a.inactif { color: #a3afa8; pointer-events: none; }
 
   /* Sections */
-  section.bloc { background: var(--carte); border-radius: 22px; box-shadow: var(--ombre); padding: 22px 20px; margin-top: 16px; animation: apparait .35s ease both; }
+  section.bloc, aside.bloc { background: var(--carte); border-radius: 22px; box-shadow: var(--ombre); padding: 22px 20px; margin-top: 16px; animation: apparait .35s ease both; }
   @keyframes apparait { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .etape { font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
   .grille { display: grid; gap: 14px; }
@@ -108,8 +109,12 @@
   .bandeau-bas .curseur { margin-top: 0; border-top: 0; }
   .tableau .corps { padding: 18px 20px 20px; }
   .budget-vide { color: #c9d6cf; }
-  #barreBudget { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; background: var(--encre); color: #fff; border: 0; border-radius: 14px; padding: 12px 16px; font: inherit; font-size: 14.5px; text-align: left; box-shadow: 0 8px 24px rgba(16,26,21,.25); cursor: pointer; }
-  #barreBudget b { color: #8fd1b0; }
+  #miniBudget { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); background: #fff; color: var(--encre); padding: 6px 18px; font: inherit; font-size: 13px; line-height: 1.3; text-align: left; cursor: pointer; }
+  #miniBudget[hidden] { display: none; }
+  #miniBudget svg { flex: none; width: 44%; height: 46px; }
+  #miniBudget b { color: var(--accent); }
+  #choix { margin-bottom: 8px; }
+  #choix .objectifs { margin-top: 18px; }
   @media (min-width: 1000px) {
     .page { max-width: 1180px; }
     .mise-en-page { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; align-items: start; }
@@ -119,7 +124,7 @@
     .colonne-budget .phrase { font-size: 15.5px; margin-bottom: 14px; }
     .colonne-budget .kpi strong { font-size: 21px; }
     .colonne-budget .bandeau { padding: 18px 20px; }
-    #barreBudget { display: none; }
+    #miniBudget { display: none !important; }
   }
   .phrase { font-size: clamp(18px, 4.6vw, 21px); line-height: 1.45; letter-spacing: -.005em; margin: 6px 0 18px; }
   .phrase b { color: #fff; font-weight: 650; }
@@ -180,21 +185,10 @@
   <section class="accueil" id="accueil">
     <h1>Pouvez-vous vous permettre de partir&nbsp;?</h1>
     <p class="sous">Indemnité, chômage, retraite et épargne, mois par mois jusqu'à la retraite : sachez quand partir et jusqu'à quand votre argent tient, avant de signer.</p>
-    <div class="objectifs" role="group" aria-label="Que souhaitez-vous savoir ?">
-      <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Mon budget jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Quelques minutes, un peu plus avec la convention collective.</span></button>
-      <button type="button" class="objectif" data-objectif="indemnite"><span class="ico">€</span><b>Mon indemnité</b><span>Préavis et indemnité de départ. 1 minute.</span></button>
-      <button type="button" class="objectif" data-objectif="chomage"><span class="ico">↻</span><b>Mon chômage</b><span>Montant, début et durée de vos droits.</span></button>
-      <button type="button" class="objectif" data-objectif="retraite"><span class="ico">◷</span><b>Ma retraite</b><span>Âge de départ et pension estimée.</span></button>
-    </div>
-    <ul class="confiance">
-      <li>Règles officielles du Code du travail numérique</li>
-      <li id="confDate">Paramètres vérifiés</li>
-      <li>Vos données restent sur votre appareil</li>
-      <li>Gratuit, sans inscription</li>
-    </ul>
   </section>
 
-  <div id="parcours" hidden>
+  <div id="parcours">
+    <div class="haut-collant" id="hautCollant" hidden>
     <nav class="reperes" id="reperes" aria-label="Sections">
       <a href="#sBudget" data-s="sBudget">Budget</a>
       <a href="#sContrat" data-s="sContrat">Contrat</a>
@@ -203,6 +197,8 @@
       <a href="#sRetraite" data-s="sRetraite">Retraite</a>
       <a href="#sRevenus" data-s="sRevenus">Détail</a>
     </nav>
+    <button type="button" id="miniBudget" hidden aria-label="Revenir au budget"><svg id="miniGraph" aria-hidden="true"></svg><span id="miniTexte"></span></button>
+    </div>
 
     <div class="mise-en-page">
     <!-- Tableau de bord : le budget, en tête sur téléphone, fixe à droite sur ordinateur -->
@@ -238,8 +234,23 @@
       </div>
     </aside>
     <div class="colonne-saisie">
+    <div id="choix">
+      <div class="objectifs" role="group" aria-label="Que souhaitez-vous savoir ?">
+        <button type="button" class="objectif vedette" data-objectif="parcours"><span class="ico">◐</span><b>Mon budget jusqu'à la retraite</b><span>Indemnité, chômage, retraite et combien de temps votre épargne tient. Quelques minutes, un peu plus avec la convention collective.</span></button>
+        <button type="button" class="objectif" data-objectif="indemnite"><span class="ico">€</span><b>Mon indemnité</b><span>Préavis et indemnité de départ. 1 minute.</span></button>
+        <button type="button" class="objectif" data-objectif="chomage"><span class="ico">↻</span><b>Mon chômage</b><span>Montant, début et durée de vos droits.</span></button>
+        <button type="button" class="objectif" data-objectif="retraite"><span class="ico">◷</span><b>Ma retraite</b><span>Âge de départ et pension estimée.</span></button>
+      </div>
+      <ul class="confiance">
+        <li>Règles officielles du Code du travail numérique</li>
+        <li id="confDate">Paramètres vérifiés</li>
+        <li>Vos données restent sur votre appareil</li>
+        <li>Gratuit, sans inscription</li>
+      </ul>
+    </div>
+    <p id="objectifChoisi" class="petit" hidden style="margin:0 0 4px"></p>
     <!-- 1. Contrat -->
-    <section class="bloc" id="sContrat">
+    <section class="bloc" id="sContrat" hidden>
       <div class="etape">Étape 1</div>
       <h2>Votre contrat</h2>
       <p class="petit">Contrat à durée indéterminée, à temps plein, dans le secteur privé.</p>
@@ -372,7 +383,6 @@
     </div>
   </div>
 
-  <button type="button" id="barreBudget" hidden></button>
   <footer>
     <p><b>Simulation indicative, sans valeur juridique, à faire confirmer avant toute décision.</b> Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
     <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
@@ -409,10 +419,15 @@
   function choisirObjectif(o, defiler = true) {
     objectif = o;
     document.querySelectorAll(".objectif").forEach((b) => b.classList.toggle("actif", b.dataset.objectif === o));
-    $("parcours").hidden = false;
+    $("hautCollant").hidden = false;
+    $("choix").hidden = true;
+    const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
+    $("objectifChoisi").innerHTML = `Objectif : <b>${libelles[o]}</b> <button type="button" class="lien" id="changerObjectif">changer</button>`;
+    $("objectifChoisi").hidden = false;
+    $("changerObjectif").onclick = () => { $("choix").hidden = false; $("objectifChoisi").hidden = true; };
     if (o === "retraite" && !modeRetraite) choisirModeRetraite("pdf", false);
     calculer();
-    if (defiler) setTimeout(() => $("sContrat").scrollIntoView({ behavior: "smooth" }), 60);
+    if (defiler) setTimeout(() => $("sBudget").scrollIntoView({ behavior: "smooth" }), 60);
   }
   document.querySelectorAll(".objectif").forEach((b) => b.addEventListener("click", () => choisirObjectif(b.dataset.objectif)));
 
@@ -590,7 +605,8 @@
   function montrer(id, oui) { $(id).hidden = !(oui && SECTIONS[objectif].includes(id)); }
 
   function calculer() {
-    if (!objectif) return;
+    if (!objectif) { budgetVide("Choisissez ci-dessous ce que vous voulez savoir : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."); return; }
+    montrer("sContrat", true);
     majAnnuel();
     const ok = contratComplet();
     // Emplois antérieurs : utile seulement si l'ancienneté est courte.
@@ -807,41 +823,45 @@
     $("ligLisser").hidden = !$("lisser").checked;
     tableAnnees(f); comparer();
   }
-  // Barre de rappel en bas d'écran (téléphone), quand le tableau de bord n'est pas visible.
+  // Miniature collée en haut (téléphone) quand le tableau de bord n'est plus visible : se remplit en direct.
   let budgetVisible = true;
   function majBarre(resultat) {
-    const b = $("barreBudget"), f = derniereFrise && derniereFrise.frise;
-    if (!resultat || !f || budgetVisible) { b.hidden = true; return; }
+    const m = $("miniBudget"), f = derniereFrise && derniereFrise.frise;
+    if (!resultat || !f || budgetVisible || window.innerWidth >= 1000) { m.hidden = true; return; }
+    m.hidden = false;
+    dessinerRevenus($("miniGraph"), f, 46, true);
     const k = f.capital;
-    b.innerHTML = k ? (k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b> · voir le budget ↑` : `Votre épargne <b>tient</b> jusqu'à l'horizon · voir le budget ↑`)
-      : `<b>${f.chiffres.moisSansRevenu}</b> mois sans revenu avant la retraite · voir le budget ↑`;
-    b.hidden = false;
+    $("miniTexte").innerHTML = k ? (k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>` : `Épargne : <b>elle tient</b>`)
+      : `<b>${f.chiffres.moisSansRevenu}</b> mois sans revenu avant la retraite`;
   }
-  $("barreBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
-  new IntersectionObserver(([e]) => { budgetVisible = e.isIntersecting; majBarre(!!derniereFrise); }, { threshold: 0.05 }).observe($("sBudget"));
-  function graphRevenus(f) {
-    const svg = $("graphRevenus"), W = svg.clientWidth || 640, H = 200, g = 30, b = 20;
+  $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
+  new IntersectionObserver(([e]) => { budgetVisible = e.isIntersecting; majBarre(!!derniereFrise); }, { threshold: 0.02 }).observe($("sBudget"));
+  function graphRevenus(f) { dessinerRevenus($("graphRevenus"), f, 200, false); }
+  // Graphe des revenus ; « compact » : barres seules, pour la miniature collée en haut sur téléphone.
+  function dessinerRevenus(svg, f, H, compact) {
+    const W = svg.clientWidth || 640, g = compact ? 0 : 30, b = compact ? 0 : 20, haut = compact ? 2 : 14;
     const cles = ["salaire", "solde", "chomage", "reprise", "retraite", "indemnite"];
     const hors = (l) => cles.reduce((s, k) => s + (k === "indemnite" ? 0 : l[k]), 0);
     const max = Math.max(1, ...f.mois.map(hors)), n = f.mois.length, bw = (W - g) / n;
     let h = "", reperes = [];
-    for (const t of [0, .5, 1]) { const y = H - b - (H - b - 14) * t; h += `<line x1="${g}" x2="${W}" y1="${y}" y2="${y}" stroke="#e8ece9"/><text x="0" y="${y + 4}" font-size="10" fill="#7b8a83">${(Math.round(max * t / 100) / 10).toLocaleString("fr-FR")}k</text>`; }
+    if (!compact) for (const t of [0, .5, 1]) { const y = H - b - (H - b - haut) * t; h += `<line x1="${g}" x2="${W}" y1="${y}" y2="${y}" stroke="#e8ece9"/><text x="0" y="${y + 4}" font-size="10" fill="#7b8a83">${(Math.round(max * t / 100) / 10).toLocaleString("fr-FR")}k</text>`; }
     f.mois.forEach((l, i) => {
       let y = H - b;
       for (const k of cles) {
         if (!l[k]) continue;
         let v = l[k];
         if (k === "indemnite") { v = Math.max(0, Math.min(v, max - hors(l))); if (v < l[k]) reperes.push([i, l[k]]); }
-        const hh = (H - b - 14) * v / max; y -= hh;
+        const hh = (H - b - haut) * v / max; y -= hh;
         h += `<rect x="${g + i * bw}" y="${y}" width="${Math.max(bw - .4, .6)}" height="${hh}" fill="${COULEURS[k]}"><title>${moisCourt(l.debut)} · ${NOMS[k]} : ${eur(l[k])}</title></rect>`;
       }
-      if (l.debut.endsWith("-01-01")) h += `<text x="${g + i * bw}" y="${H - 5}" font-size="10" fill="#7b8a83">${l.debut.slice(0, 4)}</text>`;
+      if (!compact && l.debut.endsWith("-01-01")) h += `<text x="${g + i * bw}" y="${H - 5}" font-size="10" fill="#7b8a83">${l.debut.slice(0, 4)}</text>`;
     });
     const [rep] = reperes.sort((a, c) => c[1] - a[1]);
-    if (rep) { const x = g + rep[0] * bw; h += `<line x1="${x}" x2="${x}" y1="14" y2="${H - b}" stroke="${COULEURS.indemnite}" stroke-dasharray="3 3"/><text x="${Math.min(x + 3, W - 130)}" y="10" font-size="11" font-weight="600" fill="${COULEURS.indemnite}">Indemnité ${e0(rep[1])}</text>`; }
+    if (rep && !compact) { const x = g + rep[0] * bw; h += `<line x1="${x}" x2="${x}" y1="14" y2="${H - b}" stroke="${COULEURS.indemnite}" stroke-dasharray="3 3"/><text x="${Math.min(x + 3, W - 130)}" y="10" font-size="11" font-weight="600" fill="${COULEURS.indemnite}">Indemnité ${e0(rep[1])}</text>`; }
     if (f.depart) { const i = f.mois.findIndex((l) => l.debut >= f.depart); if (i >= 0) h += `<line x1="${g + i * bw}" x2="${g + i * bw}" y1="14" y2="${H - b}" stroke="#101a15" stroke-dasharray="2 3"/>`; }
-    else h += `<text x="${W - 4}" y="12" font-size="11" text-anchor="end" fill="#7b8a83">Retraite : ajoutez-la plus bas ↓</text>`;
+    else if (!compact) h += `<text x="${W - 4}" y="12" font-size="11" text-anchor="end" fill="#7b8a83">Retraite : ajoutez-la plus bas ↓</text>`;
     svg.innerHTML = h;
+    if (compact) return;
     $("legende").innerHTML = cles.filter((k) => f.mois.some((l) => l[k] > 0)).map((k) => `<span><i style="background:${COULEURS[k]}"></i>${NOMS[k]}</span>`).join("") + `<span>${f.chiffres.avantImpot ? "Montants nets, avant impôt" : "Montants nets, après impôt"}</span>`;
   }
   function graphCapital(f) {
@@ -932,10 +952,10 @@
     plusTard();
   });
   $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "fichierPdf") plusTard(); });
-  const nav = $("reperes");
-  new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
+  const nav = $("hautCollant");
+  new IntersectionObserver(([e]) => $("reperes").classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1] }).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
-  adapterMotif(); adapterRetraite(); majAnnuel(); majNet();
+  adapterMotif(); adapterRetraite(); majAnnuel(); majNet(); calculer();
   // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
   if (/^#s[A-Z]/.test(location.hash)) { choisirObjectif("parcours", false); history.replaceState(null, "", location.pathname); }
 </script>
