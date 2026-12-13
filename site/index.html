@@ -362,7 +362,18 @@
     <section class="bloc" id="sContrat" hidden>
       <p class="etape">Étape 1</p>
       <h2>Votre contrat</h2>
-      <p class="intro">CDI dans le secteur privé, à temps plein ou à temps partiel.</p>
+      <p class="intro">Secteur privé, CDI ou CDD, à temps plein ou à temps partiel.</p>
+      <div class="grille deux" style="margin-top:20px">
+        <label>Type de contrat <select id="typeContrat"><option value="cdi">CDI</option><option value="cdd">CDD</option></select></label>
+      </div>
+      <div class="grille" id="blocCdd" hidden style="margin-top:16px">
+        <div class="grille deux">
+          <label>Nature du CDD <select id="cddType"></select></label>
+          <label>Date de fin prévue au contrat <input type="date" id="cddTerme"></label>
+        </div>
+        <label><span>Total des salaires bruts perçus pendant le CDD (€) <span class="petit">· facultatif</span></span><input type="number" id="cddTotal" min="0" step="any" inputmode="decimal">
+          <span class="petit">La somme des salaires bruts de vos bulletins. Vide : estimée à partir du salaire mensuel et de la durée du contrat.</span></label>
+      </div>
       <label class="tuile" for="fichierBulletin" style="margin-top:22px"><span class="ico">⇪</span><span><b>Remplir avec mon bulletin de salaire (PDF)</b><span>Le plus récent, idéalement celui de décembre. Confidentialité totale : il n'est transmis ni à ce site ni à un tiers.</span></span></label>
       <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
       <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
@@ -414,11 +425,15 @@
       <h2>Votre départ</h2>
       <div class="grille" style="margin-top:22px">
         <label>Motif <select id="motif"></select></label>
+        <div class="grille deux" id="blocCddDepart" hidden>
+          <label>À la fin, l'employeur vous propose un CDI <select id="cddCdi"><option value="">Non</option><option value="accepte">Oui, je l'accepte</option><option value="refuse">Oui, je le refuse</option></select></label>
+          <label id="ligRefus2" class="consent" hidden><span><input type="checkbox" id="cddRefus2"> C'est mon deuxième refus de CDI après un CDD en 12 mois</span></label>
+        </div>
         <label data-requis><span id="libNotif">Date de notification</span> <input type="date" id="notification">
           <span class="petit" id="aideNotif">Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.</span></label>
       </div>
       <details>
-        <summary>Préavis, congés et somme négociée</summary>
+        <summary id="titreOptionsDepart">Préavis, congés et somme négociée</summary>
         <div class="grille">
           <label>Préavis
             <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
@@ -605,7 +620,23 @@
   }
   listerConventions();
   $("idccRecherche").addEventListener("input", listerConventions);
-  for (const m of Moteur.MOTIFS) $("motif").add(new Option(m.libelle, m.code));
+  function remplirMotifs() {
+    const cdd = $("typeContrat").value === "cdd";
+    const avant = $("motif").value;
+    $("motif").innerHTML = "";
+    for (const m of cdd ? Moteur.MOTIFS_CDD : Moteur.MOTIFS) $("motif").add(new Option(m.libelle, m.code));
+    if ([...$("motif").options].some((o) => o.value === avant)) $("motif").value = avant;
+    $("blocCdd").hidden = !cdd;
+    $("blocCddDepart").hidden = !cdd;
+    $("dispense").closest("label").hidden = cdd;
+    $("titreOptionsDepart").textContent = cdd ? "Congés et somme négociée" : "Préavis, congés et somme négociée";
+    if (typeof adapterMotif === "function") adapterMotif();
+  }
+  for (const t of Moteur.TYPES_CDD) $("cddType").add(new Option(t.libelle, t.code));
+  remplirMotifs();
+  $("typeContrat").addEventListener("change", () => { reponses = []; remplirMotifs(); });
+  $("cddCdi").addEventListener("change", () => { $("ligRefus2").hidden = $("cddCdi").value !== "refuse"; });
+  $("cddTerme").addEventListener("change", () => { if ($("motif").value === "cdd-terme" && $("cddTerme").value) { $("notification").value = $("cddTerme").value; } });
   $("notification").value = aujourdHui;
 
   // ---------- Objectif choisi à l'accueil ----------
@@ -656,9 +687,11 @@
   // ---------- Motif ----------
   function adapterMotif() {
     const m = $("motif").value;
-    const rc = m === "rupture-conventionnelle", dem = m === "demission";
-    $("libNotif").textContent = rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
-    $("aideNotif").textContent = rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
+    const rc = m === "rupture-conventionnelle", dem = m === "demission", cdd = /^cdd-/.test(m);
+    $("libNotif").textContent = cdd ? (m === "cdd-terme" ? "Date de fin du contrat" : "Date de la rupture") : rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
+    $("aideNotif").textContent = cdd ? (m === "cdd-terme" ? "Le dernier jour du CDD." : "Le dernier jour travaillé avant la rupture anticipée.") : rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
+    $("blocCddDepart").hidden = !(cdd && m === "cdd-terme");
+    if (cdd && m === "cdd-terme" && $("cddTerme").value) $("notification").value = $("cddTerme").value;
   }
   $("motif").addEventListener("change", () => { reponses = []; adapterMotif(); });
   $("dispense").addEventListener("change", () => { $("ligDateDepart").hidden = $("dispense").value !== "salarie"; });
@@ -821,6 +854,12 @@
     if (ancTaux && ancTaux < 100 && $("tpAncDebut").value && $("tpAncFin").value > $("tpAncDebut").value)
       tp.push({ debut: $("tpAncDebut").value, fin: $("tpAncFin").value, quotite: ancTaux / 100 });
     if (tp.length) e.tempsPartiel = tp;
+    if ($("typeContrat").value === "cdd") {
+      e.dispense = undefined; e.dateDepart = undefined;
+      e.cdd = { type: $("cddType").value, terme: $("cddTerme").value || undefined, totalSalaires: num("cddTotal") || undefined,
+        cdiPropose: e.motif === "cdd-terme" ? $("cddCdi").value || undefined : undefined,
+        deuxiemeRefusCdi: e.motif === "cdd-terme" && $("cddCdi").value === "refuse" && $("cddRefus2").checked };
+    }
     return e;
   }
   function optionsFrise() {
@@ -945,17 +984,23 @@
     h += `<tr><td>Fin du contrat</td><td>${dateLongue(r.finContrat)}</td></tr>`;
     if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut</td></tr>`;
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
-    if (i && i.statut !== "non-due") {
+    if (i && i.cdd) {
+      if (i.ifc) h += `<tr class="retenu"><td>Indemnité de fin de contrat (${String(i.tauxIfc).replace(".", ",")} % des salaires)</td><td>${eur(i.ifc)} brut</td></tr>`;
+      else h += `<tr class="retenu"><td>Indemnité de fin de contrat</td><td>aucune</td></tr>`;
+      if (i.dommages) h += `<tr class="retenu"><td>Salaires dus jusqu'au terme (L1243-4)</td><td>${eur(i.dommages)} brut</td></tr>`;
+      h += `<tr><td class="petit">Salaires bruts du contrat retenus</td><td class="petit">${eur(i.totalSalaires)}</td></tr>`;
+      if (i.ifcMotif) h += `<tr><td class="petit" colspan="2">${esc(i.ifcMotif)}</td></tr>`;
+    } else if (i && i.statut !== "non-due") {
       h += `<tr class="retenu"><td>${r.motif === "rupture-conventionnelle" ? "Indemnité de rupture (minimum)" : "Indemnité de licenciement"}</td><td>${eur(i.montant)}</td></tr>`;
       if (i.tempsPartiel) h += `<tr><td class="petit">Temps partiel : calcul sur ${eur(i.tempsPartiel.salaireTempsPlein)} en équivalent temps plein, puis ${String(Math.round(i.tempsPartiel.poids * 1000) / 10).replace(".", ",")} % selon le temps travaillé depuis l'entrée</td><td class="petit">L3123-5</td></tr>`;
       if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${i.conventionnel ? eur(i.conventionnel) : "sans montant propre"}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
     } else h += `<tr class="retenu"><td>Indemnité</td><td>aucune</td></tr>`;
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;
     const n = r.indemniteNette;
-    if (n && n.brut && n.net !== n.brut) h += `<tr class="retenu"><td>Net estimé, après CSG-CRDS${n.cotisations ? " et cotisations" : ""}</td><td>${eur(n.net)}</td></tr>`;
+    if (n && n.brut && n.net !== n.brut) h += `<tr class="retenu"><td>Net estimé, après ${n.cdd ? "cotisations (77 % du brut, indemnités imposables)" : "CSG-CRDS" + (n.cotisations ? " et cotisations" : "")}</td><td>${eur(n.net)}</td></tr>`;
     if (n && n.imposable) h += `<tr><td class="petit">dont imposable</td><td class="petit">${eur(n.imposable)}</td></tr>`;
     h += `</table>`;
-    if (i && i.statut === "non-due") h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
+    if (i && i.statut === "non-due" && !i.cdd) h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
     if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
     h += alertes(r.notes);
     $("resultatDepart").innerHTML = h;
