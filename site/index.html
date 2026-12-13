@@ -167,6 +167,10 @@
   #objectifChoisi + section.bloc, .colonne-saisie > section.bloc:first-of-type { border-top: 0; padding-top: 24px; }
   @keyframes apparait { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .etape { margin: 0; font-size: 13px; font-weight: 600; color: var(--doux); letter-spacing: .04em; text-transform: uppercase; }
+  /* Étapes en cartes discrètes : cadre gris fin, sans couleur ajoutée ; coche quand l'étape est remplie (13/12/2026). */
+  section.bloc, #objectifChoisi + section.bloc, .colonne-saisie > section.bloc:first-of-type { border: 1px solid var(--trait); border-radius: 18px; padding: 22px 20px 20px; margin-top: 16px; }
+  .colonne-saisie > section.bloc:first-of-type { margin-top: 20px; }
+  section.bloc.fait .etape::after { content: "✓ rempli"; margin-left: 10px; color: #1f7a4d; letter-spacing: 0; text-transform: none; font-weight: 600; }
   .intro { margin: 8px 0 0; color: var(--doux); font-size: 15px; }
   .grille { display: grid; gap: 26px 20px; }
   @media (min-width: 620px) { .grille.deux { grid-template-columns: 1fr 1fr; } }
@@ -1054,6 +1058,12 @@
       a.classList.toggle("fait", !!fait);
       a.classList.remove("courant");
     });
+    // Numérotation selon le scénario (« Étape 2 sur 5 ») et coche sur les étapes remplies. Corrigé le 13/12/2026 : les
+    // libellés étaient fixes (« Étape 1 », « Étape 2 », « Après le contrat », « Plus tard », « Étape 5 »).
+    const etapes = SECTIONS[objectif].filter((id) => id !== "sBudget" && id !== "sRevenus" && !$(id).hidden);
+    etapes.forEach((id, i) => { $(id).querySelector(".etape").textContent = `Étape ${i + 1} sur ${etapes.length}`; });
+    $("sRevenus").querySelector(".etape").textContent = "Pour aller plus loin";
+    document.querySelectorAll("#reperes a").forEach((a) => { const sec = $(a.dataset.s); if (sec) sec.classList.toggle("fait", a.classList.contains("fait") && !a.hidden); });
     // Étape en cours : la première visible, accessible et pas encore faite (cercle bleu).
     const courant = [...document.querySelectorAll("#reperes a")].find((a) => !a.hidden && !a.classList.contains("inactif") && !a.classList.contains("fait"));
     if (courant) courant.classList.add("courant");
