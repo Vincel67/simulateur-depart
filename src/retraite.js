@@ -286,8 +286,18 @@ export function estimerRetraite(e, chomage = null, aujourdHui = new Date().toISO
     departs.push({ age: [a, 0], motif: "choisi", libelle: a === v("ageTauxPlein") ? "Taux plein automatique" : `${a} ans` });
   }
 
-  const resultats = departs
-    .map((d) => ({ ...d, ...pensionA(dateDepart(e.naissance, d.age), e, situation, chomage, gen, aujourdHui, d.motif) }))
+  let resultats = departs
+    .map((d) => ({ ...d, ...pensionA(dateDepart(e.naissance, d.age), e, situation, chomage, gen, aujourdHui, d.motif) }));
+  // Départ au taux plein couvert par le chômage (date fournie par simuler(), src/moteur.js) : ajouté s'il ne
+  // coïncide avec aucune ligne, pour être proposé par défaut plutôt qu'un départ avec décote (décision du 13/12/2026).
+  if (e.departTauxPlein && !resultats.some((r) => r.depart === e.departTauxPlein)) {
+    resultats.push({ motif: "taux-plein", libelle: "Taux plein", ...pensionA(e.departTauxPlein, e, situation, chomage, gen, aujourdHui, "taux-plein") });
+    resultats.sort((a, b) => (a.depart < b.depart ? -1 : a.depart > b.depart ? 1 : 0));
+  } else if (e.departTauxPlein) {
+    const r = resultats.find((x) => x.depart === e.departTauxPlein);
+    if (r.motif === "choisi") Object.assign(r, { motif: "taux-plein", libelle: r.age >= v("ageTauxPlein") ? r.libelle : "Taux plein" });
+  }
+  resultats = resultats
     .filter((r) => r.motif !== "carriere-longue" || r.carriereLongue)
     .filter((r) => r.depart >= aujourdHui);
 

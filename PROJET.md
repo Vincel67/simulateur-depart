@@ -303,8 +303,16 @@ Limites relevées (non corrigées) :
 - Accords : « 2 semainess » → « 2 semaines » (unité déjà au pluriel dans la bibliothèque) ; « décote de 1 trimestres » → « 1 trimestre ».
 - Question « utile ? » sur une ligne sur ordinateur.
 - Campagne de 15 profils (10 anciens + 3127 à 3 mois, journaliste 20 ans, bâtiment 4 mois démission, pharmacie RC 59 ans, propreté inaptitude non pro) sur iPhone 390, iPad 820, Mac 1440 : aucune erreur JavaScript, aucun NaN, aucun débordement horizontal.
-- Constaté, non corrigé (décision du propriétaire) : profil propreté, 62 ans 7 mois, inaptitude non pro : la retraite par défaut est l'âge légal avec 1 trimestre de décote (mars 2027) alors que le chômage pourrait courir jusqu'au taux plein (juin 2027) ; la phrase coupe le chômage à la retraite. Faut-il choisir par défaut l'âge du taux plein quand le chômage le permet ?
+- Constaté (corrigé le soir même, voir « Retraite par défaut au taux plein ») : profil propreté, 62 ans 7 mois, inaptitude non pro : la retraite par défaut est l'âge légal avec 1 trimestre de décote (mars 2027) alors que le chômage pourrait courir jusqu'au taux plein (juin 2027) ; la phrase coupe le chômage à la retraite. Faut-il choisir par défaut l'âge du taux plein quand le chômage le permet ?
 - Scénario de la vidéo d'accueil : docs/video-scenario.md (75 s, 9 plans, profil fictif, points à trancher).
+
+## Retraite par défaut au taux plein (13/12/2026, soir, branche retraite-taux-plein, non fusionnée)
+- Décision du propriétaire (13/12, 20 h 22) : quand le chômage couvre l'attente jusqu'au taux plein (maintien, ou droits qui vont au-delà), le départ sans décote est proposé par défaut au lieu de l'âge légal avec décote.
+- Moteur : `simuler` calcule la date du taux plein (déjà utilisée pour arrêter ou maintenir le chômage) et la passe à `estimerRetraite` (`departTauxPlein`), qui ajoute une ligne « Taux plein » (motif `taux-plein`) si elle ne coïncide avec aucune ligne existante. `departParDefaut` (exportée) : taux plein, sinon âge légal ; utilisée par la frise et par la page.
+- Page : sans choix de l'utilisateur, le départ retenu est recalculé à chaque saisie (avant, l'âge légal était mémorisé au premier calcul et ne suivait plus les changements) ; un âge touché dans le tableau l'emporte toujours.
+- Pas de changement : tous les trimestres à l'âge légal, chômage fini avant le taux plein sans maintien, reprise d'emploi.
+- tests/retraite-taux-plein.test.js (5 cas, profil fictif calculé à la main). 283 tests.
+- Vérification légère : tests et syntaxe de la page ; pas de contrôle visuel (à faire par le propriétaire sur le site après fusion, ou sur demande).
 
 ## Planning révisé (13/12/2026, 15 h 35, validé par le propriétaire)
 1. CSP : vérifié le 13/12 — prolongé jusqu'au 31/12/2026 seulement (avenant n° 11 agréé le 24/12/2025) ; aucune prolongation 2027 trouvée (les précédentes ont été signées fin novembre et agréées fin décembre). Le site le signale déjà (note « Le CSP n'est prolongé que jusqu'au… calcul fait comme s'il était reconduit », parametres.js vérifié le 13/12). **À revérifier vers le 28/12/2026.**

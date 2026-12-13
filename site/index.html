@@ -1132,13 +1132,13 @@
     const defs = (txt) => txt.replace("décote", `<span class="def" tabindex="0" data-def="Réduction définitive de la pension quand vous partez sans avoir tous vos trimestres, avant 67 ans.">décote</span>`)
       .replace("taux plein", `<span class="def" tabindex="0" data-def="Pension sans réduction : vous avez tous vos trimestres, ou vous avez 67 ans.">taux plein</span>`);
     // Au-delà du taux plein, les lignes identiques n'apportent rien : on les masque.
-    const lignes = t.resultats.filter((x, i, a) => i === 0 || x.motif === "legal" || x.motif === "carriere-longue" || x.decote || !t.montantsCalcules || a[i - 1].decote || x.netMensuel !== a[i - 1].netMensuel);
+    const lignes = t.resultats.filter((x, i, a) => i === 0 || x.motif === "legal" || x.motif === "taux-plein" || x.motif === "carriere-longue" || x.decote || !t.montantsCalcules || a[i - 1].decote || x.netMensuel !== a[i - 1].netMensuel);
     const masquees = t.resultats.length - lignes.length;
     const fiab = { faible: ["faible", "Fiabilité faible"], moyenne: ["", "Fiabilité moyenne"], bonne: ["", "Fiabilité bonne"], "hors-perimetre": ["alerte", "Régimes non pris en charge : montants non calculés"] }[t.fiabilite];
     let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3><p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p><table><tr><td class="petit">Départ</td><td class="petit">Net par mois</td></tr>`;
     for (const x of lignes) {
       const titre = x.libelle === `${x.age} ans` ? ageTexte(x) : `${x.libelle} · ${ageTexte(x)}`;
-      const choisi = ageChoisi && x.age === ageChoisi.age && x.ageMois === ageChoisi.ageMois;
+      const sel = departRetenu(t), choisi = sel && x.depart === sel.depart;
       h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestre${x.decote > 1 ? "s" : ""}` : x.surcote ? `taux plein, surcote de ${x.surcote} trimestre${x.surcote > 1 ? "s" : ""}` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
     }
     h += `</table>`;
@@ -1161,14 +1161,17 @@
     }
   }
 
-  // Âge de départ choisi en touchant une ligne du tableau retraite (par défaut : âge légal).
+  // Âge de départ choisi en touchant une ligne du tableau retraite. Sans choix : départ par défaut du moteur
+  // (taux plein couvert par le chômage, sinon âge légal), recalculé à chaque saisie (13/12/2026).
   let ageChoisi = null;
+  function departRetenu(t) {
+    return (ageChoisi && t.resultats.find((y) => y.age === ageChoisi.age && y.ageMois === ageChoisi.ageMois)) || Moteur.departParDefaut(t);
+  }
   function remplirAges(t) {
     const ok = t && t.statut === "resultat" && t.resultats.length;
     $("ligAgeDepart").hidden = !ok;
     if (!ok) return null;
-    let x = ageChoisi && t.resultats.find((y) => y.age === ageChoisi.age && y.ageMois === ageChoisi.ageMois);
-    if (!x) { x = t.resultats.find((y) => y.motif === "legal") || t.resultats[0]; ageChoisi = { age: x.age, ageMois: x.ageMois }; }
+    const x = departRetenu(t);
     $("ageChoisiTxt").textContent = `${ageTexte(x)}, le ${dateLongue(x.depart)}`;
     return x;
   }
