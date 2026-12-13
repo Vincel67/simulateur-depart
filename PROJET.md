@@ -346,6 +346,13 @@ Limites relevées (non corrigées) :
 7. Version payante, si les fausses portes montrent un intérêt (fin de l'anonymat, statut, CGV, paiement).
 - Indépendants et professions libérales : écartés pour l'instant (13/12) — l'indemnité, le préavis et les conventions ne s'appliquent pas ; ATI ≈ 600-800 €/mois 6 mois sous conditions strictes ; retraite des libéraux : 10 sections CNAVPL + CNBF, coût élevé. À reconsidérer si la demande apparaît sur contact@ ; option légère : page d'information sans calcul. Polypensionnés salariés : à envisager plus tard.
 
+## Reprise de la prochaine séance (état au 14/12/2026, 0 h 40)
+- Publié (14/12, vers 0 h 15, workflow réussi, 291 tests) : référencement lot 1, icône, page 404, vidéo v7, affiche histogramme. Vérifié en ligne : titre, robots.txt, sitemap.xml, partage.jpg, favicon, 404 (statut 404), vidéo 68,6 s.
+- À faire, référencement : Search Console guidée (propriétaire : TXT dans la zone OVH, soumission du sitemap) ; option Bing Webmaster Tools ; mesure PageSpeed Insights en ligne ; puis lot 2 (une page par convention, attention aux pages trop semblables) et lot 3 (pages thématiques : chômage des seniors, âge de départ, montant de la retraite…), à orienter avec les requêtes de Search Console.
+- À faire, débogage connu : « Étape 1 sur 1 » puis « 1 sur 2 » au début du parcours complet ; débord de 99 px à 1280×760 ; 3127 sous 6 mois ; contrôle approfondi 3239 et 1404 ; plancher de dégressivité à temps partiel ; CDD (inaptitude, objet défini, successifs) ; intérim.
+- Propriétaire : réglages Emails de GitHub (adresse privée) ; retours des 2 premiers testeurs.
+- Ensuite : stratégie d'audience ; paramètres 2027 dès publication (Smic, coefficients Cnav, budget 2027 et indemnités, CSP, taux neutres, Agirc-Arrco) ; avant le payant : hébergement privé (Cloudflare Pages ou Netlify), identification de l'éditeur, statut, CGV, paiement.
+
 ## Référencement, lot 1 : bases techniques (13/12/2026, nuit, branche `referencement-lot1`)
 - `site/robots.txt` (tout autorisé, annonce le sitemap) et `site/sitemap.xml` (accueil, FAQ, À propos ; mentions légales et nouveau.html exclues). Ajouter toute nouvelle page indexable au sitemap (le test le vérifie pour celles qui y sont).
 - Canoniques absolues, Open Graph et carte Twitter sur accueil, FAQ, À propos ; image de partage `site/partage.jpg` (1200×630, B · Nuit, frise préavis / attente / chômage / retraite).
