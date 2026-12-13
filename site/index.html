@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maîtriser son départ · Pouvez-vous vous permettre de partir ?</title>
-<meta name="description" content="Indemnité de départ, chômage, retraite et épargne : ce que vous percevrez mois par mois si votre contrat s'arrête. Règles officielles, gratuit, sans inscription.">
+<title>Maîtriser son départ · Pouvez-vous vous permettre de quitter votre emploi ?</title>
+<meta name="description" content="Licenciement, rupture conventionnelle ou démission : estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient. Règles officielles, sans inscription.">
 <meta name="theme-color" content="#07182f">
 <style>
   /* Direction visuelle B · Nuit (choisie le 12/12/2026) : haut de page bleu nuit, corps blanc, pas d'or ; rouge réservé aux erreurs. */
@@ -36,7 +36,7 @@
   .badge { font-size: 11px; font-weight: 600; color: var(--ciel); border: 1px solid #2c4a78; border-radius: 99px; padding: 2px 8px; letter-spacing: .02em; }
   .accueil { max-width: 760px; margin: 0 auto; padding: 64px 24px 56px; text-align: center; }
   .accueil h1 { margin: 0; font-size: clamp(38px, 9.5vw, 60px); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; }
-  .accroche { margin: 16px auto 0; max-width: 340px; font-size: 18px; line-height: 1.4; color: var(--brume); }
+  .accroche { margin: 16px auto 0; max-width: 440px; font-size: 17px; line-height: 1.4; color: var(--brume); }
   .actions { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 28px; }
   .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 30px; border-radius: 999px; background: #fff; color: var(--nuit); font: inherit; font-weight: 600; font-size: 16px; border: 0; cursor: pointer; transition: transform .15s, background .15s; }
   .cta:hover { background: #e9f1fc; }
@@ -260,7 +260,12 @@
 
   /* Pied de page : une ligne, le détail derrière un lien */
   footer { margin-top: 56px; border-top: 1px solid var(--trait-clair); }
-  footer .ligne { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; font-size: 12.5px; line-height: 1.5; color: var(--doux); }
+  /* Liens d'aide mis en avant au-dessus des mentions (décision du propriétaire, 13/12/2026). */
+  footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 16px 20px 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+  footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; }
+  footer .liens-pied a:hover { text-decoration: underline; }
+  body.accueil-seul footer .liens-pied a { color: var(--ciel); }
+  footer .ligne { max-width: 1180px; margin: 0 auto; padding: 8px 20px 28px; font-size: 12.5px; line-height: 1.5; color: var(--doux); }
   footer details { border: 0; margin: 0; display: inline; }
   footer summary { display: inline; min-height: 0; font-weight: 400; color: var(--lien); }
   footer summary::after { content: ""; }
@@ -346,8 +351,8 @@
   </header>
 
   <section class="accueil" id="accueil">
-    <h1>Pouvez-vous vous permettre de partir&nbsp;?</h1>
-    <p class="accroche">Indemnité, chômage, retraite, budget.<br>Mois par mois, jusqu'au bout.</p>
+    <h1>Pouvez-vous vous permettre de quitter votre emploi&nbsp;?</h1>
+    <p class="accroche">Licenciement, rupture conventionnelle ou démission&nbsp;: estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient.</p>
     <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
       <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
       <p class="ou">Ou seulement&nbsp;:</p>
@@ -604,8 +609,9 @@
 </div>
 
 <footer>
+  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
   <div class="ligne">
-    Estimation indicative, sans valeur juridique · Confidentialité totale · <a href="faq.html" style="color:inherit">Questions fréquentes</a> · <a href="a-propos.html" style="color:inherit">À propos</a> · <a href="#" data-ecrire style="color:inherit">Nous écrire</a> · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
+    Estimation indicative, sans valeur juridique · Confidentialité totale · <a href="a-propos.html" style="color:inherit">À propos</a> · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
@@ -1674,6 +1680,8 @@
   }));
   // « Nous écrire » : adresse assemblée au clic, absente en clair de la page (robots collecteurs d'adresses).
   document.querySelectorAll("[data-ecrire]").forEach((a) => { a.href = "mailto:" + ["contact", "maitrisersondepart.fr"].join("@"); });
+  // Clics sur les liens d'aide du pied de page, comptés dans GoatCounter (aucune donnée personnelle).
+  document.querySelectorAll("[data-compter]").forEach((a) => a.addEventListener("click", () => window.compter(a.dataset.compter)));
   // Mention de confidentialité : l'adresse donnée volontairement devient la seule exception quand la collecte est active.
   if (window.COLLECTE && window.COLLECTE.action) document.querySelectorAll("[data-confidentialite]").forEach((n) => { n.textContent = n.dataset.confidentialite; });
   const resultatCompte = {};
