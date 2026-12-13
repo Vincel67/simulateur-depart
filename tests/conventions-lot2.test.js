@@ -94,6 +94,16 @@ const CAS = [
   // totale ; + 0,5 % (non-cadres) ou + 0,75 % (cadres) par année à 50 ans.
   ["1672 non-cadre, 20 ans, 45 ans : 70 %", 1672, "2005-01-01", { "catégorie professionnelle": Q("Non-cadres (Classes 1 à 4)"), age: "45" }, 25200],
   ["1672 cadre, 20 ans, 52 ans : 115 %", 1672, "2005-01-01", { "catégorie professionnelle": Q("Cadres (Classes 5 à 7)"), "avant non cadres": Q("Non"), age: "52" }, 41400],
+  // Conventions alignées sur l'indemnité légale ou en dessous (sources secondaires citant le texte, 13/12/2026) :
+  // 787 experts-comptables (art. 6.2.1, renvoi au barème légal), 843 boulangerie artisanale, 1527 immobilier
+  // (art. 33, renvoi à R1234-2), 1518 ÉCLAT (1/4 puis 1/3 dès la 11e année) ; 1147 cabinets médicaux (1/5 + 2/15),
+  // 1740 ouvriers du bâtiment Île-de-France (barème inférieur au légal) : la loi l'emporte dans tous les cas.
+  ["787, 20 ans : légal", 787, "2005-01-01", {}, 17500],
+  ["843, 20 ans : légal", 843, "2005-01-01", {}, 17500],
+  ["1527, 20 ans : légal", 1527, "2005-01-01", {}, 17500],
+  ["1518, 20 ans : légal", 1518, "2005-01-01", {}, 17500],
+  ["1147, 20 ans : 1/5 + 2/15 = 16 000 €, la loi l'emporte", 1147, "2005-01-01", {}, 17500, 16000],
+  ["1740, 40 ans, 60 ans : barème sous la loi", 1740, "1985-01-01", { age: "60" }, 37500],
   // 1480 journalistes, Code du travail L7112-3 : un mois par année ou fraction, 15 mois au plus.
   ["1480, 5 ans et 6 mois : 6 mois", 1480, "2019-07-01", {}, 18000],
   ["1480, 8 mois : 1 mois", 1480, "2024-05-01", {}, 3000],
