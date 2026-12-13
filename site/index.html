@@ -288,9 +288,22 @@
   form.collecte { display: grid; gap: 10px; margin-top: 12px; }
   form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
   form.collecte .petit-cta { justify-self: start; padding: 10px 18px; }
+  /* Accueil seul (aucune étude choisie) : un écran sombre homogène, pied de page compris, sans grand vide blanc. */
+  body.accueil-seul { background: var(--nuit); }
+  body.accueil-seul { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; }
+  body.accueil-seul .nuit-haut { flex: 1 0 auto; display: flex; flex-direction: column; }
+  body.accueil-seul .page { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .nuit-haut > .haut { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .accueil { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .accueil { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 40px; }
+  body.accueil-seul .page { padding-top: 0; padding-bottom: 0; min-height: 0; }
+  body.accueil-seul footer { margin-top: 0; border-top-color: rgba(255,255,255,.08); }
+  body.accueil-seul footer .ligne { color: #8a9bb5; }
+  body.accueil-seul footer summary { color: var(--ciel); }
+  body.accueil-seul footer details[open] summary { color: #fff; }
 </style>
 </head>
-<body>
+<body class="accueil-seul">
 <div class="nuit-haut">
   <header class="haut">
     <a href="./" class="marque">
@@ -646,6 +659,7 @@
   function choisirObjectif(o, defiler = true) {
     if (o !== objectif) compter(`etude-${o}`);
     objectif = o;
+    document.body.classList.remove("accueil-seul");
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };

@@ -282,7 +282,13 @@ Limites relevées (non corrigées) :
 3. **Conventions restantes** : 787, 843, 1518, 1527 (= légal), 1147, 1740 (sous le légal) contrôlées ; 3239 (particuliers employeurs, ≈ légal) et 1404 (CDI d'opération SEDIMA, indemnité propre de fin d'opération) non approfondies. Les 47 sont désormais toutes passées en revue.
 4. **FAQ** : brouillon dans docs/faq-brouillon.md (non publié), points « À TRANCHER » pour le propriétaire.
 5. **Collecte d'emails** : formulaire prêt sous les fausses portes, désactivé (`window.COLLECTE.action` vide) : email, case de consentement non cochée, champ piège anti-robots, mention RGPD, double confirmation côté Brevo ; mention « Confidentialité totale » complétée automatiquement quand la collecte est active. À faire par le propriétaire : compte Brevo, authentification du domaine, formulaire double opt-in, puis renseigner `action`, `responsable`, `contact`.
-6. 195 tests au total (cas de référence temps partiel, PASS daté, 6 conventions).
+6. 195 tests au total (cas de référence temps partiel, PASS daté, 6 conventions) ; 206 après le CDD.
+
+## CDD et accueil (13/12/2026, fin de matinée, même branche travaux-13-12)
+
+- **FAQ (décision du propriétaire)** : la publier dès que la collecte d'emails et l'adresse contact@ existeront (elle les mentionne), pas avant. Corrections du propriétaire intégrées (fiabilité sans le mot « estimations », « comme le prévoit la loi, la plus favorable des deux », brut/net, limites réduites, rubrique « Nous écrire »). Proposé, non décidé : un lien « Une suggestion ? Écrivez-nous » sous le résultat et en pied de page.
+- **CDD** (src/cdd.js, tests/cdd.test.js, 12 cas) : type de contrat CDI/CDD à l'étape Contrat ; nature (remplacement-accroissement, saisonnier, d'usage), terme, total des salaires du contrat ; motifs propres (terme, commun accord, rupture par l'employeur, faute grave, force majeure, à l'initiative du salarié, départ pour un CDI) ; proposition de CDI acceptée ou refusée, deuxième refus en 12 mois. Indemnité de fin de contrat 10 % (L1243-8), exclusions L1243-10, taux conventionnels des CDD d'usage par la bibliothèque officielle (question posée quand la convention prévoit plusieurs variantes, ex. Syntec) ; dommages-intérêts L1243-4 (salaires jusqu'au terme) ; congés au dixième indemnité comprise (L1242-16) ; indemnités imposables et soumises à cotisations (net ≈ 77 % du brut) ; pas de différé spécifique ; chômage selon le motif (Unédic, France Travail). Non traité : inaptitude en CDD, CDD à objet défini, contrats aidés, plusieurs CDD successifs, intérim.
+- **Accueil** : écran sombre homogène sur une seule hauteur d'écran (pied de page compris), contenu centré ; vérifié iPhone 390×844, iPad 820×1180 et paysage, Mac 1440×900, PC 1920×1080 : page exactement à la hauteur de l'écran.
 
 ## Reprise de la prochaine séance (état au 13/12/2026, nuit)
 

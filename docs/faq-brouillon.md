@@ -9,9 +9,9 @@ Points à trancher par le propriétaire signalés par « À TRANCHER ».
 ## Le simulateur
 
 ### À qui s'adresse ce simulateur ?
-Aux salariés en CDI du secteur privé, à temps plein ou à temps partiel, qui envisagent un départ : licenciement,
-rupture conventionnelle ou démission. Il ne couvre pas, à ce stade, les CDD, l'intérim, la fonction publique, les
-indépendants ni les régimes spéciaux de retraite.
+Aux salariés du secteur privé, en CDI ou en CDD, à temps plein ou à temps partiel : licenciement, rupture
+conventionnelle, démission, fin ou rupture anticipée d'un CDD. Il ne couvre pas, à ce stade, l'intérim, la fonction
+publique, les indépendants ni les régimes spéciaux de retraite.
 
 ### Que calcule-t-il ?
 Pour chaque mois, jusqu'à votre retraite : l'indemnité de départ, le préavis, l'allocation chômage, la retraite
@@ -76,6 +76,13 @@ indemnités versées à partir du 1er janvier 2027. Le simulateur applique les r
 Oui, en rupture conventionnelle comme en transaction. Vous pouvez saisir une somme négociée en plus : le simulateur
 en calcule l'effet sur le net, sur le différé d'indemnisation chômage et sur votre budget.
 
+### Je suis en CDD. Qu'est-ce qui est calculé ?
+L'indemnité de fin de contrat (10 % des salaires bruts du contrat, ou le taux prévu par votre convention pour certains
+CDD d'usage), l'indemnité de congés payés, et, si l'employeur rompt le contrat avant le terme sans motif autorisé, les
+salaires qu'il vous doit jusqu'au terme. Pas d'indemnité de fin de contrat si vous refusez un CDI équivalent, si vous
+êtes embauché en CDI, si vous rompez le contrat, en cas de faute grave ou de force majeure. Ces indemnités sont
+imposables et soumises à cotisations.
+
 ---
 
 ## Le chômage
@@ -130,7 +137,7 @@ Non. Tous les montants sont en euros d'aujourd'hui.
 ---
 
 ## Limites connues
-- CDD, intérim, fonction publique : non pris en charge pour l'instant.
+- Intérim, fonction publique : non pris en charge pour l'instant.
 - Journalistes de plus de 15 ans d'ancienneté : le montant est fixé par une commission arbitrale ; le simulateur
   affiche le minimum de 15 mois.
 - Impôt sur le revenu : taux du prélèvement à la source saisi ou estimé, pas de calcul de l'impôt du foyer.
