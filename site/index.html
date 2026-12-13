@@ -302,6 +302,12 @@
   details.tp summary { cursor: pointer; font-weight: 600; }
   details.tp .grille { margin-top: 10px; }
   @media (min-width: 620px) { .grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Question « utile ? » : compte anonyme (GoatCounter), aucune donnée personnelle, aucun texte libre. */
+  .avis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; font-size: 14px; color: inherit; opacity: .9; }
+  .avis button { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 6px 16px; min-height: 36px; cursor: pointer; }
+  .avis > span { flex-basis: 100%; }
+  .avis p { margin: 0; }
+  .avis a { text-decoration: underline; }
   form.collecte { display: grid; gap: 10px; margin-top: 12px; }
   form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
   form.collecte .petit-cta { justify-self: start; padding: 10px 18px; }
@@ -387,6 +393,10 @@
         <div class="pied-carte">
         <button type="button" class="manque" id="manque" hidden></button>
         <div class="suite" id="suite" hidden></div>
+        <div class="avis" id="avis" hidden>
+          <span>Ce résultat vous a-t-il été utile&nbsp;?</span>
+          <button type="button" data-avis="oui">Oui</button><button type="button" data-avis="non">Non</button>
+        </div>
         </div>
       </div>
     </aside>
@@ -589,7 +599,7 @@
 
 <footer>
   <div class="ligne">
-    Estimation indicative, sans valeur juridique · Confidentialité totale · <a href="a-propos.html" style="color:inherit">À propos</a> · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
+    Estimation indicative, sans valeur juridique · Confidentialité totale · <a href="faq.html" style="color:inherit">Questions fréquentes</a> · <a href="a-propos.html" style="color:inherit">À propos</a> · <a href="#" data-ecrire style="color:inherit">Nous écrire</a> · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
@@ -976,11 +986,13 @@
       if (SECTIONS[objectif].includes("sRevenus")) afficherRevenus(f);
       afficherSuite();
       if (!resultatCompte[objectif]) { resultatCompte[objectif] = true; compter(`resultat-${objectif}`); }
+      $("avis").hidden = false;
       $("offres").hidden = objectif !== "parcours";
       $("porteNegocier").hidden = objectif !== "parcours";
     } else budgetVide(!ok ? "Commencez par votre contrat : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
       : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
+    if (!resultat) $("avis").hidden = true;
     majManques(r);
     majBarre(resultat);
     majReperes(resultat);
@@ -1617,9 +1629,18 @@
     compter(`porte-${b.dataset.porte}`);
     if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<div class="porte-reponse"><p>${PORTES[b.dataset.porte]}</p>${formulaireEmail(b.dataset.porte)}</div>`);
   }));
+  // « Nous écrire » : adresse assemblée au clic, absente en clair de la page (robots collecteurs d'adresses).
+  document.querySelectorAll("[data-ecrire]").forEach((a) => { a.href = "mailto:" + ["contact", "maitrisersondepart.fr"].join("@"); });
   // Mention de confidentialité : l'adresse donnée volontairement devient la seule exception quand la collecte est active.
   if (window.COLLECTE && window.COLLECTE.action) document.querySelectorAll("[data-confidentialite]").forEach((n) => { n.textContent = n.dataset.confidentialite; });
   const resultatCompte = {};
+  // Avis « utile ? » : une réponse par visite (les boutons sont remplacés par le remerciement), comptée avec l'étude en cours ; « Non » invite à écrire.
+  document.querySelectorAll("[data-avis]").forEach((b) => b.addEventListener("click", () => {
+    compter(`utile-${b.dataset.avis}-${objectif}`);
+    $("avis").innerHTML = b.dataset.avis === "oui"
+      ? `<p>Merci&nbsp;! Si un proche prépare son départ, ce simulateur peut l'aider.</p>`
+      : `<p>Merci. Dites-nous ce qui manque ou ce qui vous a surpris&nbsp;: <a data-ecrire style="color:inherit" href="mailto:${["contact", "maitrisersondepart.fr"].join("@")}">nous écrire</a>.</p>`;
+  }));
   function continuer(o) {
     compter(`continuer-${objectif}-vers-${o}`);
     const avant = new Set(SECTIONS[objectif].filter((id) => !$(id).hidden));

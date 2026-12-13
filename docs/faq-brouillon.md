@@ -1,8 +1,8 @@
-# FAQ — brouillon à relire (non publié)
+# FAQ — source de site/faq.html (publiée)
 
 Rédigé le 13/12/2026. Vouvoiement, phrases courtes, une idée par phrase. Chaque réponse doit rester vraie tant que le
 moteur ne change pas : à revoir à chaque évolution (temps partiel, paramètres 2027, conventions).
-Points à trancher par le propriétaire signalés par « À TRANCHER ».
+Publiée le 13/12/2026 dans site/faq.html (conversion à la main : toute modification se reporte dans les deux fichiers).
 
 ---
 
@@ -25,15 +25,15 @@ montants avant toute décision.
 
 ### D'où viennent les règles ?
 - Indemnités et préavis des conventions collectives : la bibliothèque de calcul du Code du travail numérique
-  (ministère du Travail), complétée et corrigée par nos soins quand un texte n'y figure pas.
+  (ministère du Travail), complétée par nos soins quand un texte n'y figure pas (journalistes, par exemple).
 - Chômage : règlement d'assurance chômage et fiches de l'Unédic.
 - Retraite : Assurance retraite (Cnav) et Agirc-Arrco.
 - Impôt et cotisations sur les indemnités : impots.gouv.fr, Urssaf.
 La date de dernière vérification des paramètres est indiquée en bas de page.
 
 ### Combien de conventions collectives sont prises en compte ?
-47, parmi les plus répandues. Toutes ont été contrôlées à la main sur des cas types, à partir du texte de la
-convention. Si la vôtre n'y figure pas, le calcul applique le Code du travail : c'est un minimum, votre convention
+47, parmi les plus répandues. Toutes ont été passées en revue, et la plupart contrôlées à la main sur des cas types, à
+partir du texte de la convention. Si la vôtre n'y figure pas, le calcul applique le Code du travail : c'est un minimum, votre convention
 peut prévoir davantage.
 
 ### Mes données sont-elles envoyées quelque part ?
@@ -68,7 +68,7 @@ compensatrice de congés payés reste due.
 ### Mon indemnité sera-t-elle imposée ?
 L'indemnité légale ou conventionnelle de licenciement est exonérée d'impôt. Au-delà, une partie peut être imposable
 et soumise à cotisations selon des plafonds. Le simulateur donne l'indemnité en brut et en net ; le net après impôt
-s'affiche si vous renseignez votre taux de prélèvement à la source.
+utilise votre taux de prélèvement à la source si vous le renseignez, sinon une estimation (grille du taux neutre).
 Attention : le budget 2027, encore en discussion au Parlement, pourrait réduire fortement ces exonérations pour les
 indemnités versées à partir du 1er janvier 2027. Le simulateur applique les règles de 2026 et le signale.
 
