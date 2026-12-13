@@ -294,14 +294,20 @@ Limites relevées (non corrigées) :
 
 - Branche `travaux-13-12` fusionnée dans `main` avec l'accord du propriétaire (commit d5ad4bf) et publiée : accueil plein écran, CDD, temps partiel, plafond 2027. 206 tests passent, workflow réussi. FAQ et collecte d'e-mails toujours hors ligne (en attente de Brevo et de contact@).
 - Branche `lisibilite-detail` (13/12, fusionnée et publiée à 11 h 35) : la phrase de synthèse de « Le détail » était gris clair sur blanc (couleurs prévues pour le fond nuit, défaut présent depuis la refonte B · Nuit) ; elle passe en gris foncé avec chiffres en encre. Les sections ne passent plus sous la barre collée quand on y saute (scroll-margin-top calé sur la hauteur de la barre).
-- Branche `retraite-rapide` (13/12, midi, non fusionnée), d'après une capture du propriétaire :
+- Branche `retraite-rapide` (13/12, fusionnée et publiée à 11 h 57 après contrôle iPhone, iPad, Mac), d'après une capture du propriétaire :
   - estimation rapide sans « âge du premier emploi » : la retraite valait NaN € (trimestres NaN), sans barres de retraite dans le graphe. Le moteur ignore désormais la retraite tant que cet âge manque (test dans trajectoire.test.js) ; le champ est signalé « À compléter » et compté dans « Il manque N informations » ;
   - « À compléter » chevauchait les libellés longs sur iPhone : il est placé sur la ligne du champ, à droite ;
   - années du graphe « Vos revenus » illisibles sur 13 ans : une année sur 2 ou 5 selon la place ;
   - bandeau « Épargne : elle tient » sans dépenses saisies : le calcul d'épargne exige désormais les dépenses ; sans date de retraite, le bandeau dit « Retraite à estimer : étape 4 » (il affichait à tort « 12 mois sans revenu avant la retraite », la frise s'arrêtant 12 mois après le chômage) ; titre « Votre épargne tient sur la période affichée » dans ce cas.
   - (même branche, demandé par le propriétaire avant fusion) import ou saisie, au choix et explicitement : contrat, date de naissance remontée à côté du type de contrat (absente du bulletin), tuile « Importer mon bulletin… Remplit pour vous la date d'entrée, la convention et le salaire », séparateur « ou remplissez vous-même » (devient « lu sur votre bulletin, à vérifier » après lecture) ; retraite, « Choisissez une méthode, une seule suffit », les autres tuiles disparaissent une fois la méthode choisie (lien « Changer de méthode »), bouton « Choisir mon relevé (PDF) » au lieu du champ fichier brut. « Confidentialité totale » remplacé dans les tuiles par « Le fichier reste sur votre appareil ».
   - questions d'ancienneté du préavis conventionnel posées malgré les dates (1596, 1597, 1702, 1740, 2596, 1505, 573, 1518, 1483, 2264, 1516, 2098, 1351, 2148) : l'analyse des tranches reconnaît « X ou moins », « jusqu'à X », les jours, et les bornes incluses ou exclues. Test global sur toutes les conventions (tests/anciennete-auto.test.js). Limite : sous 6 mois d'ancienneté, 3127 n'a pas de tranche et la question reste posée.
-- Prochaines étapes : Brevo et contact@ (propriétaire), puis FAQ ; séance stratégie d'audience.
+- Planning validé à proposer au propriétaire (13/12, midi) :
+  1. Débogage et réglages fins : campagne de profils types (motifs × conventions × appareils) + captures du propriétaire. Connus : débord de 99 px à 1280×760, 3127 sous 6 mois, contrôle approfondi 3239 et 1404, plancher de dégressivité à temps partiel, CDD (inaptitude, objet défini, successifs), intérim.
+  2. Vidéo de démonstration (piste demandée par le propriétaire, pas décidée dans le détail) : 60 à 90 s, écrans réels du site filmés, textes courts, illustrations, musique fournie par le propriétaire (droits d'usage commercial à vérifier, ex. Suno : offre payante au moment de la création). Recommandation : pas de lecture automatique à l'ouverture ; lien « Voir la démo · 1 min » sous le bouton de l'accueil, vidéo ouverte au clic. À tourner après le débogage.
+  3. Brevo et contact@ (propriétaire), puis FAQ et collecte d'e-mails en ligne.
+  4. Stratégie d'audience.
+  5. Paramètres 2027 à leur publication (Smic, coefficients Cnav, budget 2027 et indemnités, CSP, taux neutres, Agirc-Arrco).
+  6. Version payante.
 
 ### Archive (état au 13/12/2026, nuit)
 
