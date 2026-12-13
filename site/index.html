@@ -714,7 +714,7 @@
     const m = $("motif").value;
     const rc = m === "rupture-conventionnelle", dem = m === "demission", cdd = /^cdd-/.test(m);
     $("libNotif").textContent = cdd ? (m === "cdd-terme" ? "Date de fin du contrat" : "Date de la rupture") : rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
-    $("aideNotif").textContent = cdd ? (m === "cdd-terme" ? "Le dernier jour du CDD." : "Le dernier jour travaillé avant la rupture anticipée.") : rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
+    $("aideNotif").textContent = cdd ? (m === "cdd-terme" ? "Le dernier jour du CDD." : "Le dernier jour travaillé avant la rupture anticipée.") : rc ? "La date inscrite dans la convention. Au plus tôt environ 5 semaines après la signature : 15 jours pour se rétracter, puis 15 jours ouvrables d'homologation (Code du travail, L1237-13 et L1237-14)." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
     $("blocCddDepart").hidden = !(cdd && m === "cdd-terme");
     if (cdd && m === "cdd-terme" && $("cddTerme").value) $("notification").value = $("cddTerme").value;
   }
@@ -877,7 +877,8 @@
       joursConges: Number($("conges").value) || 0, supplementNegocie: Number($("supplement").value) || 0,
       moisEmploiAnterieur: num("moisAnterieur"),
       retraite: entreeRetraite(),
-      reponses: Object.fromEntries(reponses.map((r) => [r.cle, r.valeur])),
+      // Même clé, choix différents selon le calcul (préavis, indemnité) : toutes les réponses sont transmises.
+      reponses: reponses.reduce((o, r) => { const v = o[r.cle]; o[r.cle] = v == null ? r.valeur : [...new Set([].concat(v, r.valeur))]; return o; }, {}),
     };
     const d = $("repriseDate").value, s = Number($("repriseSal").value);
     if (d && s) e.reprise = { date: d, salaireAnnuel: s * 12 };
@@ -1476,8 +1477,17 @@
     let hc = "";
     if (kc) {
       const bas = Moteur.pointBas(f);
-      hc = `<table style="margin-top:8px"><tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td class="${bas.montant < 0 ? "rouge" : ""}">${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td class="${kc.auDepart < 0 ? "rouge" : ""}">${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td class="${kc.final < 0 ? "rouge" : ""}">${e0(kc.final)}</td></tr>`
-        + `<tr><td>Épargne épuisée</td><td>${kc.epuisement ? `<b class="rouge">${moisAn(kc.epuisement)}</b>` : "jamais"}</td></tr></table>`;
+      // Épargne épuisée : on affiche la date et le manque à financer, jamais un solde négatif (13/12/2026).
+      if (kc.epuisement) {
+        const manque = kc.auDepart != null ? kc.auDepart : kc.final;
+        hc = `<table style="margin-top:8px"><tr class="retenu"><td>Épargne épuisée</td><td><b class="rouge">${moisAn(kc.epuisement)}</b></td></tr>`
+          + (manque < 0 ? `<tr><td>Manque à financer ${kc.auDepart != null ? "d'ici la retraite" : "sur la période"}</td><td class="rouge">${e0(-manque)}</td></tr>` : "")
+          + (kc.auDepart != null && kc.final < kc.auDepart ? `<tr><td>Manque après le départ en retraite, sur ${num("horizon") ?? 5} ans</td><td class="rouge">${e0(kc.auDepart < 0 ? kc.auDepart - kc.final : -kc.final)}</td></tr>` : "")
+          + `</table>`;
+      } else {
+        hc = `<table style="margin-top:8px"><tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td>${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td>${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td>${e0(kc.final)}</td></tr>`
+          + `<tr><td>Épargne épuisée</td><td>jamais</td></tr></table>`;
+      }
     }
     $("chiffres").innerHTML = h + hc;
     $("resultatCapital").innerHTML = kc ? "" : `<button type="button" class="lien" style="color:var(--ciel);padding:0" onclick="document.getElementById('sEpargne').scrollIntoView({behavior:'smooth'})">Indiquez votre épargne et vos dépenses (étape 5) ›</button>`;
@@ -1508,7 +1518,7 @@
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
         ];
-        if (o.capital) L.push(["Épargne à l'horizon", (s) => k(s.frise.capital.final)], ["Épuisée en", (s) => s.frise.capital.epuisement ? moisCourt(s.frise.capital.epuisement) : "jamais"]);
+        if (o.capital) L.push(["Épargne à l'horizon", (s) => s.frise.capital.final < 0 ? "épuisée" : k(s.frise.capital.final)], ["Épuisée en", (s) => s.frise.capital.epuisement ? moisCourt(s.frise.capital.epuisement) : "jamais"]);
         let h = `<h3>Comparer trois dates de départ</h3><div class="tableau-defile"><table class="compar"><tr><th></th>${cols.map(([t]) => `<th>${t}</th>`).join("")}</tr>`;
         for (const [t, fn] of L) h += `<tr><td>${t}</td>${cols.map(([, s]) => `<td>${v(s, fn)}</td>`).join("")}</tr>`;
         h += `</table></div><p class="petit" style="margin-top:8px">`;

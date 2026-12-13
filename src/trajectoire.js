@@ -113,7 +113,9 @@ export function construireFrise(r, e, o = {}) {
       const enRetraite = o.depart && l.debut >= o.depart;
       if (o.depart && enRetraite && auDepart == null) auDepart = cap;
       const depenses = enRetraite && c.depensesRetraite ? c.depensesRetraite : c.depenses || 0;
-      cap = cap * (1 + tauxMensuel) + l.regulier + (l.debut === indemniteMois ? indemnite : 0) - depenses;
+      // Le rendement ne s'applique qu'à une épargne positive : sous zéro, le solde est le manque cumulé, sans intérêts.
+      // Corrigé le 13/12/2026 (le solde négatif « rapportait » le taux de rendement ; tests/trajectoire.test.js).
+      cap = (cap > 0 ? cap * (1 + tauxMensuel) : cap) + l.regulier + (l.debut === indemniteMois ? indemnite : 0) - depenses;
       l.capital = arrondi(cap);
       if (cap < mini) mini = cap;
       if (cap < 0 && !epuisement) epuisement = l.debut;

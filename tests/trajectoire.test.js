@@ -81,3 +81,12 @@ test("Estimation rapide sans âge du premier emploi : pas de retraite calculée,
   assert.equal(avec.simulation.retraite.statut, "resultat");
   assert.ok(!JSON.stringify(avec.simulation.retraite).includes("NaN"));
 });
+
+test("Épargne sous zéro : pas de rendement sur le manque, qui croît du montant des dépenses non couvertes", () => {
+  const e = { motif: "demission", naissance: "1980-01-01", entree: "2020-01-01", notification: "2026-12-13", salaireReference: 3000, salaireAnnuel: 36000 };
+  const r = simulerAvecFrise(e, { aujourdHui: "2026-12-13", horizonAnnees: 0, capital: { epargne: 1000, depenses: 1000, rendement: 0.5 } });
+  const m = r.frise.mois.filter((l) => l.debut >= "2027-03-01").slice(0, 3).map((l) => l.capital);
+  assert.ok(m[0] < 0, "épargne déjà épuisée en mars 2027");
+  assert.equal(Math.round(m[1] - m[0]), -1000);
+  assert.equal(Math.round(m[2] - m[1]), -1000);
+});
