@@ -306,7 +306,7 @@ Limites relevées (non corrigées) :
 - Constaté (corrigé le soir même, voir « Retraite par défaut au taux plein ») : profil propreté, 62 ans 7 mois, inaptitude non pro : la retraite par défaut est l'âge légal avec 1 trimestre de décote (mars 2027) alors que le chômage pourrait courir jusqu'au taux plein (juin 2027) ; la phrase coupe le chômage à la retraite. Faut-il choisir par défaut l'âge du taux plein quand le chômage le permet ?
 - Scénario de la vidéo d'accueil : docs/video-scenario.md (75 s, 9 plans, profil fictif, points à trancher).
 
-## Titre de l'accueil et pied de page (13/12/2026, 20 h 45, branche accueil-titre, non fusionnée)
+## Titre de l'accueil et pied de page (13/12/2026, 20 h 45, branche accueil-titre, fusionnée et publiée vers 21 h 15 avec l'accord du propriétaire)
 - Constat (retour d'une proche du propriétaire) : « Pouvez-vous vous permettre de partir ? » se comprend « partir en vacances ». Décision du propriétaire : titre « Pouvez-vous vous permettre de quitter votre emploi ? » ; sous-titre explicatif « Licenciement, rupture conventionnelle ou démission : estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient. » (à reprendre dans la vidéo). Balise title mise à jour.
 - Description pour les moteurs de recherche : « gratuit » retiré (décision : ne pas parler de gratuité).
 - Pied de page : ligne au-dessus des mentions avec « Questions fréquentes » et « Nous écrire » en plus gros (15,5 px, gras) ; « À propos » reste dans la ligne des mentions (choix du propriétaire). Clics comptés dans GoatCounter : lien-faq, lien-ecrire.
