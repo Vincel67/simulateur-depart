@@ -416,7 +416,7 @@
       <div class="grille" style="margin-top:26px">
         <div style="display:grid;gap:6px">
           <label for="idccRecherche">Convention collective</label>
-          <input type="search" id="idccRecherche" placeholder="Rechercher : métallurgie, Syntec, n° IDCC…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <input type="search" id="idccRecherche" placeholder="Rechercher : métallurgie, Syntec, numéro…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <select id="idcc" aria-label="Convention collective"><option value="">Aucune ou je ne sais pas (règles du Code du travail)</option></select>
           <span class="petit" id="aideIdcc" aria-live="polite">Elle figure sur votre fiche de paie. Elle peut prévoir une indemnité plus élevée que la loi.</span>
         </div>
@@ -456,7 +456,7 @@
       <p class="etape">Étape 2</p>
       <h2>Votre départ</h2>
       <div class="grille" style="margin-top:22px">
-        <label>Motif <select id="motif"></select></label>
+        <label>Motif <select id="motif"></select><span class="petit" id="aideMotif" hidden>CSP : contrat de sécurisation professionnelle, proposé par l'employeur lors d'un licenciement économique (entreprises de moins de 1 000 salariés). Il remplace le préavis et ouvre une allocation plus élevée pendant 12 mois.</span></label>
         <div class="grille deux" id="blocCddDepart" hidden>
           <label>À la fin, l'employeur vous propose un CDI <select id="cddCdi"><option value="">Non</option><option value="accepte">Oui, je l'accepte</option><option value="refuse">Oui, je le refuse</option></select></label>
           <label id="ligRefus2" class="consent" hidden><span><input type="checkbox" id="cddRefus2"> C'est mon deuxième refus de CDI après un CDD en 12 mois</span></label>
@@ -632,7 +632,7 @@
   $("dateParam").textContent = dateLongue(Moteur.DATE_PARAMETRES);
   // Liste des conventions, filtrée par la barre de recherche (une seule correspondance : elle est choisie).
   const AIDE_IDCC = $("aideIdcc").textContent;
-  const optionConvention = (c) => new Option(`${c.nom} (IDCC ${c.idcc})`, c.idcc);
+  const optionConvention = (c) => new Option(`${c.nom} (n° ${c.idcc})`, c.idcc);
   function listerConventions() {
     const sel = $("idcc"), choisie = sel.value, q = $("idccRecherche").value.trim();
     const liste = Moteur.filtrerConventions(Moteur.CONVENTIONS, q);
@@ -647,7 +647,7 @@
     }
     $("aideIdcc").textContent = !q ? AIDE_IDCC
       : liste.length === 0 ? "Aucune convention trouvée. Elle n'est peut-être pas encore prise en charge : laissez « Aucune ou je ne sais pas »."
-      : liste.length === 1 ? `Trouvée et choisie : ${liste[0].nom} (IDCC ${liste[0].idcc}).`
+      : liste.length === 1 ? `Trouvée et choisie : ${liste[0].nom} (n° ${liste[0].idcc}).`
       : `${liste.length} conventions trouvées : choisissez dans la liste.`;
   }
   listerConventions();
@@ -721,6 +721,7 @@
 
   // ---------- Motif ----------
   function adapterMotif() {
+    $("aideMotif").hidden = !/^economique/.test($("motif").value);
     const m = $("motif").value;
     const rc = m === "rupture-conventionnelle", dem = m === "demission", cdd = /^cdd-/.test(m);
     $("libNotif").textContent = cdd ? (m === "cdd-terme" ? "Date de fin du contrat" : "Date de la rupture") : rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
@@ -869,6 +870,9 @@
     }
     let h = `<div class="question"><div class="petit" style="margin-bottom:4px">Question de votre convention collective</div><div class="q">${esc(vouvoyer(q.texte))}</div>`;
     if (indice) h += `<p class="petit" style="margin:-6px 0 10px"><span class="pastille">${indice}</span></p>`;
+    // Sans bulletin lu : où trouver la réponse (13/12/2026, réduction du jargon des questions de convention).
+    else if (/groupe|classe|coefficient|niveau|position|échelon|catégorie/i.test(q.texte)) h += `<p class="petit" style="margin:-6px 0 10px">Votre fiche de paie l'indique souvent, près de l'intitulé de votre poste (classification, coefficient ou statut cadre).</p>`;
+    else if (/forfait/i.test(q.texte)) h += `<p class="petit" style="margin:-6px 0 10px">Au forfait jours, votre temps de travail se compte en jours par an et non en heures ; c'est inscrit dans votre contrat et souvent sur la fiche de paie.</p>`;
     if (q.choix.length) h += `<div class="choix">${q.choix.map((c, i) => `<button type="button" data-i="${i}">${esc(c.libelle)}</button>`).join("")}</div>`;
     else h += `<div class="saisie"><input id="rep" type="${q.type === "date" ? "date" : "number"}" inputmode="numeric"><button type="button" class="principal" id="okRep" style="width:auto">OK</button></div>`;
     h += listeReponses() + `</div>`;
@@ -1069,7 +1073,11 @@
       ? `<p class="petit">Environ ${Math.round(c.duree / 30.42)} mois de droits, utilisés du ${dateLongue(c.debut)} au ${dateLongue(c.fin)} grâce au cumul avec le nouveau salaire.</p>`
       : `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p>`;
     h += `<table><tr><td class="petit">Période</td><td class="petit">Net par mois</td></tr>`;
-    const defChomage = (n) => esc(n).replace(/\bARE\b/, `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi : l'allocation chômage versée par France Travail.">ARE</span>`).replace(/\bASP\b/, `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle : versée pendant le contrat de sécurisation professionnelle (CSP), après un licenciement économique.">ASP</span>`);
+    // Libellés en clair (13/12/2026, réduction du jargon) ; les sigles restent en définition au survol.
+    const defChomage = (n) => n === "ARE" ? `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi (ARE), versée par France Travail.">Allocation chômage</span>`
+      : n === "ARE dégressive" ? `<span class="def" tabindex="0" data-def="Pour les salaires élevés, l'allocation baisse de 30 % à partir du 7e mois (dégressivité), sauf à partir de 55 ans.">Allocation chômage réduite</span>`
+      : /^ASP/.test(n) ? `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle (ASP), versée pendant le contrat de sécurisation professionnelle (CSP) après un licenciement économique.">Allocation du CSP</span>`
+      : esc(n);
     const cumul = c.periodes.filter((p) => p.cumul);
     for (const p of c.periodes.filter((p) => !p.cumul)) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
     if (cumul.length) {
@@ -1144,7 +1152,7 @@
     const montantIndemnite = r.indemniteNette ? r.indemniteNette.net : (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
     if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, d'environ" : "une indemnité d'environ"} <b>${e0(montantIndemnite)} net</b>`;
     const finChomage = c && c.statut === "indemnise" ? (d && d.depart <= c.fin ? new Date(Date.parse(d.depart) - 864e5).toISOString().slice(0, 10) : c.fin) : null;
-    if (finChomage) ph += `${montantIndemnite ? ", puis" : " Vous percevez"}${differe ? `, après un différé de ${duree(differe)},` : ""} environ <b>${e0(net(c.periodes[0].mensuelNet))} par mois</b> de chômage jusqu'au <b>${dateLongue(finChomage)}</b>.`;
+    if (finChomage) ph += `${montantIndemnite ? ", puis" : " Vous percevez"}${differe ? `, après un délai de ${duree(differe)} sans allocation,` : ""} environ <b>${e0(net(c.periodes[0].mensuelNet))} par mois</b> de chômage jusqu'au <b>${dateLongue(finChomage)}</b>.`;
     else if (montantIndemnite) ph += ", sans allocation chômage.";
     if (d && d.pension) {
       ph += sans ? ` Ensuite, <b>${duree(sans)} sans revenu</b> avant votre retraite` : ` Votre retraite`;
@@ -1167,7 +1175,7 @@
       sous = avant ? `${avant} mois avant votre retraite.` : d && d.depart ? "Après votre départ en retraite." : "";
     } else if (d && d.pension) {
       titre = sans ? `${duree(sans)} sans revenu avant la retraite.` : "Pas de période sans revenu avant la retraite.";
-      sous = differe ? `S'y ajoute un différé de ${duree(differe)} avant le chômage.` : objectif === "parcours" ? "Indiquez votre épargne : vous saurez si elle tient." : "";
+      sous = differe ? `S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : objectif === "parcours" ? "Indiquez votre épargne : vous saurez si elle tient." : "";
     } else {
       titre = `Votre contrat prend fin le ${dateLongue(r.finContrat)}.`;
       sous = sans ? `Puis ${duree(sans)} sans revenu sur la période affichée.` : "";
@@ -1193,7 +1201,7 @@
         $("titreBudget").innerHTML = `Environ ${e0(net(c.periodes[0].mensuelNet))} par mois de chômage.`;
         $("sousTitre").textContent = `Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}.`;
         k = kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), c.periodes.length > 1 ? "au début, puis il diminue" : "pendant toute la durée", "chomage")
-          + kpi("Premier versement", court(c.debut), differe ? `après un différé de ${duree(differe)}` : "sans différé")
+          + kpi("Premier versement", court(c.debut), differe ? `après ${duree(differe)} d'attente` : "sans attente")
           + kpi("Durée des droits", `${Math.round(c.duree / 30.42)} mois`, `jusqu'au ${court(c.fin)}`);
       } else {
         $("titreBudget").innerHTML = "Pas d'allocation chômage.";
@@ -1244,7 +1252,7 @@
 
   // Tableau de bord : graphe en escalier (un bloc par phase : largeur = durée, hauteur = revenu mensuel) et courbe de l'épargne,
   // sur le même axe du temps. Les phases viennent du moteur (src/phases.js).
-  const PHASES = { contrat: "Salaire et préavis", differe: "Différé", chomage: "Chômage", emploi: "Nouvel emploi", sans: "Sans revenu", retraite: "Retraite" };
+  const PHASES = { contrat: "Salaire et préavis", differe: "Attente avant le chômage", chomage: "Chômage", emploi: "Nouvel emploi", sans: "Sans revenu", retraite: "Retraite" };
   const TEINTES = { contrat: "#ffffff", chomage: "#4f8fd6", emploi: "#5fd4c4", retraite: "#a8cdf5" };
   const plusUnJour = (iso) => new Date(Date.parse(iso) + 864e5).toISOString().slice(0, 10);
   const moinsUnJour = (iso) => new Date(Date.parse(iso) - 864e5).toISOString().slice(0, 10);
@@ -1375,10 +1383,10 @@
     if (m.type === "contrat") return `<b>Salaire et préavis</b>, ${periode}${ecoule} : environ ${e0(m.montant)} par mois. Le solde de tout compte et l'indemnité sont versés à la fin du contrat.`;
     if (m.type === "differe") {
       const d = c.differes || {}, parts = [];
-      if (d.specifique) parts.push(`${d.specifique} jours au titre de la somme négociée`);
+      if (d.specifique) parts.push(`${d.specifique} jours au titre de la part de l'indemnité au-delà du minimum légal`);
       if (d.conges) parts.push(`${d.conges} jours au titre des congés payés`);
       if (d.attente) parts.push(`${d.attente} jours de délai d'attente`);
-      return `<b>Différé avant indemnisation</b>, ${periode}. Aucun revenu : ${parts.join(", ") || "délai avant le premier versement"}.`;
+      return `<b>Attente avant le chômage</b>, ${periode}. Aucun revenu : ${parts.join(", ") || "délai avant le premier versement"}.`;
     }
     if (m.type === "chomage") return `<b>Chômage</b>, ${periode} : environ ${e0(m.montant)} par mois.`;
     if (m.type === "emploi") return `<b>Nouvel emploi</b>, ${periode} : environ ${e0(m.montant)} par mois.`;
@@ -1482,7 +1490,7 @@
     const f = s.frise, d = s.depart, c = f.chiffres, kc = f.capital;
     const J = Moteur.joursParType(phases(s));
     let h = `<table><tr><td>Sans revenu${d ? " avant la retraite" : ""}, après ${s.simulation.chomage && s.simulation.chomage.statut === "indemnise" ? "le chômage" : "le contrat"}</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
-    if (J.differe) h += `<tr><td>Différé avant le chômage</td><td>${duree(J.differe)}</td></tr>`;
+    if (J.differe) h += `<tr><td><span class="def" tabindex="0" data-def="Délai légal avant le premier versement : 7 jours d'attente, allongés par les congés payés indemnisés et par la part de l'indemnité au-delà du minimum légal.">Attente avant le premier versement</span></td><td>${duree(J.differe)}</td></tr>`;
     h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${e0(c.totalJusquARetraite)}</td></tr><tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${e0(c.revenuMensuelMoyen)}</td></tr></table>`;
     let hc = "";
     if (kc) {
@@ -1529,7 +1537,7 @@
           ["Notification", (s) => court(s.notification)],
           ["Fin du contrat", (s) => court(s.simulation.finContrat)],
           [entree().supplementNegocie ? "Indemnité + négocié" : "Indemnité", (s) => k(s.simulation.indemniteNette ? s.simulation.indemniteNette.net : 0)],
-          ["Sans revenu", (s) => { const J = Moteur.joursParType(phases(s)); return (J.sans ? duree(J.sans) : "0") + (J.differe ? `<br><span class="petit">+ ${duree(J.differe).replace(/ jours?$/, " j")} de différé</span>` : ""); }],
+          ["Sans revenu", (s) => { const J = Moteur.joursParType(phases(s)); return (J.sans ? duree(J.sans) : "0") + (J.differe ? `<br><span class="petit">+ ${duree(J.differe).replace(/ jours?$/, " j")} d'attente</span>` : ""); }],
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
         ];
