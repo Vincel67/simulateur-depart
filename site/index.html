@@ -1089,7 +1089,9 @@
     });
     // Numérotation selon le scénario (« Étape 2 sur 5 ») et coche sur les étapes remplies. Corrigé le 13/12/2026 : les
     // libellés étaient fixes (« Étape 1 », « Étape 2 », « Après le contrat », « Plus tard », « Étape 5 »).
-    const etapes = SECTIONS[objectif].filter((id) => id !== "sBudget" && id !== "sRevenus" && !$(id).hidden);
+    // Total fixé par l'étude choisie, pas par les sections déjà dévoilées (corrigé le 13/12/2026 : « Étape 1 sur 1 »,
+    // puis « 1 sur 2 », avant « sur 5 » au début de l'étude complète).
+    const etapes = SECTIONS[objectif].filter((id) => id !== "sBudget" && id !== "sRevenus");
     etapes.forEach((id, i) => { $(id).querySelector(".etape").textContent = `Étape ${i + 1} sur ${etapes.length}`; });
     $("sRevenus").querySelector(".etape").textContent = "Pour aller plus loin";
     document.querySelectorAll("#reperes a").forEach((a) => { const sec = $(a.dataset.s); if (sec) sec.classList.toggle("fait", a.classList.contains("fait") && !a.hidden); });

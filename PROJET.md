@@ -308,6 +308,10 @@ Limites relevées (non corrigées) :
 
 - 13/12/2026, 21 h 32 : badge « BÊTA » supprimé de l'en-tête (décision du propriétaire, branche sans-beta, fusionnée et publiée).
 
+## Étapes et congés (13/12/2026, 23 h 10, branche etapes-conges)
+- Numérotation des étapes : le total comptait les seules sections déjà dévoilées (« Étape 1 sur 1 », puis « 1 sur 2 » au début de l'étude complète). Le total suit désormais l'étude choisie : 5 (complète), 2 (indemnité), 3 (chômage, retraite). Vérifié dans Chromium pour les quatre études, sans erreur.
+- Congés lus sur le bulletin (12,5 jours au lieu de 37,5 sur le bulletin fictif de la vidéo) : pas un défaut du site. Le PDF fictif plaçait des valeurs hors de la page, ignorées à la lecture ; regénéré dans une page plus large, il donne bien 37,5 jours.
+
 ## Titre de l'accueil et pied de page (13/12/2026, 20 h 45, branche accueil-titre, fusionnée et publiée vers 21 h 15 avec l'accord du propriétaire)
 - Constat (retour d'une proche du propriétaire) : « Pouvez-vous vous permettre de partir ? » se comprend « partir en vacances ». Décision du propriétaire : titre « Pouvez-vous vous permettre de quitter votre emploi ? » ; sous-titre explicatif « Licenciement, rupture conventionnelle ou démission : estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient. » (à reprendre dans la vidéo). Balise title mise à jour.
 - Description pour les moteurs de recherche : « gratuit » retiré (décision : ne pas parler de gratuité).
