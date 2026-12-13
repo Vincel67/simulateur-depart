@@ -346,6 +346,16 @@ Limites relevées (non corrigées) :
 7. Version payante, si les fausses portes montrent un intérêt (fin de l'anonymat, statut, CGV, paiement).
 - Indépendants et professions libérales : écartés pour l'instant (13/12) — l'indemnité, le préavis et les conventions ne s'appliquent pas ; ATI ≈ 600-800 €/mois 6 mois sous conditions strictes ; retraite des libéraux : 10 sections CNAVPL + CNBF, coût élevé. À reconsidérer si la demande apparaît sur contact@ ; option légère : page d'information sans calcul. Polypensionnés salariés : à envisager plus tard.
 
+## Référencement, lot 1 : bases techniques (13/12/2026, nuit, branche `referencement-lot1`)
+- `site/robots.txt` (tout autorisé, annonce le sitemap) et `site/sitemap.xml` (accueil, FAQ, À propos ; mentions légales et nouveau.html exclues). Ajouter toute nouvelle page indexable au sitemap (le test le vérifie pour celles qui y sont).
+- Canoniques absolues, Open Graph et carte Twitter sur accueil, FAQ, À propos ; image de partage `site/partage.jpg` (1200×630, B · Nuit, frise préavis / attente / chômage / retraite).
+- Descriptions : ajoutées à À propos et Mentions légales ; celle de l'accueil raccourcie à 157 caractères (Google coupe vers 155-160) : « Licenciement, rupture conventionnelle, démission : estimez indemnité, chômage et retraite selon les règles officielles, et jusqu'à quand votre épargne tient. » (« sans inscription » retiré).
+- nouveau.html : noindex (redirection conservée), canonique relative retirée (noindex et canonique se contredisent). Mentions légales : noindex conservé.
+- Données structurées : WebSite + WebApplication sur l'accueil (sans prix : pas de « gratuit ») ; FAQPage sur la FAQ, générée depuis les `<details>` par `npm run faq` (scripts/faq-donnees.mjs ; « Nous écrire » écartée). À relancer après toute modification de la FAQ, sinon le test échoue. Réserve : Google n'affiche plus guère les FAQ enrichies hors sites officiels ou de santé ; l'intérêt est surtout la lisibilité par les moteurs et assistants.
+- tests/referencement.test.js (6 tests). 289 tests au total.
+- À trancher par le propriétaire : titre de l'accueil (76 caractères, coupé vers 60 dans Google, et sans les mots recherchés « simulateur », « indemnité »). Proposition : « Simulateur indemnité, chômage et retraite · Maîtriser son départ ».
+- À faire par le propriétaire : Search Console (propriété « Domaine », enregistrement TXT dans la zone OVH), puis soumettre sitemap.xml ; option Bing Webmaster Tools (import depuis Search Console).
+
 ## FAQ, « Nous écrire », avis « utile ? » (13/12/2026, branche faq-utile)
 - site/faq.html, tirée de docs/faq-brouillon.md (désormais la source ; reporter toute modification dans les deux). Corrigé avant publication : « contrôlées à la main » → « passées en revue, la plupart contrôlées à la main » (3239 et 1404 non approfondies) ; « complétée et corrigée » → « complétée (journalistes) » (cohérent avec les mentions : bibliothèque réutilisée sans modification) ; net après impôt : taux saisi, sinon grille du taux neutre.
 - Pied de page : Questions fréquentes · À propos · Nous écrire · Mentions légales ; adresse assemblée par JavaScript (absente en clair de faq.html ; elle reste lisible dans les mentions légales et dans la configuration COLLECTE).
