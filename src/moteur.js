@@ -118,8 +118,18 @@ function reponseAuto(question, ctx) {
     const norme = (v) => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const deja = Object.entries(ctx.reponses ?? {})
       .filter(([cle]) => /catégorie|groupe|position/.test(cle.split(" . ").pop()))
-      .map(([, v]) => norme(v));
+      .flatMap(([, v]) => [].concat(v).map(norme));
     let reprise = question.choix.filter((c) => deja.includes(norme(c.valeur)));
+    // Libellés plus ou moins détaillés : « Cadres (Classes 5 à 7) » / « Cadres » ; cadre ou non-cadre seulement
+    // quand le choix est binaire et sans ambiguïté (« Techniciens » → « Non-cadres »).
+    const estNonCadre = (v) => /\bnon cadres?\b/.test(v), estCadre = (v) => /\bcadres?\b/.test(v) && !estNonCadre(v);
+    const memeCle = [].concat(ctx.reponses?.[question.cle] ?? [])[0];
+    if (!reprise.length && (memeCle != null || deja.length === 1)) {
+      const d = memeCle != null ? norme(memeCle) : deja[0], cadres = question.choix.filter((c) => estCadre(norme(c.valeur))), nonCadres = question.choix.filter((c) => estNonCadre(norme(c.valeur)));
+      if (estCadre(d) && cadres.length === 1) reprise = cadres;
+      else if (!estCadre(d) && !estNonCadre(d) && nonCadres.length === 1 && cadres.length === 1 && question.choix.length === 2) reprise = nonCadres;
+      else if (estNonCadre(d) && nonCadres.length === 1) reprise = nonCadres;
+    }
     // Libellés différents pour la même catégorie (« Techniciens et agents de maîtrise TAM » / « TAM ») : sigle commun.
     if (!reprise.length) reprise = question.choix.filter((c) => deja.some((d) => /\btam\b/.test(d) && /\btam\b/.test(norme(c.valeur))));
     if (reprise.length === 1) return { valeur: reprise[0].valeur, libelle: reprise[0].libelle };
@@ -132,6 +142,12 @@ function reponseAuto(question, ctx) {
     const eco = /^economique/.test(ctx.motif);
     return { valeur: eco ? "'Oui'" : "'Non'", libelle: eco ? "Oui" : "Non" };
   }
+
+  // Métallurgie (3248) : « licencié pour absence prolongée ou absences répétées… ? » n'a de sens que pour un
+  // licenciement pour motif personnel ; pour tout autre motif (économique, inaptitude, rupture conventionnelle) : non.
+  // Ajouté le 13/12/2026 (question posée à tort, campagne de débogage ; tests/categories.test.js).
+  if (question.type === "oui-non" && ctx.motif && ctx.motif !== "personnel" && /licencié pour le motif suivant.*absence/i.test(question.texte))
+    return { valeur: "'Non'", libelle: "Non" };
 
   const estAge = /^(âge|age)\b/.test(dernier);
   const estAnciennete = /^ancienneté/.test(dernier);
@@ -215,9 +231,18 @@ function derouler(creerMoteur, situationBase, reponses, ctx) {
   const auto = [];
   // Préavis et indemnité partagent le même objet de réponses : on ne garde que les règles
   // que ce simulateur connaît (le moteur refuse une règle inconnue).
-  const connues = new Set(Object.keys(creerMoteur().engine.getParsedRules()));
-  for (const [cle, valeur] of Object.entries(reponses)) {
-    if (!connues.has(cle)) continue;
+  const regles = creerMoteur().engine.getParsedRules();
+  for (const [cle, brute] of Object.entries(reponses)) {
+    if (!regles[cle]) continue;
+    // Même règle, choix différents selon le calcul (banque : « Techniciens » au préavis, « Non-cadres » à l'indemnité).
+    // Corrigé le 13/12/2026 : la valeur du préavis était transmise telle quelle à l'indemnité, qui ne la reconnaissait
+    // pas et retenait 0 € de convention sans rien signaler (573, 1266, 1483, 1606, 1672, 2120, 2511, transport aérien ;
+    // tests/categories.test.js). Une réponse hors des choix de ce calcul est écartée : reprise ci-dessous ou reposée.
+    // Une même clé peut porter plusieurs réponses (une par calcul) : on prend celle qui figure parmi les choix.
+    const valeurs = regles[cle].rawNode?.cdtn?.valeurs;
+    const candidates = [].concat(brute);
+    const valeur = valeurs ? candidates.find((v) => Object.values(valeurs).includes(v)) : candidates[candidates.length - 1];
+    if (valeur == null) continue;
     situation[cle] = /^\d{4}-\d{2}-\d{2}$/.test(valeur) ? versMoteur(valeur) : valeur;
   }
   for (let i = 0; i < MAX_QUESTIONS; i++) {
@@ -286,7 +311,7 @@ export function finPreavis(notification, duree, unite) {
  * @param {number} e.salaireReference
  * @param {boolean} [e.inaptitudePro]
  * @param {number} [e.idcc]
- * @param {Record<string,string>} [e.reponses]
+ * @param {Record<string,string|string[]>} [e.reponses]  Plusieurs valeurs pour une clé : une par calcul (préavis, indemnité)
  */
 export function indemniteLicenciement(e) {
   return proratiser(e, (x) => journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, x), x));
@@ -403,7 +428,7 @@ function chimieCadres(res, e) {
  */
 function plafondsOmis(res, e) {
   if (e.idcc !== 2264 || res.conventionnel == null) return res;
-  const cadre = Object.entries(e.reponses ?? {}).some(([k, v]) => k.endsWith("hospitalisation privées . indemnité de licenciement . catégorie professionnelle") && v === "'Cadres'");
+  const cadre = Object.entries(e.reponses ?? {}).some(([k, v]) => k.endsWith("hospitalisation privées . indemnité de licenciement . catégorie professionnelle") && [].concat(v).includes("'Cadres'"));
   if (!cadre) return res;
   const plafond = (moisEntiers(e.entree, e.sortie) > 15 * 12 ? 15 : 12) * e.salaireReference;
   if (res.conventionnel <= plafond) return res;
@@ -706,12 +731,20 @@ function departChoisi(retraite, age) {
 }
 
 /** Simulation complète + frise pour une date de notification. */
+/** Au-delà, la retraite est « lointaine » : pas de projection jusqu'à elle (années). */
+export const SEUIL_RETRAITE_LOINTAINE = 10;
+
 export function simulerAvecFrise(e, f = {}) {
   const r = simuler(e);
   if (r.statut !== "resultat") return { statut: r.statut, simulation: r };
-  const d = departChoisi(r.retraite, f.age);
+  const choisi = departChoisi(r.retraite, f.age);
+  // Retraite à plus de 10 ans de la fin du contrat : projeter sans aucun revenu jusque-là n'a pas de sens (« 403 mois
+  // sans revenu » à 30 ans). La frise s'arrête alors 12 mois après le chômage, comme sans retraite estimée.
+  // Décision du propriétaire du 13/12/2026 (seuil de 10 ans) ; tests/trajectoire.test.js.
+  const lointaine = choisi && choisi.depart > ajouterMois(r.finContrat, 12 * SEUIL_RETRAITE_LOINTAINE) ? choisi : null;
+  const d = lointaine ? null : choisi;
   const frise = construireFrise(r, e, { ...f, depart: d?.depart, pension: d?.pension });
-  return { statut: "resultat", simulation: r, depart: d, frise };
+  return { statut: "resultat", simulation: r, depart: d, retraiteLointaine: lointaine, frise };
 }
 
 /**

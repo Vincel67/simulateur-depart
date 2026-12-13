@@ -144,7 +144,7 @@ function precarite(e, totalSalaires) {
   // Type de CDD propre à la convention (CDD d'usage…) : réponse de l'utilisateur, sinon cas général.
   const reponses = e.reponses ?? {};
   const cleType = C + "type de cdd";
-  if (reponses[cleType]) situation[cleType] = reponses[cleType];
+  if (reponses[cleType]) situation[cleType] = [].concat(reponses[cleType]).at(-1);
   else if (e.cdd?.type !== "usage") situation[cleType] = "'Autres'";
   else {
     // CDD d'usage : la bibliothèque retient d'office la première variante ; on demande laquelle s'applique quand la
