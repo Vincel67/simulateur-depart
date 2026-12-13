@@ -18,10 +18,10 @@ Pour chaque mois, jusqu'à votre retraite : l'indemnité de départ, le préavis
 estimée et l'évolution de votre épargne. Vous pouvez aussi ne calculer qu'une partie : indemnité, chômage ou retraite.
 
 ### Les résultats sont-ils fiables ?
-Ce sont des estimations. Elles appliquent les règles officielles à partir de vos réponses, avec des hypothèses
-simplificatrices (par exemple un salaire net estimé à 77 % du brut si vous ne le saisissez pas). Elles ne remplacent
-ni votre employeur, ni France Travail, ni votre caisse de retraite, ni un avocat. Faites confirmer les montants avant
-toute décision.
+Les résultats sont calculés selon les règles officielles, à partir de vos réponses et de quelques hypothèses
+simplificatrices, toujours indiquées (par exemple un salaire net de 77 % du brut si vous ne le saisissez pas). Ils ne
+remplacent ni votre employeur, ni France Travail, ni votre caisse de retraite, ni un avocat. Faites confirmer les
+montants avant toute décision.
 
 ### D'où viennent les règles ?
 - Indemnités et préavis des conventions collectives : la bibliothèque de calcul du Code du travail numérique
@@ -40,15 +40,17 @@ peut prévoir davantage.
 Non. Tout est calculé dans votre navigateur. Vos saisies et vos fichiers (bulletin de salaire, relevé de carrière) ne
 sont transmis ni à ce site ni à un tiers, et rien n'est conservé quand vous fermez la page. La fréquentation est
 mesurée de façon anonyme, sans cookie.
-À TRANCHER : à compléter quand la collecte d'adresses email sera en place (seule exception : l'adresse que vous
-choisissez de nous laisser).
+Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu d'une nouveauté, avec votre
+accord. Elle est confiée à Brevo, notre prestataire d'envoi établi en France, sert uniquement à ces messages, et vous
+pouvez vous désinscrire en un clic.
 
 ---
 
 ## L'indemnité de départ
 
 ### Quelle indemnité est retenue, la légale ou la conventionnelle ?
-La plus favorable des deux. Le détail affiche les deux montants quand la convention en prévoit un.
+Comme le prévoit la loi, la plus favorable des deux. Le détail affiche les deux montants quand la convention en
+prévoit un.
 
 ### Quel salaire faut-il saisir ?
 Votre salaire brut mensuel moyen, primes comprises : la moyenne des 12 derniers mois ou celle des 3 derniers mois,
@@ -65,7 +67,8 @@ compensatrice de congés payés reste due.
 
 ### Mon indemnité sera-t-elle imposée ?
 L'indemnité légale ou conventionnelle de licenciement est exonérée d'impôt. Au-delà, une partie peut être imposable
-et soumise à cotisations selon des plafonds. Le simulateur affiche un montant net avant impôt sur le revenu.
+et soumise à cotisations selon des plafonds. Le simulateur donne l'indemnité en brut et en net ; le net après impôt
+s'affiche si vous renseignez votre taux de prélèvement à la source.
 Attention : le budget 2027, encore en discussion au Parlement, pourrait réduire fortement ces exonérations pour les
 indemnités versées à partir du 1er janvier 2027. Le simulateur applique les règles de 2026 et le signale.
 
@@ -126,9 +129,17 @@ Non. Tous les montants sont en euros d'aujourd'hui.
 
 ---
 
-## Limites connues (à afficher ou non : À TRANCHER)
-- CDD, intérim, fonction publique : non pris en charge.
-- Conventions : quelques cas particuliers ne sont pas modélisés (ex. exclusions de la majoration d'âge dans les
-  bureaux d'études techniques, primes variables dans la banque, CDI d'opération dans le machinisme agricole).
-- Journalistes de plus de 15 ans d'ancienneté : le montant est fixé par une commission arbitrale.
-- Impôt sur le revenu : taux du prélèvement à la source saisi ou estimé, pas de calcul du foyer.
+## Limites connues
+- CDD, intérim, fonction publique : non pris en charge pour l'instant.
+- Journalistes de plus de 15 ans d'ancienneté : le montant est fixé par une commission arbitrale ; le simulateur
+  affiche le minimum de 15 mois.
+- Impôt sur le revenu : taux du prélèvement à la source saisi ou estimé, pas de calcul de l'impôt du foyer.
+
+---
+
+## Nous écrire
+
+### Comment proposer une amélioration ou signaler une erreur ?
+Écrivez-nous à contact@maitrisersondepart.fr. Une situation mal prise en compte, un résultat qui vous surprend, une
+fonction qui vous manque : chaque message est lu. Pour un résultat, indiquez si possible votre convention collective
+et le motif de départ, sans données personnelles inutiles.
