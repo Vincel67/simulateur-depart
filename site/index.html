@@ -355,10 +355,43 @@
   body.accueil-seul footer .liens-pied { padding-top: clamp(18px, 2vh, 26px); }
   /* Grand écran en hauteur (iPad en portrait) : encore plus d'air entre les blocs. */
   @media (min-width: 700px) and (min-height: 1000px) {
-    body.accueil-seul .accueil h1 { font-size: clamp(60px, 9.6vw, 84px); }
-    body.accueil-seul .accroche { margin-top: 4vh; font-size: 23px; max-width: 600px; }
-    body.accueil-seul .actions { margin-top: 7vh; }
-    body.accueil-seul .ou { margin-top: 4.5vh; }
+    body.accueil-seul .accueil h1 { font-size: clamp(56px, 8.8vw, 76px); }
+    body.accueil-seul .accroche { margin-top: 3vh; font-size: 23px; max-width: 600px; }
+    body.accueil-seul .actions { margin-top: 3.5vh; }
+    body.accueil-seul .ou { margin-top: 2.5vh; }
+    body.accueil-seul .demo-vignette .demo-image { height: 22vh; }
+  }
+  /* Vidéo de démonstration (13/12/2026) : jamais lancée seule ; bouton sur téléphone, vignette sur tablette et
+     ordinateur ; lecture dans une fenêtre par-dessus la page, fermée par la croix, Échap, un toucher à côté ou la fin. */
+  .demo-pilule { margin-top: 2px; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--ciel); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .demo-pilule span { font-size: 12px; margin-right: 4px; }
+  .demo-vignette { display: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--ciel); }
+  .demo-image { position: relative; display: block; height: 100%; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; border: 1px solid #2c4a78; box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: transform .15s, border-color .15s; }
+  .demo-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .demo-vignette:hover .demo-image { transform: scale(1.02); border-color: var(--ciel); }
+  .demo-lecture { position: absolute; left: 50%; bottom: 4%; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .demo-lecture::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent var(--nuit); }
+  .demo-legende { display: block; margin-top: 12px; font-size: 15px; font-weight: 600; }
+  .demo-fenetre { position: fixed; inset: 0; z-index: 100; background: rgba(4, 12, 26, .94); display: flex; align-items: center; justify-content: center; }
+  .demo-fenetre[hidden] { display: none; }
+  .demo-fenetre video { max-height: 88vh; max-height: 88svh; max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
+  .demo-fermer { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+  .demo-fermer:hover { background: rgba(255,255,255,.25); }
+  /* Tablette en portrait : vignette sous les boutons, écarts resserrés pour tenir sur un écran. */
+  @media (min-width: 700px) {
+    .demo-pilule { display: none; }
+    .demo-vignette { display: flex; flex-direction: column; align-items: center; margin: clamp(20px, 3vh, 36px) auto 0; }
+    .demo-vignette .demo-image { height: clamp(200px, 24vh, 300px); }
+  }
+  /* Ordinateur et tablette en paysage : deux colonnes, texte à gauche, vignette à droite. */
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .accueil { max-width: 1180px; display: grid; grid-template-columns: 1fr auto; column-gap: 72px; align-items: center; text-align: left; }
+    body.accueil-seul .accueil { display: grid; align-content: center; }
+    .accueil .accroche { margin-left: 0; }
+    .accueil .actions { align-items: flex-start; }
+    .accueil .limitees { justify-content: flex-start; }
+    .demo-vignette { margin: 0; }
+    .demo-vignette .demo-image { height: min(60vh, 560px); }
   }
   body.accueil-seul footer .ligne { color: #8a9bb5; }
   body.accueil-seul footer summary { color: var(--ciel); }
@@ -375,10 +408,12 @@
   </header>
 
   <section class="accueil" id="accueil">
+    <div class="accueil-texte">
     <h1>Pouvez-vous vous permettre de quitter votre emploi&nbsp;?</h1>
     <p class="accroche">Licenciement, rupture conventionnelle ou démission&nbsp;: estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient.</p>
     <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
       <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
+      <button type="button" class="demo-pilule" data-demo><span aria-hidden="true">▶</span> Voir la démo · 1 min</button>
       <p class="ou">Ou seulement&nbsp;:</p>
       <div class="limitees">
         <button type="button" data-objectif="indemnite">Mon indemnité de départ</button>
@@ -386,6 +421,11 @@
         <button type="button" data-objectif="retraite">Ma retraite</button>
       </div>
     </div>
+    </div>
+    <button type="button" class="demo-vignette" data-demo aria-label="Voir la démonstration en vidéo, 1 minute">
+      <span class="demo-image"><img src="video/demo-affiche.jpg" alt="" width="540" height="960"><span class="demo-lecture" aria-hidden="true"></span></span>
+      <span class="demo-legende">Voir la démo · 1 min</span>
+    </button>
   </section>
 </div>
 
@@ -645,6 +685,13 @@
   </div>
 </footer>
 
+<div class="demo-fenetre" id="demo" role="dialog" aria-modal="true" aria-label="Démonstration en vidéo" hidden>
+  <button type="button" class="demo-fermer" id="demoFermer" aria-label="Fermer la vidéo">×</button>
+  <video id="demoVideo" controls playsinline preload="none" poster="video/demo-affiche.jpg">
+    <source src="video/demo.mp4" type="video/mp4">
+  </video>
+</div>
+
 <script src="moteur.js"></script>
 <script>
   // Mesure d'audience anonyme, sans cookie (GoatCounter). Vide : aucune mesure. Ne jamais envoyer de saisie.
@@ -748,6 +795,20 @@
     if (defiler) setTimeout(() => $(cible).scrollIntoView({ behavior: "smooth" }), 60);
   }
   document.querySelectorAll("[data-objectif]").forEach((b) => b.addEventListener("click", () => choisirObjectif(b.dataset.objectif)));
+  // Vidéo de démonstration : ouverte au clic seulement (preload="none" : rien n'est téléchargé avant), comptée dans GoatCounter.
+  (() => {
+    const fen = $("demo"), vid = $("demoVideo"); let retour = null;
+    const ouvrir = () => { retour = document.activeElement; fen.hidden = false; document.body.style.overflow = "hidden";
+      try { vid.currentTime = 0; } catch (e) {} vid.play().catch(() => {}); compter("video-ouverte"); $("demoFermer").focus(); };
+    const fermer = () => { if (fen.hidden) return; vid.pause(); fen.hidden = true; document.body.style.overflow = "";
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (retour && retour.focus) retour.focus(); };
+    document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", ouvrir));
+    $("demoFermer").addEventListener("click", fermer);
+    fen.addEventListener("click", (e) => { if (e.target === fen) fermer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !fen.hidden) fermer(); });
+    vid.addEventListener("ended", () => { compter("video-fin"); fermer(); });
+  })();
+
 
   // ---------- Salaire sur 12 mois ----------
   function majAnnuel() {
