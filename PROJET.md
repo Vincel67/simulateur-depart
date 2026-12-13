@@ -308,6 +308,12 @@ Limites relevées (non corrigées) :
 
 - 13/12/2026, 21 h 32 : badge « BÊTA » supprimé de l'en-tête (décision du propriétaire, branche sans-beta, fusionnée et publiée).
 
+## Vidéo de démonstration sur l'accueil (13/12/2026, 23 h 45, branche video-accueil)
+- Décisions du propriétaire : pas de lancement automatique ; téléphone = bouton « ▶ Voir la démo · 1 min » sous « Faire l'étude complète » ; tablette en portrait = vignette sous les boutons ; ordinateur et tablette en paysage = deux colonnes, vignette verticale à droite ; fermeture par Échap (clavier) et croix sur tous les appareils (aussi : toucher à côté, fin de la vidéo).
+- site/video/demo.mp4 (v6 validée, 67 s, 4,7 Mo, lecture progressive) et demo-affiche.jpg (dernière courbe, sans texte en bas). preload="none" : rien n'est téléchargé avant le clic (vérifié). Événements GoatCounter : video-ouverte, video-fin.
+- Vérifié (Chromium) : iPhone 390×844, iPad portrait et paysage, Mac 1440×900, 1280×760, 1920×1080 : accueil à la hauteur de l'écran, ouverture, fermeture par Échap, croix et toucher à côté, aucune erreur. Petit iPhone 375×667 : dépassement aggravé (860 px au lieu de 804).
+- La vidéo est publique (c'est son rôle) ; son scénario et ses outils restent dans le dépôt privé de notes.
+
 ## Étapes et congés (13/12/2026, 23 h 10, branche etapes-conges, fusionnée et publiée avec l'accord du propriétaire)
 - Numérotation des étapes : le total comptait les seules sections déjà dévoilées (« Étape 1 sur 1 », puis « 1 sur 2 » au début de l'étude complète). Le total suit désormais l'étude choisie : 5 (complète), 2 (indemnité), 3 (chômage, retraite). Vérifié dans Chromium pour les quatre études, sans erreur.
 - Congés lus sur le bulletin (12,5 jours au lieu de 37,5 sur le bulletin fictif de la vidéo) : pas un défaut du site. Le PDF fictif plaçait des valeurs hors de la page, ignorées à la lecture ; regénéré dans une page plus large, il donne bien 37,5 jours.
