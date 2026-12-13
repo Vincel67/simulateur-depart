@@ -285,6 +285,9 @@
   details.tp summary { cursor: pointer; font-weight: 600; }
   details.tp .grille { margin-top: 10px; }
   @media (min-width: 620px) { .grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  form.collecte { display: grid; gap: 10px; margin-top: 12px; }
+  form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+  form.collecte .petit-cta { justify-self: start; padding: 10px 18px; }
 </style>
 </head>
 <body>
@@ -541,7 +544,7 @@
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
         <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
-        <p>Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
+        <p data-confidentialite="Confidentialité totale sur vos calculs : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu, avec votre accord.">Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
       </div>
     </details>
   </div>
@@ -551,6 +554,10 @@
 <script>
   // Mesure d'audience anonyme, sans cookie (GoatCounter). Vide : aucune mesure. Ne jamais envoyer de saisie.
   window.MESURE = { code: "maitrisersondepart" };
+  // Collecte d'adresses (Brevo, double confirmation) : PRÊTE MAIS DÉSACTIVÉE tant que `action` est vide. Pour
+  // l'activer : créer le formulaire d'inscription dans Brevo (double opt-in, liste « Bêta »), copier l'adresse
+  // d'envoi du formulaire intégré (https://….sibforms.com/serve/…) dans `action`, puis relire les mentions.
+  window.COLLECTE = { action: "", responsable: "", contact: "" };
   if (window.MESURE.code) {
     const sc = document.createElement("script");
     sc.async = true; sc.src = "https://gc.zgo.at/count.js";
@@ -1433,10 +1440,42 @@
     rapport: "Ce rapport n'est pas encore disponible. Nous le préparons : prix envisagé 29 €, en paiement unique. Merci, votre intérêt a été compté.",
     negocier: "Ce calcul n'est pas encore disponible. Nous le préparons, il sera inclus dans le rapport complet (prix envisagé 29 €). Merci, votre intérêt a été compté.",
   };
+  // Formulaire d'adresse email (affiché seulement si la collecte est activée). Seule donnée transmise par le site :
+  // l'adresse saisie volontairement, envoyée à Brevo après consentement explicite (case non cochée par défaut).
+  function formulaireEmail(porte) {
+    const c = window.COLLECTE || {};
+    if (!c.action) return "";
+    return `<form class="collecte" data-porte-form="${porte}" novalidate>
+      <label>Votre adresse email, pour être prévenu de la sortie <input type="email" name="EMAIL" autocomplete="email" required></label>
+      <label class="consent"><input type="checkbox" name="OPT_IN" value="1"> J'accepte de recevoir un email à la sortie du rapport et des informations sur Maîtriser son départ. Désinscription en un clic.</label>
+      <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <input type="hidden" name="locale" value="fr">
+      <button type="submit" class="cta petit-cta">Me prévenir</button>
+      <p class="petit">Votre adresse est confiée à Brevo, notre prestataire d'envoi établi en France, et sert uniquement à ces messages. Un email de confirmation vous sera envoyé. Vous pouvez demander à tout moment l'accès ou la suppression${c.contact ? ` : ${esc(c.contact)}` : ""}. Responsable du traitement : ${esc(c.responsable || "l'éditeur du site")}.</p>
+      <p class="petit collecte-etat" aria-live="polite"></p>
+    </form>`;
+  }
+  document.addEventListener("submit", async (ev) => {
+    const f = ev.target.closest("form.collecte");
+    if (!f) return;
+    ev.preventDefault();
+    const etat = f.querySelector(".collecte-etat");
+    const email = f.EMAIL.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { etat.textContent = "Adresse email invalide."; return; }
+    if (!f.OPT_IN.checked) { etat.textContent = "Cochez la case pour accepter de recevoir l'email."; return; }
+    try {
+      await fetch(window.COLLECTE.action, { method: "POST", mode: "no-cors", body: new FormData(f) });
+      compter(`email-${f.dataset.porteForm}`);
+      f.innerHTML = `<p class="petit">Merci. Un email de confirmation vient de vous être envoyé : cliquez sur le lien qu'il contient pour valider votre inscription.</p>`;
+    } catch (e) { etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; }
+  });
+  document.addEventListener("input", (ev) => { if (ev.target.closest("form.collecte")) ev.stopPropagation(); }, true);
   document.querySelectorAll("[data-porte]").forEach((b) => b.addEventListener("click", () => {
     compter(`porte-${b.dataset.porte}`);
-    if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<p class="porte-reponse">${PORTES[b.dataset.porte]}</p>`);
+    if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<div class="porte-reponse"><p>${PORTES[b.dataset.porte]}</p>${formulaireEmail(b.dataset.porte)}</div>`);
   }));
+  // Mention de confidentialité : l'adresse donnée volontairement devient la seule exception quand la collecte est active.
+  if (window.COLLECTE && window.COLLECTE.action) document.querySelectorAll("[data-confidentialite]").forEach((n) => { n.textContent = n.dataset.confidentialite; });
   const resultatCompte = {};
   function continuer(o) {
     compter(`continuer-${objectif}-vers-${o}`);

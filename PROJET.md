@@ -91,7 +91,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] Choisir le nom du site : « Maîtriser son départ » (12/12/2026).
 - [x] Domaines maitrisersondepart.fr et .com commandés chez OVH le 12/12/2026 (≈ 16 € TTC la 1re année, ≈ 26,50 € TTC/an ensuite), avec l'hébergement gratuit (1 adresse email 15 Go, pour contact@maitrisersondepart.fr) ; sans Zimbra payant. Le site reste sur GitHub Pages.
 - [x] Domaine branché sur GitHub Pages (13/12/2026, 0 h 30) : domaine personnalisé saisi dans Settings › Pages ; zone OVH : @ A → 185.199.108.153, .109, .110, .111 ; www CNAME → vincel67.github.io. ; anciennes lignes www A et www TXT "3|welcome" supprimées ; MX, SPF, SRV et CNAME de messagerie conservés ; DNSSEC laissé actif. Résolution vérifiée sur le DNS public de Google.
-- [ ] Cocher « Enforce HTTPS » quand GitHub a fini sa vérification DNS (rappel au propriétaire le 13/12 à 9 h). Si la vérification bloque : vider le champ, Save, ressaisir, Save.
+- [x] HTTPS actif (13/12/2026, 8 h 10) : vérification DNS réussie après suppression d'une ligne AAAA résiduelle d'OVH (@ AAAA 2001:41d0:301::29, ajoutée d'office par l'hébergement) ; « Enforce HTTPS » coché ; https://maitrisersondepart.fr vérifié. Les emails automatiques d'OVH demandant de remettre leurs adresses (hébergement web) sont à ignorer.
 - [ ] Facultatif : 4 lignes AAAA (2606:50c0:8000::153 à 8003::153) ; ligne ftp CNAME inutile.
 - [ ] Rediriger maitrisersondepart.com vers le .fr (onglet Redirections d'OVH).
 - [ ] Créer contact@maitrisersondepart.fr (hébergement gratuit OVH) et le lien « Nous écrire ».
@@ -273,6 +273,16 @@ Limites relevées (non corrigées) :
 - 176 : règles transitoires (entrée avant le 01/07/2019, notification avant le 30/06/2026) produisent des erreurs d'unité dans la bibliothèque ; sans effet après le 30/06/2026.
 - Journalistes : rupture conventionnelle et inaptitude professionnelle laissées au régime général (jurisprudence à vérifier).
 - Non contrôlées à la main : 787, 843, 1518, 1527 (« identique au légal » dans la bibliothèque), 1147, 1740, 3239, 1404 (SEDIMA, CDI d'opération).
+
+## Travaux autonomes du 13/12/2026 matin (branche travaux-13-12, non fusionnée)
+
+1. **Paramètres 2027** : PASS 2027 = 48 900 € (arrêté du 18/11/2026, JO du 28/11/2026), PASS désormais daté (`passAnnee`) pour le plafond du salaire de référence du chômage et la fiscalité de l'indemnité ; `RETRAITE.pass.valeur` = dernier connu pour les projections. Avertissement affiché pour une indemnité versée à partir du 01/01/2027 (budget 2027 en navette : plafond unique d'exonération d'un PASS voté au Sénat le 09/12/2026 ; l'Assemblée avait exclu les licenciements ; règles 2026 appliquées). CSP : aucune prolongation 2027 publiée au 13/12/2026 (la note existante s'affiche pour une fin de contrat après le 31/12/2026).
+   Restent à intégrer à leur publication : Smic 2027 (seuil de validation d'un trimestre, 150 h × Smic ; Smic à 12,31 € depuis le 01/06/2026 ; une hausse au 01/12/2026 est annoncée par une source secondaire, non vérifiée), coefficients de revalorisation Cnav 2027 (circulaire fin décembre), diviseur du différé spécifique 2027 (Unédic, janvier), grille du taux neutre 2027 (loi de finances), prix d'achat du point Agirc-Arrco 2027, issue du budget 2027 sur les indemnités.
+2. **Temps partiel** (src/temps-partiel.js) : indemnité de licenciement et de rupture conventionnelle au prorata (L3123-5 ; Cass. soc. 10/03/1988 pour le conventionnel) : calcul sur l'équivalent temps plein puis × ancienneté pondérée ; allocation chômage : coefficient temps partiel sur la partie fixe et l'allocation minimale (règlement, art. 15). Saisie : bloc repliable dans l'étape Contrat (taux actuel et date, une période passée facultative). Hors champ : congé parental partiel et mi-temps thérapeutique (à saisir comme du temps plein, CJUE 08/05/2019). Non traité : plancher de dégressivité en temps partiel, temps partiel avant l'entrée (CDD antérieurs).
+3. **Conventions restantes** : 787, 843, 1518, 1527 (= légal), 1147, 1740 (sous le légal) contrôlées ; 3239 (particuliers employeurs, ≈ légal) et 1404 (CDI d'opération SEDIMA, indemnité propre de fin d'opération) non approfondies. Les 47 sont désormais toutes passées en revue.
+4. **FAQ** : brouillon dans docs/faq-brouillon.md (non publié), points « À TRANCHER » pour le propriétaire.
+5. **Collecte d'emails** : formulaire prêt sous les fausses portes, désactivé (`window.COLLECTE.action` vide) : email, case de consentement non cochée, champ piège anti-robots, mention RGPD, double confirmation côté Brevo ; mention « Confidentialité totale » complétée automatiquement quand la collecte est active. À faire par le propriétaire : compte Brevo, authentification du domaine, formulaire double opt-in, puis renseigner `action`, `responsable`, `contact`.
+6. 195 tests au total (cas de référence temps partiel, PASS daté, 6 conventions).
 
 ## Reprise de la prochaine séance (état au 13/12/2026, nuit)
 
