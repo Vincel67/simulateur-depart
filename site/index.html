@@ -204,6 +204,11 @@
   .tuiles { display: grid; gap: 10px; }
   .tuile { display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%; background: #fff; border: 1px solid var(--trait); border-radius: 16px; padding: 16px; font: inherit; font-weight: 400; color: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
   .tuile:hover { border-color: #aab6c6; }
+  .separateur { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; font-size: 13px; color: var(--doux); }
+  .separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--trait-clair); }
+  .bouton-fichier { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--marine); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+  #changerMode { margin-top: 10px; padding: 0; }
+  label.a-completer:has(> input[type=date])::before { right: 30px; }
   .tuile.actif { border-color: var(--marine); box-shadow: inset 0 0 0 1px var(--marine); background: var(--voile); }
   .tuile b { display: block; font-weight: 600; color: var(--encre); }
   .tuile span { color: var(--doux); font-size: 13.5px; }
@@ -381,6 +386,7 @@
       <p class="intro">Secteur privé, CDI ou CDD, à temps plein ou à temps partiel.</p>
       <div class="grille deux" style="margin-top:20px">
         <label>Type de contrat <select id="typeContrat"><option value="cdi">CDI</option><option value="cdd">CDD</option></select></label>
+        <label data-requis>Date de naissance <input type="date" id="naissance" autocomplete="bday"></label>
       </div>
       <div class="grille" id="blocCdd" hidden style="margin-top:16px">
         <div class="grille deux">
@@ -390,11 +396,11 @@
         <label><span>Total des salaires bruts perçus pendant le CDD (€) <span class="petit">· facultatif</span></span><input type="number" id="cddTotal" min="0" step="any" inputmode="decimal">
           <span class="petit">La somme des salaires bruts de vos bulletins. Vide : estimée à partir du salaire mensuel et de la durée du contrat.</span></label>
       </div>
-      <label class="tuile" for="fichierBulletin" style="margin-top:22px"><span class="ico">⇪</span><span><b>Remplir avec mon bulletin de salaire (PDF)</b><span>Le plus récent, idéalement celui de décembre. Confidentialité totale : il n'est transmis ni à ce site ni à un tiers.</span></span></label>
+      <label class="tuile" for="fichierBulletin" style="margin-top:22px"><span class="ico">⇪</span><span><b>Importer mon bulletin de salaire (PDF)</b><span>Remplit pour vous la date d'entrée, la convention et le salaire. Le plus récent, idéalement celui de décembre. Le fichier reste sur votre appareil.</span></span></label>
       <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
       <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
-      <div class="grille deux" style="margin-top:20px">
-        <label data-requis>Date de naissance <input type="date" id="naissance" autocomplete="bday"></label>
+      <p class="separateur" id="ouSaisir">ou remplissez vous-même</p>
+      <div class="grille deux">
         <label data-requis>Date d'entrée dans l'entreprise <input type="date" id="entree"></label>
       </div>
       <div class="grille" style="margin-top:26px">
@@ -496,15 +502,17 @@
     <section class="bloc" id="sRetraite" hidden>
       <p class="etape">Plus tard</p>
       <h2>Votre retraite</h2>
-      <p class="intro">Comment voulez-vous l'estimer&nbsp;?</p>
+      <p class="intro">Choisissez une méthode, une seule suffit.</p>
       <div class="tuiles" id="modesRetraite" style="margin-top:16px">
-        <button type="button" class="tuile" data-mode="pdf"><span class="ico">⇪</span><span><b>Importer mon relevé de carrière (PDF)</b><span>Le plus précis. Rien à saisir. Confidentialité totale : il n'est transmis ni à ce site ni à un tiers.</span></span></button>
+        <button type="button" class="tuile" data-mode="pdf"><span class="ico">⇪</span><span><b>Importer mon relevé de carrière (PDF)</b><span>Le plus précis. Rien à saisir. Le fichier reste sur votre appareil.</span></span></button>
         <button type="button" class="tuile" data-mode="releve"><span class="ico">✎</span><span><b>Saisir les chiffres de mon relevé</b><span>Trimestres et points Agirc-Arrco.</span></span></button>
         <button type="button" class="tuile" data-mode="rapide"><span class="ico">≈</span><span><b>Estimation rapide</b><span>Sans relevé, à partir de votre âge et de votre salaire. Moins fiable.</span></span></button>
       </div>
 
+      <button type="button" class="lien" id="changerMode" hidden>Changer de méthode</button>
       <div id="champsPdf" hidden style="margin-top:22px">
-        <label>Votre relevé de carrière (PDF) <input type="file" id="fichierPdf" accept="application/pdf"></label>
+        <label class="bouton-fichier" for="fichierPdf">Choisir mon relevé (PDF)</label>
+        <input type="file" id="fichierPdf" accept="application/pdf" hidden>
         <p class="petit" id="etatPdf">Sur <b>info-retraite.fr</b>, connectez-vous avec FranceConnect, puis « Mon relevé de carrière » › « Télécharger ».</p>
       </div>
       <div id="champsReleve" hidden class="grille deux" style="margin-top:22px">
@@ -718,11 +726,17 @@
   let modeRetraite = null, releveImporte = null, samRemplace = false, samCalc = null;
   function choisirModeRetraite(m, recalculer = true) {
     modeRetraite = m;
-    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => t.classList.toggle("actif", t.dataset.mode === m));
+    // Une fois la méthode choisie, les autres disparaissent : on ne croit pas devoir remplir les trois.
+    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.classList.toggle("actif", t.dataset.mode === m); t.hidden = !!m && t.dataset.mode !== m; });
+    $("changerMode").hidden = !m;
     adapterRetraite();
     if (recalculer) calculer();
   }
   document.querySelectorAll("#modesRetraite .tuile").forEach((t) => t.addEventListener("click", () => choisirModeRetraite(t.dataset.mode)));
+  $("changerMode").addEventListener("click", () => {
+    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.hidden = false; });
+    $("changerMode").hidden = true;
+  });
   function adapterRetraite() {
     const m = modeRetraite;
     $("champsPdf").hidden = m !== "pdf";
@@ -775,10 +789,12 @@
       etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
         + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
         + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
+      $("ouSaisir").textContent = "lu sur votre bulletin, à vérifier";
       majAnnuel(); majNet();
     } catch (err) {
       console.error(err);
       bulletinLu = null;
+      $("ouSaisir").textContent = "remplissez vous-même";
       etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> Ce bulletin n'a pas pu être lu (scan ou photo ?). Saisissez les valeurs ci-dessous.`;
     }
     calculer();

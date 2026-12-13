@@ -80,20 +80,26 @@ export const CONVENTIONS = Object.entries(indemniteLicenciementModeles)
  * Renvoie null si le libellé n'est pas une tranche reconnaissable.
  */
 function tranche(libelle) {
-  const t = libelle.toLowerCase();
-  const nombres = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(ans?|mois)/g)].map(
-    ([, n, u]) => Number(n.replace(",", ".")) * (u.startsWith("an") ? 12 : 1),
+  // Bornes en mois ; loEx : borne basse exclue (« plus de 2 ans ») ; hiIn : borne haute incluse (« 2 ans ou moins »,
+  // « jusqu'à 3 mois »). Complété le 13/12/2026 : « X ou moins », « jusqu'à X » et les durées en jours n'étaient pas
+  // reconnus, et la question d'ancienneté du préavis était posée alors que les dates étaient connues
+  // (1596, 1597, 1702, 1740, 2596, 1505, 573, 1518, 1483, 2264, 1516, 2098, 1351, 2148 ; tests/anciennete-auto.test.js).
+  const t = libelle.toLowerCase().replace(/\s+/g, " ").trim();
+  const nombres = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(ans?|mois|jours?)\b/g)].map(
+    ([, n, u]) => Number(n.replace(",", ".")) * (u.startsWith("an") ? 12 : u.startsWith("jour") ? 1 / 30.4375 : 1),
   );
   // « 50 ans à 55 ans » : l'unité peut n'apparaître qu'une fois (« 50 à 55 ans »).
   const nus = [...t.matchAll(/(\d+)\s*(?:à|et)\s/g)].map(([, n]) => Number(n));
   if (!nombres.length) return null;
-  if (/^moins d/.test(t) && nombres.length === 1) return [0, nombres[0]];
-  if ((/^plus d/.test(t) || /(et|ou) plus/.test(t) || /au-delà|au moins/.test(t)) && nombres.length === 1)
-    return [nombres[0], Infinity];
-  if (nombres.length === 2) return [nombres[0], nombres[1]];
+  const plusDe = /^(plus d|au-delà d|au delà d)/.test(t) && !/période d'essai/.test(t);
+  if (/^moins d/.test(t) && nombres.length === 1) return { lo: 0, hi: nombres[0] };
+  if (/(ou moins|jusqu'à|au plus)/.test(t) && nombres.length === 1) return { lo: 0, hi: nombres[0], hiIn: true };
+  if ((plusDe || /(et|ou) plus/.test(t) || /au moins/.test(t)) && nombres.length === 1)
+    return { lo: nombres[0], hi: Infinity, loEx: plusDe };
+  if (nombres.length === 2) return { lo: nombres[0], hi: nombres[1], loEx: plusDe, hiIn: plusDe };
   if (nombres.length === 1 && nus.length === 1) {
     const unite = /ans?\b/.test(t) ? 12 : 1;
-    return [nus[0] * unite, nombres[0]];
+    return { lo: nus[0] * unite, hi: nombres[0] };
   }
   return null;
 }
@@ -136,12 +142,11 @@ function reponseAuto(question, ctx) {
   const ref = finPreavis && ctx.sortie ? ctx.sortie : ctx.notification;
   if (!ref) return null;
   let valeurMois;
-  if (estAge) {
-    if (!ctx.naissance) return null;
-    valeurMois = moisEntiers(ctx.naissance, ref);
-  } else {
-    valeurMois = moisEntiers(ctx.entree, ref);
-  }
+  const depuis = estAge ? ctx.naissance : ctx.entree;
+  if (!depuis) return null;
+  valeurMois = moisEntiers(depuis, ref);
+  // Fraction du mois en cours, pour les bornes exclues ou incluses (« plus de 2 ans », « 2 ans ou moins »).
+  const exact = valeurMois + (Date.parse(ref) - Date.parse(ajouterMois(depuis, valeurMois))) / 864e5 / 30.4375;
 
   if (question.type === "entier") {
     if (!estAge) return null;
@@ -151,7 +156,10 @@ function reponseAuto(question, ctx) {
   if (question.type !== "liste") return null;
   const tranches = question.choix.map((c) => ({ ...c, t: tranche(c.libelle) }));
   if (tranches.some((c) => !c.t)) return null;
-  const bonnes = tranches.filter((c) => valeurMois >= c.t[0] && valeurMois < c.t[1]);
+  const dans = (t, strict) => (t.loEx && strict ? exact > t.lo : exact >= t.lo) && (t.hiIn ? exact <= t.hi : exact < t.hi);
+  let bonnes = tranches.filter((c) => dans(c.t, true));
+  // Pile sur une borne (ex. exactement 2 ans, choix « moins de 2 ans » / « plus de 2 ans ») : borne basse incluse.
+  if (!bonnes.length) bonnes = tranches.filter((c) => dans(c.t, false));
   return bonnes.length === 1 ? { valeur: bonnes[0].valeur, libelle: bonnes[0].libelle } : null;
 }
 
