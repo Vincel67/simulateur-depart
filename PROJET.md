@@ -310,7 +310,7 @@ Limites relevées (non corrigées) :
 
 ## Vidéo de démonstration sur l'accueil (13/12/2026, 23 h 45, branche video-accueil, fusionnée et publiée avec l'accord du propriétaire)
 - Décisions du propriétaire : pas de lancement automatique ; téléphone = bouton « ▶ Voir la démo · 1 min » sous « Faire l'étude complète » ; tablette en portrait = vignette sous les boutons ; ordinateur et tablette en paysage = deux colonnes, vignette verticale à droite ; fermeture par Échap (clavier) et croix sur tous les appareils (aussi : toucher à côté, fin de la vidéo).
-- site/video/demo.mp4 (v6 validée, 67 s, 4,7 Mo, lecture progressive) et demo-affiche.jpg (dernière courbe, sans texte en bas). preload="none" : rien n'est téléchargé avant le clic (vérifié). Événements GoatCounter : video-ouverte, video-fin.
+- site/video/demo.mp4 (v7 validée le 14/12/2026 : nouvelle fin avec logo, « Testez gratuitement », domaine, mention de confidentialité, fondu au noir ; 68,6 s, 5,4 Mo, lecture progressive) et demo-affiche.jpg (14/12/2026, demande du propriétaire : histogramme complet des revenus, image à 39 s, légende du bas masquée ; avant : dernière courbe). preload="none" : rien n'est téléchargé avant le clic (vérifié). Événements GoatCounter : video-ouverte, video-fin.
 - Vérifié (Chromium) : iPhone 390×844, iPad portrait et paysage, Mac 1440×900, 1280×760, 1920×1080 : accueil à la hauteur de l'écran, ouverture, fermeture par Échap, croix et toucher à côté, aucune erreur. Petit iPhone 375×667 : dépassement aggravé (860 px au lieu de 804).
 - La vidéo est publique (c'est son rôle) ; son scénario et ses outils restent dans le dépôt privé de notes.
 
