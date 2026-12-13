@@ -94,7 +94,7 @@ Tâche programmée le 3 de chaque mois : revérifie les paramètres chômage et 
 - [x] HTTPS actif (13/12/2026, 8 h 10) : vérification DNS réussie après suppression d'une ligne AAAA résiduelle d'OVH (@ AAAA 2001:41d0:301::29, ajoutée d'office par l'hébergement) ; « Enforce HTTPS » coché ; https://maitrisersondepart.fr vérifié. Les emails automatiques d'OVH demandant de remettre leurs adresses (hébergement web) sont à ignorer.
 - [ ] Facultatif : 4 lignes AAAA (2606:50c0:8000::153 à 8003::153) ; ligne ftp CNAME inutile.
 - [ ] Rediriger maitrisersondepart.com vers le .fr (onglet Redirections d'OVH).
-- [ ] Créer contact@maitrisersondepart.fr (hébergement gratuit OVH) et le lien « Nous écrire ».
+- [x] contact@maitrisersondepart.fr créé (OVH MX Plan, 13/12/2026), lisible par webmail mail.ovh.net. Reste : le lien « Nous écrire » et l'ajout de la boîte dans Mail sur iPhone/iPad.
 - [ ] Recherche INPI (classes 35, 36, 42) sur data.inpi.fr.
 - [ ] Vérifier la prolongation du CSP au-delà du 31/12/2026.
 
@@ -289,6 +289,14 @@ Limites relevées (non corrigées) :
 - **FAQ (décision du propriétaire)** : la publier dès que la collecte d'emails et l'adresse contact@ existeront (elle les mentionne), pas avant. Corrections du propriétaire intégrées (fiabilité sans le mot « estimations », « comme le prévoit la loi, la plus favorable des deux », brut/net, limites réduites, rubrique « Nous écrire »). Proposé, non décidé : un lien « Une suggestion ? Écrivez-nous » sous le résultat et en pied de page.
 - **CDD** (src/cdd.js, tests/cdd.test.js, 12 cas) : type de contrat CDI/CDD à l'étape Contrat ; nature (remplacement-accroissement, saisonnier, d'usage), terme, total des salaires du contrat ; motifs propres (terme, commun accord, rupture par l'employeur, faute grave, force majeure, à l'initiative du salarié, départ pour un CDI) ; proposition de CDI acceptée ou refusée, deuxième refus en 12 mois. Indemnité de fin de contrat 10 % (L1243-8), exclusions L1243-10, taux conventionnels des CDD d'usage par la bibliothèque officielle (question posée quand la convention prévoit plusieurs variantes, ex. Syntec) ; dommages-intérêts L1243-4 (salaires jusqu'au terme) ; congés au dixième indemnité comprise (L1242-16) ; indemnités imposables et soumises à cotisations (net ≈ 77 % du brut) ; pas de différé spécifique ; chômage selon le motif (Unédic, France Travail). Non traité : inaptitude en CDD, CDD à objet défini, contrats aidés, plusieurs CDD successifs, intérim.
 - **Accueil** : écran sombre homogène sur une seule hauteur d'écran (pied de page compris), contenu centré ; vérifié iPhone 390×844, iPad 820×1180 et paysage, Mac 1440×900, PC 1920×1080 : page exactement à la hauteur de l'écran.
+
+## Brevo et collecte d'emails (13/12/2026, après-midi, branche collecte-brevo)
+- Brevo configuré par le propriétaire, guidé pas à pas : domaine authentifié (code Brevo, DKIM brevo1/brevo2, DMARC p=none), expéditeur unique « Maîtriser son départ » <contact@…> (l'expéditeur Hotmail a été supprimé : anonymat).
+- Liste « Site – à prévenir » (#3). Formulaire « Site – inscription » : pleine page, email seul, double confirmation (modèle n° 4), pas de reCAPTCHA (script Google, cookies) : champ piège + double confirmation à la place, à revoir si spam.
+- Modèle n° 4 : objet « Confirmez votre inscription à Maîtriser son départ », aperçu « Un clic pour confirmer votre adresse », **adresse de réponse contact@** (elle était vide, donc Brevo répondait vers le Hotmail personnel : corrigé). Pied d'email : logo Brevo seul, aucune adresse postale (vérifié). À vérifier aussi pour toute future campagne : adresse de réponse.
+- Test de bout en bout (13/12, 15 h) : OVH reçu en boîte de réception, confirmation OK. Hotmail : « Délivré » selon Brevo mais jamais affiché (filtrage Microsoft probable, domaine neuf, hypothèse). Message du site complété par « regardez dans vos courriers indésirables ». contact@ reste inscrit dans la liste comme témoin.
+- Code (branche `collecte-brevo`) : `window.COLLECTE` renseigné (adresse sibforms, responsable « l'éditeur du site », contact@) ; OPT_IN vérifié sur la page mais retiré de l'envoi (inconnu de Brevo) ; champ email en boîte blanche (il était invisible sur fond sombre) ; mention « Confidentialité totale » version collecte garde la phrase GoatCounter ; mentions légales : contact@ affiché, paragraphe Brevo visible. Envoi contrôlé dans Chromium avec interception (EMAIL, champ piège, locale ; pas d'OPT_IN). Envoi réel depuis le site non testable depuis l'atelier : à faire par le propriétaire après publication, avec une adresse non Microsoft.
+- Ensuite : FAQ (docs/faq-brouillon.md) publiable, lien « Nous écrire ».
 
 ## Reprise de la prochaine séance (état au 13/12/2026, 11 h)
 
