@@ -234,6 +234,7 @@
   .tableau-defile { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
   table.compar { font-size: 13px; } table.compar td + td, table.compar th { padding-left: 7px; } table.compar td:first-child { width: 28%; }
   table.compar td + td { white-space: nowrap; }
+  table.compar td + td .petit { white-space: normal; display: inline-block; line-height: 1.25; }
   table.compar th { font-size: 13px; text-align: right; color: var(--doux); font-weight: 600; padding: 0 0 6px 10px; }
   .pastille { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: #e8f1fc; color: #0b4a8f; }
   .pastille.faible { background: #eef1f5; color: #3d4a5c; }
@@ -1516,22 +1517,34 @@
     minuteurComp = setTimeout(() => {
       try {
         const o = optionsFrise(), c = Moteur.comparerDates(entree(), o);
-        const cols = [["Aujourd'hui", c.aujourdHui], ["Votre date", c.choisie]];
-        if (o.capital) cols.push(["Équilibre", c.equilibre]);
+        // Colonnes utiles seulement : la date saisie si elle diffère d'aujourd'hui ; « Au plus tôt » si elle existe
+        // et diffère des autres (13/12/2026 : colonne vide et doublon « Aujourd'hui » / « Votre date » sur iPhone).
+        const cols = [["Aujourd'hui", c.aujourdHui]];
+        if (c.choisie.notification !== c.aujourdHui.notification) cols.push(["Date saisie", c.choisie]);
+        const eq = o.capital && c.equilibre && !cols.some(([, s]) => s.notification === c.equilibre.notification) ? c.equilibre : null;
+        if (eq) cols.push(["Au plus tôt", eq]);
         const v = (s, fn) => s && s.statut === "resultat" ? fn(s) : "–";
         const L = [
           ["Notification", (s) => court(s.notification)],
           ["Fin du contrat", (s) => court(s.simulation.finContrat)],
           [entree().supplementNegocie ? "Indemnité + négocié" : "Indemnité", (s) => k(s.simulation.indemniteNette ? s.simulation.indemniteNette.net : 0)],
-          ["Sans revenu", (s) => { const J = Moteur.joursParType(phases(s)); return (J.sans ? duree(J.sans) : "0") + (J.differe ? ` + ${duree(J.differe).replace(/ jours?$/, " j")}` : ""); }],
+          ["Sans revenu", (s) => { const J = Moteur.joursParType(phases(s)); return (J.sans ? duree(J.sans) : "0") + (J.differe ? `<br><span class="petit">+ ${duree(J.differe).replace(/ jours?$/, " j")} de différé</span>` : ""); }],
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
         ];
         if (o.capital) L.push(["Épargne à l'horizon", (s) => s.frise.capital.final < 0 ? "épuisée" : k(s.frise.capital.final)], ["Épuisée en", (s) => s.frise.capital.epuisement ? moisCourt(s.frise.capital.epuisement) : "jamais"]);
-        let h = `<h3>Comparer trois dates de départ</h3><div class="tableau-defile"><table class="compar"><tr><th></th>${cols.map(([t]) => `<th>${t}</th>`).join("")}</tr>`;
+        const d0 = c.aujourdHui.statut === "resultat" && c.aujourdHui.depart;
+        const horizon = d0 ? (num("horizon") ? `${num("horizon")} an${num("horizon") > 1 ? "s" : ""} après la retraite` : "la retraite") : "la fin de la période affichée";
+        let intro = "";
+        if (!o.capital) intro = "Indiquez votre épargne et vos dépenses pour connaître aussi la date de départ au plus tôt.";
+        else if (!c.equilibre) intro = `Aucune date de départ d'ici 10 ans ne permet à votre épargne de tenir jusqu'à ${horizon}. Réduisez cet horizon ou vos dépenses pour voir à partir de quand ce serait possible.`;
+        else if (c.equilibre.notification === c.aujourdHui.notification) intro = `Votre épargne tient jusqu'à ${horizon} même en partant aujourd'hui.`;
+        else intro = `« Au plus tôt » : le départ le plus proche pour lequel votre épargne tient jusqu'à ${horizon}.`;
+        let h = `<h3>${cols.length > 1 ? `Comparer ${cols.length === 2 ? "deux" : "trois"} dates de départ` : "Si vous partez aujourd'hui"}</h3><p class="petit" style="margin:0 0 8px">${intro}</p>`
+          + `<div class="tableau-defile"><table class="compar"><tr><th></th>${cols.map(([t]) => `<th>${t}</th>`).join("")}</tr>`;
         for (const [t, fn] of L) h += `<tr><td>${t}</td>${cols.map(([, s]) => `<td>${v(s, fn)}</td>`).join("")}</tr>`;
         h += `</table></div><p class="petit" style="margin-top:8px">`;
-        h += o.capital ? (c.equilibre ? `« Équilibre » : la date de départ la plus proche pour laquelle votre épargne tient jusqu'à l'horizon choisi.` : `Aucune date de départ dans les 10 ans ne permet à votre épargne de tenir jusqu'à l'horizon.`) : `Indiquez votre épargne pour connaître aussi la date d'équilibre.`;
+        if (cols.length === 1) h += "Changez la date à l'étape Départ pour la comparer à un départ aujourd'hui.";
         $("comparaison").innerHTML = h + `</p>`;
       } catch (err) { console.error(err); $("comparaison").innerHTML = ""; }
     }, 450);
