@@ -342,6 +342,24 @@
   body.accueil-seul .accueil { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 40px; }
   body.accueil-seul .page { padding-top: 0; padding-bottom: 0; min-height: 0; }
   body.accueil-seul footer { margin-top: 0; border-top-color: rgba(255,255,255,.08); }
+  /* Accueil à l'échelle de la hauteur d'écran : sur grand écran (iPad, ordinateur), titre, texte, boutons et écarts
+     grandissent avec la hauteur au lieu de laisser un grand vide en haut et en bas ; iPhone inchangé (13/12/2026). */
+  body.accueil-seul .accueil h1 { font-size: clamp(38px, min(9.5vw, 7vh), 72px); }
+  body.accueil-seul .accroche { margin-top: clamp(16px, 3vh, 40px); font-size: clamp(17px, 1.9vh, 22px); max-width: clamp(440px, 50vh, 580px); }
+  body.accueil-seul .actions { margin-top: clamp(28px, 5vh, 64px); gap: clamp(10px, 1.4vh, 18px); }
+  body.accueil-seul .cta { min-height: clamp(50px, 5.4vh, 64px); font-size: clamp(16px, 1.7vh, 20px); padding: 0 clamp(30px, 3.6vh, 44px); }
+  body.accueil-seul .ou { margin-top: clamp(22px, 3vh, 40px); font-size: clamp(14px, 1.4vh, 17px); }
+  body.accueil-seul .limitees { gap: clamp(8px, 1vh, 12px); }
+  body.accueil-seul .limitees button { min-height: clamp(44px, 4.6vh, 56px); font-size: clamp(15px, 1.5vh, 18px); padding: 0 clamp(18px, 2vh, 26px); }
+  body.accueil-seul footer .liens-pied a { font-size: clamp(15.5px, 1.5vh, 18px); }
+  body.accueil-seul footer .liens-pied { padding-top: clamp(18px, 2vh, 26px); }
+  /* Grand écran en hauteur (iPad en portrait) : encore plus d'air entre les blocs. */
+  @media (min-width: 700px) and (min-height: 1000px) {
+    body.accueil-seul .accueil h1 { font-size: clamp(60px, 9.6vw, 84px); }
+    body.accueil-seul .accroche { margin-top: 4vh; font-size: 23px; max-width: 600px; }
+    body.accueil-seul .actions { margin-top: 7vh; }
+    body.accueil-seul .ou { margin-top: 4.5vh; }
+  }
   body.accueil-seul footer .ligne { color: #8a9bb5; }
   body.accueil-seul footer summary { color: var(--ciel); }
   body.accueil-seul footer details[open] summary { color: #fff; }
