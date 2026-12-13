@@ -337,6 +337,27 @@
     .colonne-saisie { grid-column: 1; grid-row: 1; }
     #miniBudget { display: none !important; }
   }
+  /* Écrans d'ordinateur peu hauts (1280 × 760, 1366 × 768, 1440 × 900…) : le panneau débordait (207 px à 1280 × 760,
+     67 px à 1440 × 900) et l'épargne, le rapport et la question « utile ? » passaient sous le pli. Corrigé le 14/12/2026 :
+     légende des phases repliée derrière « Détail des phases » (les montants restent sur le graphe et dans les cartes),
+     titre sur une ligne, marges resserrées. Ouvrir la légende fait défiler le panneau, à la demande. */
+  .bascule-legende { display: none; }
+  @media (min-width: 1000px) and (max-height: 920px) {
+    .bascule-legende { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 4px 0; background: none; border: 0; color: var(--ciel); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .bascule-legende::after { content: "›"; display: inline-block; transition: transform .15s; }
+    .bascule-legende[aria-expanded="true"]::after { transform: rotate(90deg); }
+    #sBudget:not(.legende-ouverte) .legende-bande { display: none; }
+    .carte-budget { padding: 16px 20px 14px; }
+    #titreBudget { font-size: 21px; }
+    #sousTitre { margin-top: 4px; }
+    .kpis { margin-top: 12px; }
+    .frise { margin-top: 10px; }
+    .mini-titre { margin: 8px 0 4px; }
+    #offres { margin-top: 10px; }
+    .porte { padding: 8px 14px; font-size: 14px; }
+    .pied-carte { padding-top: 8px; }
+    .avis { margin-top: 6px; }
+  }
   details.tp { border: 1px solid var(--trait, #d6dbe4); border-radius: 12px; padding: 12px 14px; }
   details.tp summary { cursor: pointer; font-weight: 600; }
   details.tp .grille { margin-top: 10px; }
@@ -474,6 +495,7 @@
         <div class="kpis" id="kpis"></div>
         <div class="frise" id="frise">
           <svg id="escalier" role="img" aria-label="Vos revenus mensuels, phase par phase, et vos dépenses" style="width:100%;height:200px;display:block"></svg>
+          <button type="button" class="bascule-legende" id="basculeLegende" aria-expanded="false" aria-controls="legendeBande">Détail des phases</button>
           <div class="legende-bande" id="legendeBande"></div>
           <p id="bandeInfo" hidden></p>
         </div>
@@ -1459,8 +1481,10 @@
       const hauteur = (el) => (el.hidden || el.closest("[hidden]") ? 0 : el.getBoundingClientRect().height);
       const fixe = carte ? carte.scrollHeight - hauteur(esc) - hauteur(cap) : 600;
       const reste = window.innerHeight - 104 - fixe;
-      hEscalier = Math.round(Math.max(150, Math.min(200, avecEpargne ? reste * .55 : reste)));
-      hCapital = Math.round(Math.max(110, Math.min(160, reste * .45)));
+      // Minimums lisibles ; un peu plus bas sur les écrans peu hauts (≤ 920 px, 14/12/2026) pour que tout tienne sans défiler.
+      const bas = window.innerHeight <= 920, minEsc = bas ? 125 : 150, minCap = bas ? 100 : 110;
+      hEscalier = Math.round(Math.max(minEsc, Math.min(200, avecEpargne ? reste * .55 : reste)));
+      hCapital = Math.round(Math.max(minCap, Math.min(160, reste * .45)));
     }
     $("escalier").style.height = hEscalier + "px"; $("graphCapital").style.height = hCapital + "px";
   }
@@ -1827,6 +1851,11 @@
   new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1], rootMargin: "-1px 0px 0px 0px" }).observe(nav);
   // Les titres de section ne passent pas sous la barre collée quand on y saute.
   new ResizeObserver(() => document.documentElement.style.setProperty("--haut-collant", (nav.offsetHeight + 8) + "px")).observe(nav);
+  $("basculeLegende").addEventListener("click", () => {
+    const ouverte = $("sBudget").classList.toggle("legende-ouverte");
+    $("basculeLegende").setAttribute("aria-expanded", String(ouverte));
+    if (derniereFrise) afficherBudget(derniereFrise);
+  });
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
   adapterMotif(); adapterRetraite(); majAnnuel(); majNet(); calculer();
   // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
