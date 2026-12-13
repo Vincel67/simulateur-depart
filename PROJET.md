@@ -293,7 +293,12 @@ Limites relevées (non corrigées) :
 ## Reprise de la prochaine séance (état au 13/12/2026, 11 h)
 
 - Branche `travaux-13-12` fusionnée dans `main` avec l'accord du propriétaire (commit d5ad4bf) et publiée : accueil plein écran, CDD, temps partiel, plafond 2027. 206 tests passent, workflow réussi. FAQ et collecte d'e-mails toujours hors ligne (en attente de Brevo et de contact@).
-- Branche `lisibilite-detail` (13/12, 11 h 30, non fusionnée) : la phrase de synthèse de « Le détail » était gris clair sur blanc (couleurs prévues pour le fond nuit, défaut présent depuis la refonte B · Nuit) ; elle passe en gris foncé avec chiffres en encre. Les sections ne passent plus sous la barre collée quand on y saute (scroll-margin-top calé sur la hauteur de la barre).
+- Branche `lisibilite-detail` (13/12, fusionnée et publiée à 11 h 35) : la phrase de synthèse de « Le détail » était gris clair sur blanc (couleurs prévues pour le fond nuit, défaut présent depuis la refonte B · Nuit) ; elle passe en gris foncé avec chiffres en encre. Les sections ne passent plus sous la barre collée quand on y saute (scroll-margin-top calé sur la hauteur de la barre).
+- Branche `retraite-rapide` (13/12, midi, non fusionnée), d'après une capture du propriétaire :
+  - estimation rapide sans « âge du premier emploi » : la retraite valait NaN € (trimestres NaN), sans barres de retraite dans le graphe. Le moteur ignore désormais la retraite tant que cet âge manque (test dans trajectoire.test.js) ; le champ est signalé « À compléter » et compté dans « Il manque N informations » ;
+  - « À compléter » chevauchait les libellés longs sur iPhone : il est placé sur la ligne du champ, à droite ;
+  - années du graphe « Vos revenus » illisibles sur 13 ans : une année sur 2 ou 5 selon la place ;
+  - bandeau « Épargne : elle tient » sans dépenses saisies : le calcul d'épargne exige désormais les dépenses ; sans date de retraite, le bandeau dit « Retraite à estimer : étape 4 » (il affichait à tort « 12 mois sans revenu avant la retraite », la frise s'arrêtant 12 mois après le chômage) ; titre « Votre épargne tient sur la période affichée » dans ce cas.
 - Prochaines étapes : Brevo et contact@ (propriétaire), puis FAQ ; séance stratégie d'audience.
 
 ### Archive (état au 13/12/2026, nuit)

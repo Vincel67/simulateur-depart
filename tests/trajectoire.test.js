@@ -61,7 +61,7 @@ import { ajouterMois } from "../src/dates.js";
 
 test("Date d'équilibre : l'épargne tient à cette date et pas un mois plus tôt", () => {
   const e = { motif: "rupture", naissance: "1968-03-01", entree: "2010-01-04", notification: "2027-09-30", salaireReference: 4000, salaireAnnuel: 48000,
-    retraite: { mode: "rapide", anneesSans: 0, enfants: 0, beneficiaireEnfants: "non" } };
+    retraite: { mode: "rapide", ageDebut: 20, anneesSans: 0, enfants: 0, beneficiaireEnfants: "non" } };
   const f = { aujourdHui: "2026-12-12", horizonAnnees: 5, capital: { epargne: 30000, depenses: 2500 } };
   const c = comparerDates(e, f);
   assert.equal(c.aujourdHui.notification, "2026-12-12");
@@ -69,4 +69,15 @@ test("Date d'équilibre : l'épargne tient à cette date et pas un mois plus tô
   assert.equal(c.equilibre.frise.capital.epuisement, null);
   const avant = simulerAvecFrise({ ...e, notification: ajouterMois(c.equilibre.notification, -1) }, f);
   assert.ok(avant.frise.capital.epuisement, "un mois plus tôt, l'épargne s'épuise");
+});
+
+test("Estimation rapide sans âge du premier emploi : pas de retraite calculée, jamais de NaN", () => {
+  const e = { motif: "rupture", naissance: "1971-06-01", entree: "2018-01-01", notification: "2026-12-13", salaireReference: 3500, salaireAnnuel: 42000,
+    retraite: { mode: "rapide", anneesSansActivite: 0, enfants: 0, beneficiaireEnfants: "non" } };
+  const sans = simulerAvecFrise(e, { aujourdHui: "2026-12-13", horizonAnnees: 5 });
+  assert.ok(!sans.simulation.retraite, "pas de retraite");
+  assert.ok(!JSON.stringify(sans).includes("NaN"));
+  const avec = simulerAvecFrise({ ...e, retraite: { ...e.retraite, ageDebut: 20 } }, { aujourdHui: "2026-12-13", horizonAnnees: 5 });
+  assert.equal(avec.simulation.retraite.statut, "resultat");
+  assert.ok(!JSON.stringify(avec.simulation.retraite).includes("NaN"));
 });

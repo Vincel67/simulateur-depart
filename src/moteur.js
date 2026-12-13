@@ -617,7 +617,9 @@ export function simuler(e) {
   let chomage = reprise ? cumulAvecReprise(chomageBorne, reprise, date67) : chomageBorne;
   const chomageRetraite = reprise ? arreterALaReprise(chomageBorne, reprise.date) : chomageBorne;
   // Retraite : seulement si l'utilisateur a rempli la partie retraite (e.retraite).
-  let retraite = e.retraite && e.naissance
+  // En estimation rapide, l'âge du premier emploi est indispensable (sinon les trimestres valent NaN).
+  const retraiteRemplie = e.retraite && !(e.retraite.mode === "rapide" && !(Number(e.retraite.ageDebut) > 0));
+  let retraite = retraiteRemplie && e.naissance
     ? estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomageRetraite)
     : null;
   // Fin de carrière : l'allocation cesse dès que la retraite à taux plein est possible (âge légal et trimestres
