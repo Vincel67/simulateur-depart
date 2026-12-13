@@ -108,6 +108,37 @@ function tranche(libelle) {
  * Essaie de répondre seul à une question d'ancienneté ou d'âge.
  * @returns {{valeur: string, libelle: string} | null}
  */
+// Âge ou ancienneté demandés par une question de la bibliothèque, en mois entiers et en mois fractionnaires.
+function mesureQuestion(question, ctx) {
+  const dernier = question.cle.split(" . ").pop().toLowerCase();
+  const estAge = /^(âge|age)\b/.test(dernier);
+  const estAnciennete = /^ancienneté/.test(dernier);
+  if (!estAge && !estAnciennete) return null;
+  // Date de référence : fin du préavis si la question le dit, sinon notification.
+  const finPreavis = /fin d[eu] (son )?préavis/i.test(question.texte);
+  const ref = finPreavis && ctx.sortie ? ctx.sortie : ctx.notification;
+  if (!ref) return null;
+  const depuis = estAge ? ctx.naissance : ctx.entree;
+  if (!depuis) return null;
+  const valeurMois = moisEntiers(depuis, ref);
+  // Fraction du mois en cours, pour les bornes exclues ou incluses (« plus de 2 ans », « 2 ans ou moins »).
+  const exact = valeurMois + (Date.parse(ref) - Date.parse(ajouterMois(depuis, valeurMois))) / 864e5 / 30.4375;
+  return { estAge, estAnciennete, valeurMois, exact };
+}
+
+// Ancienneté inférieure à toutes les tranches proposées (ex. 3127 : « 6 mois à moins de 2 ans », « 2 ans ou plus »,
+// rien en dessous) : la convention ne prévoit pas de préavis pour ce cas. Vérifié le 13/12/2026 sur le Code du travail
+// numérique, contribution 3127 « durée du préavis » : pas de préavis conventionnel sous 6 mois d'ancienneté ; un accord
+// d'entreprise, le contrat ou un usage peut en prévoir un.
+function sousToutesLesTranches(question, ctx) {
+  if (question.type !== "liste") return false;
+  const m = mesureQuestion(question, ctx);
+  if (!m || !m.estAnciennete) return false;
+  const tranches = question.choix.map((c) => tranche(c.libelle));
+  if (tranches.some((t) => !t)) return false;
+  return m.exact < Math.min(...tranches.map((t) => t.lo));
+}
+
 function reponseAuto(question, ctx) {
   const dernier = question.cle.split(" . ").pop().toLowerCase();
 
@@ -149,20 +180,9 @@ function reponseAuto(question, ctx) {
   if (question.type === "oui-non" && ctx.motif && ctx.motif !== "personnel" && /licencié pour le motif suivant.*absence/i.test(question.texte))
     return { valeur: "'Non'", libelle: "Non" };
 
-  const estAge = /^(âge|age)\b/.test(dernier);
-  const estAnciennete = /^ancienneté/.test(dernier);
-  if (!estAge && !estAnciennete) return null;
-
-  // Date de référence : fin du préavis si la question le dit, sinon notification.
-  const finPreavis = /fin d[eu] (son )?préavis/i.test(question.texte);
-  const ref = finPreavis && ctx.sortie ? ctx.sortie : ctx.notification;
-  if (!ref) return null;
-  let valeurMois;
-  const depuis = estAge ? ctx.naissance : ctx.entree;
-  if (!depuis) return null;
-  valeurMois = moisEntiers(depuis, ref);
-  // Fraction du mois en cours, pour les bornes exclues ou incluses (« plus de 2 ans », « 2 ans ou moins »).
-  const exact = valeurMois + (Date.parse(ref) - Date.parse(ajouterMois(depuis, valeurMois))) / 864e5 / 30.4375;
+  const m = mesureQuestion(question, ctx);
+  if (!m) return null;
+  const { estAge, valeurMois, exact } = m;
 
   if (question.type === "entier") {
     if (!estAge) return null;
@@ -268,7 +288,14 @@ function preavis(Classe, modeles, e) {
     e.reponses ?? {},
     e,
   );
-  if (d.statut === "question") return d;
+  if (d.statut === "question") {
+    // Ancienneté sous la première tranche : pas de préavis conventionnel, seul le légal s'applique.
+    if (e.idcc && sousToutesLesTranches(d.question, e)) {
+      const l = preavis(Classe, modeles, { ...e, idcc: undefined, reponses: {} });
+      return { ...l, conventionnel: null, retenu: "legal", sansPreavisConventionnel: true, auto: [...d.auto, ...(l.auto ?? [])] };
+    }
+    return d;
+  }
   const r = d.resultat;
   const det = r.detail ?? {};
   const unite = r.result?.unit?.numerators?.[0] ?? "mois";
@@ -389,7 +416,14 @@ function indemniteDepart(Classe, modeles, e) {
     e.reponses ?? {},
     { ...e, notification: e.notification ?? e.sortie },
   );
-  if (d.statut === "question") return d;
+  if (d.statut === "question") {
+    // Ancienneté sous la première tranche : pas de préavis conventionnel, seul le légal s'applique.
+    if (e.idcc && sousToutesLesTranches(d.question, e)) {
+      const l = preavis(Classe, modeles, { ...e, idcc: undefined, reponses: {} });
+      return { ...l, conventionnel: null, retenu: "legal", sansPreavisConventionnel: true, auto: [...d.auto, ...(l.auto ?? [])] };
+    }
+    return d;
+  }
   const r = d.resultat;
   if (r.type === "ineligibility") return { statut: "non-due", motif: sansHtml(r.ineligibility), auto: d.auto };
   const det = r.detail ?? {};
@@ -493,12 +527,14 @@ function simulerRupture(e) {
     const d = e.dateDepart && e.dateDepart >= e.notification ? e.dateDepart : e.notification;
     return d < finPreavisDate ? d : finPreavisDate;
   };
+  const NOTE_SANS_TRANCHE = "Votre convention ne prévoit pas de préavis pour moins de 6 mois d'ancienneté : seul le minimum légal est retenu. Un accord d'entreprise, votre contrat ou un usage peut en prévoir un.";
   const NOTE_DISPENSE_SALARIE = "Dispense demandée par vous : le préavis n'est pas payé et le contrat s'arrête à la date de départ convenue.";
 
   // Démission : préavis de démission, pas d'indemnité.
   if (motif === "demission") {
     const p = preavisDemission(base);
     if (p.statut === "question") return question("préavis", p);
+    if (p.sansPreavisConventionnel) notes.push(NOTE_SANS_TRANCHE);
     const finPreavisDate = finPreavis(e.notification, p.duree, p.unite);
     if (!p.duree) notes.push("Le Code du travail ne fixe pas de préavis de démission : la durée dépend de la convention, du contrat de travail ou des usages. Vérifiez votre contrat.");
     let finContrat = finPreavisDate, compensatrice = 0;
@@ -528,6 +564,7 @@ function simulerRupture(e) {
   // Licenciements : le préavis d'abord (il fixe la date retenue pour l'ancienneté).
   const p = preavisLicenciement(base);
   if (p.statut === "question") return question("préavis", p);
+  if (p.sansPreavisConventionnel) notes.push(NOTE_SANS_TRANCHE);
   const mois = enMois(p);
   const finPreavisDate = finPreavis(e.notification, p.duree, p.unite);
   const anciennete = moisEntiers(e.entree, e.notification);

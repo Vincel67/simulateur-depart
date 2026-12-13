@@ -283,11 +283,12 @@
     .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
     .kpi { position: relative; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; }
     .kpi > div { display: contents; }
-    .kpi small { order: 1; font-size: 12.5px; }
-    .kpi > i:not(.sans-pastille) ~ div small { padding-right: 12px; }
+    /* Libellé sur une ligne (« Chômage / mois » passait sur deux lignes et rallongeait les trois cartes, 13/12/2026). */
+    .kpi small { order: 1; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .kpi > i:not(.sans-pastille) ~ div small { padding-right: 6px; }
     .kpi strong { order: 2; font-size: 19px; }
     .kpi em { order: 3; font-size: 11.5px; }
-    .kpi > i { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; }
+    .kpi > i { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; }
     .note-kpis { grid-column: 1 / -1; margin-top: 0; }
     .frise { margin-top: 16px; }
     .legende-bande { margin-top: 8px; gap: 0; font-size: 12.5px; }
@@ -306,6 +307,7 @@
   .avis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; font-size: 14px; color: inherit; opacity: .9; }
   .avis button { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 6px 16px; min-height: 36px; cursor: pointer; }
   .avis > span { flex-basis: 100%; }
+  @media (min-width: 1000px) { .avis > span { flex-basis: auto; } .avis { margin-top: 10px; } }
   .avis p { margin: 0; }
   .avis a { text-decoration: underline; }
   form.collecte { display: grid; gap: 10px; margin-top: 12px; }
@@ -630,6 +632,9 @@
     document.head.appendChild(sc);
   }
   // Compte un événement (nom fixe, sans donnée personnelle). Sans mesure configurée : ne fait rien.
+  // Unité d'une durée accordée au nombre (« 2 semaines », « 1 jour ouvré », « 7 jours calendaires »). Corrigé le
+  // 13/12/2026 : la bibliothèque donne parfois l'unité déjà au pluriel (« semaines »), d'où « 2 semainess ».
+  const uniteDuree = (n, u) => u === "mois" ? "mois" : u.split(" ").map((w) => n > 1 ? (/s$/.test(w) ? w : w + "s") : w.replace(/s$/, "")).join(" ");
   window.compter = (nom) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: nom, title: nom, event: true }); } catch (e) {} };
 </script>
 <script>
@@ -944,7 +949,7 @@
   // Seules les alertes qui changent la décision de l'utilisateur sont affichées (deux au plus par bloc) ;
   // les explications générales iront dans la FAQ.
   const ALERTES_RETENUES = [/ne fixe pas de préavis/, /n'est pas payée/, /plafonnée à \d+ jours pour une rupture conventionnelle/,
-    /CSP n'est prolongé que/, /durée cotisée requise n'est pas atteinte/, /trimestres cotisés supposés égaux/, /soumise à cotisations dès le premier euro/, /arrêtée à 67 ans/, /maintenue jusqu'au taux plein/, /Allocation arrêtée le/];
+    /CSP n'est prolongé que/, /ne prévoit pas de préavis pour moins de/, /durée cotisée requise n'est pas atteinte/, /trimestres cotisés supposés égaux/, /soumise à cotisations dès le premier euro/, /arrêtée à 67 ans/, /maintenue jusqu'au taux plein/, /Allocation arrêtée le/];
   function alertes(notes) {
     const a = (notes || []).filter((n) => ALERTES_RETENUES.some((re) => re.test(n))).slice(0, 2);
     return a.length ? `<div style="margin-top:12px">${a.map((n) => `<p class="petit" style="margin:0 0 6px"><span class="pastille faible">À savoir</span> ${esc(n)}</p>`).join("")}</div>` : "";
@@ -1057,7 +1062,7 @@
   function afficherDepart(r) {
     const p = r.preavis, i = r.indemnite;
     let h = `<h3>Résultat</h3><table>`;
-    if (p) h += `<tr><td>Préavis</td><td>${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}${p.effectue ? "" : r.compensatrice ? " (payé, non effectué)" : " (non effectué, non payé)"}</td></tr>`;
+    if (p) h += `<tr><td>Préavis</td><td>${String(p.duree).replace(".", ",")} ${uniteDuree(p.duree, p.unite)}${p.effectue ? "" : r.compensatrice ? " (payé, non effectué)" : " (non effectué, non payé)"}</td></tr>`;
     h += `<tr><td>Fin du contrat</td><td>${dateLongue(r.finContrat)}</td></tr>`;
     if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut</td></tr>`;
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
@@ -1124,7 +1129,7 @@
     for (const x of lignes) {
       const titre = x.libelle === `${x.age} ans` ? ageTexte(x) : `${x.libelle} · ${ageTexte(x)}`;
       const choisi = ageChoisi && x.age === ageChoisi.age && x.ageMois === ageChoisi.ageMois;
-      h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestres` : x.surcote ? `taux plein, surcote de ${x.surcote} trimestres` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
+      h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestre${x.decote > 1 ? "s" : ""}` : x.surcote ? `taux plein, surcote de ${x.surcote} trimestre${x.surcote > 1 ? "s" : ""}` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
     }
     h += `</table>`;
     if (masquees) h += `<p class="petit" style="margin-top:8px">Au-delà, le montant n'augmente que si vous continuez à travailler.</p>`;
@@ -1214,7 +1219,7 @@
       $("titreBudget").innerHTML = montantIndemnite ? `Environ ${e0(montantIndemnite)} net d'indemnité.` : "Pas d'indemnité de départ.";
       $("sousTitre").textContent = `Votre contrat prend fin le ${dateLongue(r.finContrat)}.`; $("sousTitre").hidden = false;
       k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? (r.supplement ? "négocié compris" : "versée à la fin du contrat") : "non due")
-        + kpi("Préavis", p ? `${String(p.duree).replace(".", ",")} ${p.unite === "mois" ? "mois" : p.unite + (p.duree > 1 ? "s" : "")}` : "aucun", p && !p.effectue ? (r.compensatrice ? "payé, non effectué" : "non effectué, non payé") : "effectué")
+        + kpi("Préavis", p ? `${String(p.duree).replace(".", ",")} ${uniteDuree(p.duree, p.unite)}` : "aucun", p && !p.effectue ? (r.compensatrice ? "payé, non effectué" : "non effectué, non payé") : "effectué")
         + kpi("Fin du contrat", court(r.finContrat), dateLongue(r.finContrat));
     } else if (objectif === "chomage") {
       if (c && c.statut === "indemnise") {
@@ -1314,14 +1319,21 @@
   const HACHURE = `<pattern id="hachure" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#18335e"/><rect width="2.5" height="6" fill="#4a6590"/></pattern>`;
   let phaseChoisie = null;
   // Sur ordinateur, les deux graphes se partagent la hauteur restante de l'écran pour que le panneau tienne sans défiler.
+  // Corrigé le 13/12/2026 : la place prise par le reste du panneau était estimée (520 px) au lieu d'être mesurée ; à
+  // 1280 × 760 le graphe tombait à 100 px (étiquettes « Vos dépenses » perdues) et le panneau débordait quand même de
+  // 178 px. Désormais mesurée ; en dessous d'une hauteur lisible (150 / 110 px), le panneau défile plutôt que d'écraser.
   let hEscalier = 200, hCapital = 150;
   function ajusterHauteurs() {
     if (window.innerWidth < 1000) { hEscalier = 200; hCapital = 150; }
     else {
-      const reste = window.innerHeight - 104 - 520 - (objectif === "parcours" ? 58 : 120);
+      const carte = document.querySelector("aside.colonne-budget .carte-budget");
+      const esc = $("escalier"), cap = $("graphCapital");
       const avecEpargne = objectif === "parcours" && optionsFrise().capital;
-      hEscalier = Math.round(Math.max(100, Math.min(200, avecEpargne ? reste * .55 : reste)));
-      hCapital = Math.round(Math.max(80, Math.min(160, reste * .45)));
+      const hauteur = (el) => (el.hidden || el.closest("[hidden]") ? 0 : el.getBoundingClientRect().height);
+      const fixe = carte ? carte.scrollHeight - hauteur(esc) - hauteur(cap) : 600;
+      const reste = window.innerHeight - 104 - fixe;
+      hEscalier = Math.round(Math.max(150, Math.min(200, avecEpargne ? reste * .55 : reste)));
+      hCapital = Math.round(Math.max(110, Math.min(160, reste * .45)));
     }
     $("escalier").style.height = hEscalier + "px"; $("graphCapital").style.height = hCapital + "px";
   }
@@ -1341,14 +1353,21 @@
         const ligneDep = dep && Math.abs(y(m.montant) - 11 - y(dep)) < 9 && base - y(m.montant) >= 22;
         if (w >= 52 && ligneDep) h += `<text x="${x0 + w / 2}" y="${y(m.montant) + 15}" font-size="12" font-weight="700" text-anchor="middle" fill="#0b2545">${e0(m.montant)}</text>`;
         else if (w >= 52) h += `<text x="${x0 + w / 2}" y="${y(m.montant) - 7}" font-size="12" font-weight="600" text-anchor="middle" fill="#ffffff">${e0(m.montant)}</text>`;
-        else if (w >= 24 && m.type !== "contrat") h += `<text x="${x0}" y="${y(m.montant) - 7}" font-size="12" font-weight="600" fill="#ffffff">${e0(m.montant)}</text>`;
+        // Barre étroite : montant au-dessus, ou au-dessus de la ligne des dépenses s'il tomberait dessus (CSP 2 691 € sous
+        // des dépenses de 2 800 € sur iPhone, 13/12/2026) ; jamais rogné par le bord gauche du graphe.
+        else if (w >= 24 && m.type !== "contrat") {
+          const ty = dep && Math.abs(y(m.montant) - 11 - y(dep)) < 9 ? y(dep) - 5 : y(m.montant) - 7;
+          h += `<text x="${Math.max(x0, 2)}" y="${ty}" font-size="12" font-weight="600" fill="#ffffff">${e0(m.montant)}</text>`;
+        }
       } else h += `<rect x="${x0}" y="${base - 8}" width="${w}" height="8" rx="2" fill="${m.type === "differe" ? "url(#hachure)" : TEINTES[m.type] || "#23406e"}"${m.type === "sans" ? ` stroke="#3d5680"` : ""}${attenue}/>`;
     });
     h += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3d5680"/>`;
     // Période sans revenu nommée dans le graphe (au lieu d'un vide qu'on lirait comme une donnée manquante).
     for (const m of M.filter((m) => m.type === "sans")) {
       const x0 = ax.x(m.du), w = ax.x(m.au) - x0;
-      if (w >= 110) h += `<text x="${x0 + w / 2}" y="${base - 15}" font-size="12" font-weight="700" text-anchor="middle" fill="#d3dcea">Sans revenu · ${duree(Moteur.joursEntre(m.du, m.au))}</text>`;
+      // Texte complet seulement s'il tient dans la phase (il débordait sur la barre voisine à 1440 px, 13/12/2026).
+      const texte = w >= 150 ? `Sans revenu · ${duree(Moteur.joursEntre(m.du, m.au))}` : w >= 85 ? "Sans revenu" : "";
+      if (texte) h += `<text x="${x0 + w / 2}" y="${base - 15}" font-size="12" font-weight="700" text-anchor="middle" fill="#d3dcea">${texte}</text>`;
     }
     // Indemnité : un repère au versement (fin du contrat), pas une barre.
     const r0 = s.simulation, montantInd = r0.indemniteNette ? r0.indemniteNette.net : (r0.indemnite && r0.indemnite.statut !== "non-due" ? r0.indemnite.montant || 0 : 0) + (r0.supplement || 0);
@@ -1369,9 +1388,16 @@
       const xr = depart && depR ? ax.x(depart) : W;
       h += `<line x1="${xd}" x2="${xr}" y1="${y(dep)}" y2="${y(dep)}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 4"/>`;
       if (depart && depR) h += `<line x1="${xr}" x2="${W}" y1="${y(depR)}" y2="${y(depR)}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-      // Étiquette sous la ligne, au-dessus de la phase la plus large qui reste sous les dépenses.
-      const sous = M.filter((m) => m.montant < dep && ax.x(m.du) >= xd).sort((a, b) => (ax.x(b.au) - ax.x(b.du)) - (ax.x(a.au) - ax.x(a.du)))[0];
-      if (sous && ax.x(sous.au) - ax.x(sous.du) >= 130 && y(dep) + 16 < base - 30) h += `<text x="${ax.x(sous.du) + 4}" y="${y(dep) + 16}" font-size="11.5" font-weight="600" fill="#ffffff">Vos dépenses ${e0(dep)}/mois</text>`;
+      // Étiquette sous la ligne, au-dessus de la phase la plus large qui reste sous les dépenses et laisse la place
+      // entre la ligne et le montant de la barre (ou l'étiquette « Sans revenu »). Corrigé le 13/12/2026 : l'étiquette
+      // chevauchait le montant de la retraite quand celle-ci était proche des dépenses, ou manquait faute de place.
+      const libDep = `Vos dépenses ${e0(dep)}/mois`, largeurLib = libDep.length * 6.4 + 8;
+      const placeSous = (m) => (m.montant > 0 ? y(m.montant) - 20 : base - 28) - (y(dep) + 18);
+      const sous = M.filter((m) => m.montant < dep && ax.x(m.du) >= xd && ax.x(m.au) - ax.x(m.du) >= largeurLib && placeSous(m) >= 0)
+        .sort((a, b) => (ax.x(b.au) - ax.x(b.du)) - (ax.x(a.au) - ax.x(a.du)))[0];
+      if (sous) h += `<text x="${ax.x(sous.du) + 4}" y="${y(dep) + 16}" font-size="11.5" font-weight="600" fill="#ffffff">${libDep}</text>`;
+      // Sinon, au-dessus de la ligne, à droite, si rien n'y est écrit (aucune barre ne dépasse les dépenses à cet endroit).
+      else if (y(dep) - 6 > 22 && !M.some((m) => m.montant >= dep * 0.85 && ax.x(m.au) > W - largeurLib)) h += `<text x="${W - 2}" y="${y(dep) - 6}" font-size="11.5" font-weight="600" text-anchor="end" fill="#ffffff">${libDep}</text>`;
     }
     h += dessinerAxe(ax, H);
     // Zones de clic, sur toute la hauteur de chaque phase.
@@ -1434,6 +1460,10 @@
     ajusterHauteurs();
     $("frise").hidden = !["parcours", "chomage"].includes(objectif);
     dessinerEscalier(s); graphCapital(s); chiffres(s);
+    // Hauteurs recalculées une fois le panneau rempli (légende, textes) : on redessine si elles ont changé.
+    const avant = hEscalier + "/" + hCapital;
+    ajusterHauteurs();
+    if (avant !== hEscalier + "/" + hCapital) { dessinerEscalier(s); graphCapital(s); }
   }
   // Tableau de bord vide : phrase d'invitation et graphe fantôme.
   function budgetVide(message) {
