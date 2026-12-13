@@ -18,9 +18,14 @@ test("Date de départ : premier jour du mois suivant l'âge atteint", () => {
   assert.equal(dateDepart("1966-05-10", [63, 3]), "2029-09-01");
 });
 
-test("Points Agirc-Arrco : 48 060 € → 147,60 ; 108 000 € → 652,35 points par an", () => {
-  assert.equal(Math.round(pointsAnnuels(48060) * 100) / 100, 147.6);
-  assert.equal(Math.round(pointsAnnuels(108000) * 100) / 100, 652.35);
+test("Points Agirc-Arrco, PASS 2026 : 48 060 € → 147,60 ; 108 000 € → 652,35 points par an", () => {
+  assert.equal(Math.round(pointsAnnuels(48060, 48060) * 100) / 100, 147.6);
+  assert.equal(Math.round(pointsAnnuels(108000, 48060) * 100) / 100, 652.35);
+});
+
+test("Points Agirc-Arrco, PASS 2027 (48 900 €) : 108 000 € → (48 900 × 6,2 % + 59 100 × 17 %) / 20,1877", () => {
+  // 3 031,80 + 10 047 = 13 078,80 € ; / 20,1877 = 647,86 points.
+  assert.equal(Math.round(pointsAnnuels(108000) * 100) / 100, 647.86);
 });
 
 const base = {

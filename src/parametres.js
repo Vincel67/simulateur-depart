@@ -58,8 +58,10 @@ export const CHOMAGE = {
   // CSP : allocation de sécurisation professionnelle, 75 % du SJR pendant 12 mois, sans différé.
   csp: {
     valeur: { taux: 0.75, mois: 12, finDispositif: "2026-12-31" },
-    source: "Service-Public F13819 ; convention CSP prolongée jusqu'au 31/12/2026",
-    verifie: "2026-12-12",
+    // Au 13/12/2026, aucun avenant de prolongation pour 2027 n'est publié (les précédents l'ont été fin novembre,
+    // agréés fin décembre). À revérifier avant le 31/12/2026.
+    source: "Service-Public F13819 ; avenant n° 11 du 25/11/2025 agréé le 24/12/2025 (fin au 31/12/2026) ; aucune prolongation 2027 publiée au 13/12/2026",
+    verifie: "2026-12-13",
   },
 
   // Prélèvements sur l'allocation (estimation) : retraite complémentaire 3 % du SJR,
@@ -88,6 +90,14 @@ export const CHOMAGE = {
     verifie: "2026-12-12",
   },
 };
+
+/** Plafond annuel de la Sécurité sociale d'une année ; au-delà de la dernière année connue, dernier montant connu. */
+export function passAnnee(annee) {
+  const t = RETRAITE.pass.parAnnee;
+  const connues = Object.keys(t).map(Number).sort((a, b) => a - b);
+  const a = Math.max(connues[0], Math.min(Number(annee), connues[connues.length - 1]));
+  return t[a];
+}
 
 /** Valeur en vigueur à une date pour un paramètre daté ([{depuis, valeur}]). */
 export function valeurA(liste, dateIso) {
@@ -119,7 +129,14 @@ export const RETRAITE = {
   tauxPlein: { valeur: 0.5, source: "Régime général", verifie: "2026-12-12" },
   decoteParTrimestre: { valeur: 0.00625, source: "Régime général : 0,625 point par trimestre", verifie: "2026-12-12" },
   decoteMaxTrimestres: { valeur: 20, source: "Régime général", verifie: "2026-12-12" },
-  pass: { valeur: 48060, source: "Arrêté du 22/12/2025 (PASS 2026)", verifie: "2026-12-12" },
+  // Plafond annuel de la Sécurité sociale : `valeur` = dernier montant connu (projections) ; `parAnnee` pour
+  // les calculs datés (chômage, fiscalité de l'indemnité). Utiliser passAnnee(annee).
+  pass: {
+    valeur: 48900,
+    parAnnee: { 2026: 48060, 2027: 48900 },
+    source: "Arrêté du 22/12/2025 (PASS 2026 : 48 060 €) ; arrêté du 18/11/2026, JO du 28/11/2026 (PASS 2027 : 48 900 €, 4 075 € par mois)",
+    verifie: "2026-12-13",
+  },
   salaireTrimestre: { valeur: 1803, source: "150 h × Smic horaire 2026 (12,02 €)", verifie: "2026-12-12" },
 
 
@@ -133,9 +150,9 @@ export const RETRAITE = {
   // Plafond annuel de la Sécurité sociale (moyenne des plafonds mensuels de l'année),
   // en francs jusqu'en 2001, en euros ensuite.
   plafondsAnnuels: {
-    valeur: { 1970: 18000, 1971: 19800, 1972: 21960, 1973: 24480, 1974: 27840, 1975: 33000, 1976: 37920, 1977: 43320, 1978: 48000, 1979: 53640, 1980: 60120, 1981: 68760, 1982: 82020, 1983: 91680, 1984: 99600, 1985: 106740, 1986: 112200, 1987: 116820, 1988: 120360, 1989: 125280, 1990: 131040, 1991: 137760, 1992: 144120, 1993: 149820, 1994: 153120, 1995: 155940, 1996: 161220, 1997: 164640, 1998: 169080, 1999: 173640, 2000: 176400, 2001: 179400, 2002: 28224, 2003: 29184, 2004: 29712, 2005: 30192, 2006: 31068, 2007: 32184, 2008: 33276, 2009: 34308, 2010: 34620, 2011: 35352, 2012: 36372, 2013: 37032, 2014: 37548, 2015: 38040, 2016: 38616, 2017: 39228, 2018: 39732, 2019: 40524, 2020: 41136, 2021: 41136, 2022: 41136, 2023: 43992, 2024: 46368, 2025: 47100, 2026: 48060 },
-    source: "Historique du plafond de la Sécurité sociale (paramètres OpenFisca France), recoupé avec les arrêtés 2002 et 2023-2026",
-    verifie: "2026-12-12",
+    valeur: { 1970: 18000, 1971: 19800, 1972: 21960, 1973: 24480, 1974: 27840, 1975: 33000, 1976: 37920, 1977: 43320, 1978: 48000, 1979: 53640, 1980: 60120, 1981: 68760, 1982: 82020, 1983: 91680, 1984: 99600, 1985: 106740, 1986: 112200, 1987: 116820, 1988: 120360, 1989: 125280, 1990: 131040, 1991: 137760, 1992: 144120, 1993: 149820, 1994: 153120, 1995: 155940, 1996: 161220, 1997: 164640, 1998: 169080, 1999: 173640, 2000: 176400, 2001: 179400, 2002: 28224, 2003: 29184, 2004: 29712, 2005: 30192, 2006: 31068, 2007: 32184, 2008: 33276, 2009: 34308, 2010: 34620, 2011: 35352, 2012: 36372, 2013: 37032, 2014: 37548, 2015: 38040, 2016: 38616, 2017: 39228, 2018: 39732, 2019: 40524, 2020: 41136, 2021: 41136, 2022: 41136, 2023: 43992, 2024: 46368, 2025: 47100, 2026: 48060, 2027: 48900 },
+    source: "Historique du plafond de la Sécurité sociale (paramètres OpenFisca France), recoupé avec les arrêtés 2002 et 2023-2026 ; 2027 : arrêté du 18/11/2026",
+    verifie: "2026-12-13",
   },
   francsParEuro: { valeur: 6.55957, source: "Taux de conversion officiel", verifie: "2026-12-12" },
   // Agirc-Arrco

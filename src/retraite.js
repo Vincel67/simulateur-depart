@@ -28,9 +28,8 @@ export function dateDepart(naissance, [ans, mois]) {
   return m === 12 ? `${a + 1}-01-01` : `${a}-${pad(m + 1)}-01`;
 }
 
-/** Points Agirc-Arrco acquis sur une année pleine pour un salaire brut annuel. */
-export function pointsAnnuels(salaireAnnuel) {
-  const pass = v("pass");
+/** Points Agirc-Arrco acquis sur une année pleine pour un salaire brut annuel (PASS : dernier connu par défaut). */
+export function pointsAnnuels(salaireAnnuel, pass = v("pass")) {
   const t = v("tauxAcquisition");
   const t1 = Math.min(salaireAnnuel, pass);
   const t2 = Math.max(0, Math.min(salaireAnnuel, 8 * pass) - pass);

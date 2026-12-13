@@ -50,3 +50,11 @@ test("Point bas de l'épargne : 20 000 €, 2 000 € de dépenses → minimum l
   assert.equal(b.mois, "2034-12-01");
   assert.equal(b.montant, f.capital.auDepart);
 });
+
+test("PASS daté : 2026 → 48 060 € ; 2027 → 48 900 € ; années suivantes → dernier connu", async () => {
+  const { passAnnee } = await import("../src/parametres.js");
+  assert.equal(passAnnee(2026), 48060);
+  assert.equal(passAnnee("2027"), 48900);
+  assert.equal(passAnnee(2030), 48900);
+  assert.equal(passAnnee(2020), 48060);
+});

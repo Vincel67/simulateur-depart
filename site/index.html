@@ -281,9 +281,29 @@
     .colonne-saisie { grid-column: 1; grid-row: 1; }
     #miniBudget { display: none !important; }
   }
+  details.tp { border: 1px solid var(--trait, #d6dbe4); border-radius: 12px; padding: 12px 14px; }
+  details.tp summary { cursor: pointer; font-weight: 600; }
+  details.tp .grille { margin-top: 10px; }
+  @media (min-width: 620px) { .grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  form.collecte { display: grid; gap: 10px; margin-top: 12px; }
+  form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+  form.collecte .petit-cta { justify-self: start; padding: 10px 18px; }
+  /* Accueil seul (aucune étude choisie) : un écran sombre homogène, pied de page compris, sans grand vide blanc. */
+  body.accueil-seul { background: var(--nuit); }
+  body.accueil-seul { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; }
+  body.accueil-seul .nuit-haut { flex: 1 0 auto; display: flex; flex-direction: column; }
+  body.accueil-seul .page { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .nuit-haut > .haut { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .accueil { width: 100%; box-sizing: border-box; }
+  body.accueil-seul .accueil { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 40px; }
+  body.accueil-seul .page { padding-top: 0; padding-bottom: 0; min-height: 0; }
+  body.accueil-seul footer { margin-top: 0; border-top-color: rgba(255,255,255,.08); }
+  body.accueil-seul footer .ligne { color: #8a9bb5; }
+  body.accueil-seul footer summary { color: var(--ciel); }
+  body.accueil-seul footer details[open] summary { color: #fff; }
 </style>
 </head>
-<body>
+<body class="accueil-seul">
 <div class="nuit-haut">
   <header class="haut">
     <a href="./" class="marque">
@@ -355,7 +375,18 @@
     <section class="bloc" id="sContrat" hidden>
       <p class="etape">Étape 1</p>
       <h2>Votre contrat</h2>
-      <p class="intro">CDI à temps plein, dans le secteur privé.</p>
+      <p class="intro">Secteur privé, CDI ou CDD, à temps plein ou à temps partiel.</p>
+      <div class="grille deux" style="margin-top:20px">
+        <label>Type de contrat <select id="typeContrat"><option value="cdi">CDI</option><option value="cdd">CDD</option></select></label>
+      </div>
+      <div class="grille" id="blocCdd" hidden style="margin-top:16px">
+        <div class="grille deux">
+          <label>Nature du CDD <select id="cddType"></select></label>
+          <label>Date de fin prévue au contrat <input type="date" id="cddTerme"></label>
+        </div>
+        <label><span>Total des salaires bruts perçus pendant le CDD (€) <span class="petit">· facultatif</span></span><input type="number" id="cddTotal" min="0" step="any" inputmode="decimal">
+          <span class="petit">La somme des salaires bruts de vos bulletins. Vide : estimée à partir du salaire mensuel et de la durée du contrat.</span></label>
+      </div>
       <label class="tuile" for="fichierBulletin" style="margin-top:22px"><span class="ico">⇪</span><span><b>Remplir avec mon bulletin de salaire (PDF)</b><span>Le plus récent, idéalement celui de décembre. Confidentialité totale : il n'est transmis ni à ce site ni à un tiers.</span></span></label>
       <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
       <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
@@ -380,6 +411,20 @@
           <button type="button" class="lien" id="modifierNet">Modifier</button></div>
         <label id="ligNet" hidden>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « net à payer avant impôt » de votre fiche de paie. Effacez pour revenir à l'estimation.</span></label>
+        <details class="tp" id="blocTp">
+          <summary>Temps partiel, actuel ou passé, dans cette entreprise</summary>
+          <p class="petit">Indemnité au prorata du temps travaillé (Code du travail, L3123-5) ; allocation chômage ajustée. Le salaire mensuel à saisir est votre salaire réel actuel. Un congé parental à temps partiel ou un mi-temps thérapeutique se compte comme du temps plein.</p>
+          <div class="grille deux">
+            <label>Taux actuel (%) <input type="number" id="tpTaux" min="1" max="100" step="1" inputmode="numeric" placeholder="100 = temps plein"></label>
+            <label>Depuis le <input type="date" id="tpDepuis"></label>
+          </div>
+          <p class="petit" style="margin-top:12px">Période passée à temps partiel (facultatif)</p>
+          <div class="grille trois">
+            <label>Du <input type="date" id="tpAncDebut"></label>
+            <label>Au <input type="date" id="tpAncFin"></label>
+            <label>Taux (%) <input type="number" id="tpAncTaux" min="1" max="99" step="1" inputmode="numeric"></label>
+          </div>
+        </details>
         <label id="ligAnnuel" hidden>Salaires bruts des 12 derniers mois, 13e mois et primes compris (€)
           <input type="number" id="annuel" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « cumul brut annuel » de votre fiche de paie de décembre. Sert au chômage et à la retraite. Effacez pour revenir à 12 × le salaire mensuel.</span>
@@ -393,11 +438,15 @@
       <h2>Votre départ</h2>
       <div class="grille" style="margin-top:22px">
         <label>Motif <select id="motif"></select></label>
+        <div class="grille deux" id="blocCddDepart" hidden>
+          <label>À la fin, l'employeur vous propose un CDI <select id="cddCdi"><option value="">Non</option><option value="accepte">Oui, je l'accepte</option><option value="refuse">Oui, je le refuse</option></select></label>
+          <label id="ligRefus2" class="consent" hidden><span><input type="checkbox" id="cddRefus2"> C'est mon deuxième refus de CDI après un CDD en 12 mois</span></label>
+        </div>
         <label data-requis><span id="libNotif">Date de notification</span> <input type="date" id="notification">
           <span class="petit" id="aideNotif">Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.</span></label>
       </div>
       <details>
-        <summary>Préavis, congés et somme négociée</summary>
+        <summary id="titreOptionsDepart">Préavis, congés et somme négociée</summary>
         <div class="grille">
           <label>Préavis
             <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
@@ -523,7 +572,7 @@
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
         <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
-        <p>Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
+        <p data-confidentialite="Confidentialité totale sur vos calculs : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu, avec votre accord.">Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
       </div>
     </details>
   </div>
@@ -533,6 +582,10 @@
 <script>
   // Mesure d'audience anonyme, sans cookie (GoatCounter). Vide : aucune mesure. Ne jamais envoyer de saisie.
   window.MESURE = { code: "maitrisersondepart" };
+  // Collecte d'adresses (Brevo, double confirmation) : PRÊTE MAIS DÉSACTIVÉE tant que `action` est vide. Pour
+  // l'activer : créer le formulaire d'inscription dans Brevo (double opt-in, liste « Bêta »), copier l'adresse
+  // d'envoi du formulaire intégré (https://….sibforms.com/serve/…) dans `action`, puis relire les mentions.
+  window.COLLECTE = { action: "", responsable: "", contact: "" };
   if (window.MESURE.code) {
     const sc = document.createElement("script");
     sc.async = true; sc.src = "https://gc.zgo.at/count.js";
@@ -580,7 +633,23 @@
   }
   listerConventions();
   $("idccRecherche").addEventListener("input", listerConventions);
-  for (const m of Moteur.MOTIFS) $("motif").add(new Option(m.libelle, m.code));
+  function remplirMotifs() {
+    const cdd = $("typeContrat").value === "cdd";
+    const avant = $("motif").value;
+    $("motif").innerHTML = "";
+    for (const m of cdd ? Moteur.MOTIFS_CDD : Moteur.MOTIFS) $("motif").add(new Option(m.libelle, m.code));
+    if ([...$("motif").options].some((o) => o.value === avant)) $("motif").value = avant;
+    $("blocCdd").hidden = !cdd;
+    $("blocCddDepart").hidden = !cdd;
+    $("dispense").closest("label").hidden = cdd;
+    $("titreOptionsDepart").textContent = cdd ? "Congés et somme négociée" : "Préavis, congés et somme négociée";
+    if (typeof adapterMotif === "function") adapterMotif();
+  }
+  for (const t of Moteur.TYPES_CDD) $("cddType").add(new Option(t.libelle, t.code));
+  remplirMotifs();
+  $("typeContrat").addEventListener("change", () => { reponses = []; remplirMotifs(); });
+  $("cddCdi").addEventListener("change", () => { $("ligRefus2").hidden = $("cddCdi").value !== "refuse"; });
+  $("cddTerme").addEventListener("change", () => { if ($("motif").value === "cdd-terme" && $("cddTerme").value) { $("notification").value = $("cddTerme").value; } });
   $("notification").value = aujourdHui;
 
   // ---------- Objectif choisi à l'accueil ----------
@@ -590,6 +659,7 @@
   function choisirObjectif(o, defiler = true) {
     if (o !== objectif) compter(`etude-${o}`);
     objectif = o;
+    document.body.classList.remove("accueil-seul");
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
@@ -631,9 +701,11 @@
   // ---------- Motif ----------
   function adapterMotif() {
     const m = $("motif").value;
-    const rc = m === "rupture-conventionnelle", dem = m === "demission";
-    $("libNotif").textContent = rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
-    $("aideNotif").textContent = rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
+    const rc = m === "rupture-conventionnelle", dem = m === "demission", cdd = /^cdd-/.test(m);
+    $("libNotif").textContent = cdd ? (m === "cdd-terme" ? "Date de fin du contrat" : "Date de la rupture") : rc ? "Date de fin du contrat prévue" : dem ? "Date de remise de la démission" : "Date de notification";
+    $("aideNotif").textContent = cdd ? (m === "cdd-terme" ? "Le dernier jour du CDD." : "Le dernier jour travaillé avant la rupture anticipée.") : rc ? "La date de rupture inscrite dans la convention de rupture." : dem ? "Le préavis commence à cette date." : "Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.";
+    $("blocCddDepart").hidden = !(cdd && m === "cdd-terme");
+    if (cdd && m === "cdd-terme" && $("cddTerme").value) $("notification").value = $("cddTerme").value;
   }
   $("motif").addEventListener("change", () => { reponses = []; adapterMotif(); });
   $("dispense").addEventListener("change", () => { $("ligDateDepart").hidden = $("dispense").value !== "salarie"; });
@@ -790,6 +862,18 @@
     };
     const d = $("repriseDate").value, s = Number($("repriseSal").value);
     if (d && s) e.reprise = { date: d, salaireAnnuel: s * 12 };
+    const tp = [];
+    const taux = num("tpTaux"), ancTaux = num("tpAncTaux");
+    if (taux && taux < 100) tp.push({ debut: $("tpDepuis").value || $("entree").value, quotite: taux / 100 });
+    if (ancTaux && ancTaux < 100 && $("tpAncDebut").value && $("tpAncFin").value > $("tpAncDebut").value)
+      tp.push({ debut: $("tpAncDebut").value, fin: $("tpAncFin").value, quotite: ancTaux / 100 });
+    if (tp.length) e.tempsPartiel = tp;
+    if ($("typeContrat").value === "cdd") {
+      e.dispense = undefined; e.dateDepart = undefined;
+      e.cdd = { type: $("cddType").value, terme: $("cddTerme").value || undefined, totalSalaires: num("cddTotal") || undefined,
+        cdiPropose: e.motif === "cdd-terme" ? $("cddCdi").value || undefined : undefined,
+        deuxiemeRefusCdi: e.motif === "cdd-terme" && $("cddCdi").value === "refuse" && $("cddRefus2").checked };
+    }
     return e;
   }
   function optionsFrise() {
@@ -914,16 +998,23 @@
     h += `<tr><td>Fin du contrat</td><td>${dateLongue(r.finContrat)}</td></tr>`;
     if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut</td></tr>`;
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
-    if (i && i.statut !== "non-due") {
+    if (i && i.cdd) {
+      if (i.ifc) h += `<tr class="retenu"><td>Indemnité de fin de contrat (${String(i.tauxIfc).replace(".", ",")} % des salaires)</td><td>${eur(i.ifc)} brut</td></tr>`;
+      else h += `<tr class="retenu"><td>Indemnité de fin de contrat</td><td>aucune</td></tr>`;
+      if (i.dommages) h += `<tr class="retenu"><td>Salaires dus jusqu'au terme (L1243-4)</td><td>${eur(i.dommages)} brut</td></tr>`;
+      h += `<tr><td class="petit">Salaires bruts du contrat retenus</td><td class="petit">${eur(i.totalSalaires)}</td></tr>`;
+      if (i.ifcMotif) h += `<tr><td class="petit" colspan="2">${esc(i.ifcMotif)}</td></tr>`;
+    } else if (i && i.statut !== "non-due") {
       h += `<tr class="retenu"><td>${r.motif === "rupture-conventionnelle" ? "Indemnité de rupture (minimum)" : "Indemnité de licenciement"}</td><td>${eur(i.montant)}</td></tr>`;
+      if (i.tempsPartiel) h += `<tr><td class="petit">Temps partiel : calcul sur ${eur(i.tempsPartiel.salaireTempsPlein)} en équivalent temps plein, puis ${String(Math.round(i.tempsPartiel.poids * 1000) / 10).replace(".", ",")} % selon le temps travaillé depuis l'entrée</td><td class="petit">L3123-5</td></tr>`;
       if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${i.conventionnel ? eur(i.conventionnel) : "sans montant propre"}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
     } else h += `<tr class="retenu"><td>Indemnité</td><td>aucune</td></tr>`;
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;
     const n = r.indemniteNette;
-    if (n && n.brut && n.net !== n.brut) h += `<tr class="retenu"><td>Net estimé, après CSG-CRDS${n.cotisations ? " et cotisations" : ""}</td><td>${eur(n.net)}</td></tr>`;
+    if (n && n.brut && n.net !== n.brut) h += `<tr class="retenu"><td>Net estimé, après ${n.cdd ? "cotisations (77 % du brut, indemnités imposables)" : "CSG-CRDS" + (n.cotisations ? " et cotisations" : "")}</td><td>${eur(n.net)}</td></tr>`;
     if (n && n.imposable) h += `<tr><td class="petit">dont imposable</td><td class="petit">${eur(n.imposable)}</td></tr>`;
     h += `</table>`;
-    if (i && i.statut === "non-due") h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
+    if (i && i.statut === "non-due" && !i.cdd) h += `<p class="petit" style="margin-top:8px">${esc(i.motif)}</p>`;
     if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
     h += alertes(r.notes);
     $("resultatDepart").innerHTML = h;
@@ -1408,10 +1499,42 @@
     rapport: "Ce rapport n'est pas encore disponible. Nous le préparons : prix envisagé 29 €, en paiement unique. Merci, votre intérêt a été compté.",
     negocier: "Ce calcul n'est pas encore disponible. Nous le préparons, il sera inclus dans le rapport complet (prix envisagé 29 €). Merci, votre intérêt a été compté.",
   };
+  // Formulaire d'adresse email (affiché seulement si la collecte est activée). Seule donnée transmise par le site :
+  // l'adresse saisie volontairement, envoyée à Brevo après consentement explicite (case non cochée par défaut).
+  function formulaireEmail(porte) {
+    const c = window.COLLECTE || {};
+    if (!c.action) return "";
+    return `<form class="collecte" data-porte-form="${porte}" novalidate>
+      <label>Votre adresse email, pour être prévenu de la sortie <input type="email" name="EMAIL" autocomplete="email" required></label>
+      <label class="consent"><input type="checkbox" name="OPT_IN" value="1"> J'accepte de recevoir un email à la sortie du rapport et des informations sur Maîtriser son départ. Désinscription en un clic.</label>
+      <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <input type="hidden" name="locale" value="fr">
+      <button type="submit" class="cta petit-cta">Me prévenir</button>
+      <p class="petit">Votre adresse est confiée à Brevo, notre prestataire d'envoi établi en France, et sert uniquement à ces messages. Un email de confirmation vous sera envoyé. Vous pouvez demander à tout moment l'accès ou la suppression${c.contact ? ` : ${esc(c.contact)}` : ""}. Responsable du traitement : ${esc(c.responsable || "l'éditeur du site")}.</p>
+      <p class="petit collecte-etat" aria-live="polite"></p>
+    </form>`;
+  }
+  document.addEventListener("submit", async (ev) => {
+    const f = ev.target.closest("form.collecte");
+    if (!f) return;
+    ev.preventDefault();
+    const etat = f.querySelector(".collecte-etat");
+    const email = f.EMAIL.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { etat.textContent = "Adresse email invalide."; return; }
+    if (!f.OPT_IN.checked) { etat.textContent = "Cochez la case pour accepter de recevoir l'email."; return; }
+    try {
+      await fetch(window.COLLECTE.action, { method: "POST", mode: "no-cors", body: new FormData(f) });
+      compter(`email-${f.dataset.porteForm}`);
+      f.innerHTML = `<p class="petit">Merci. Un email de confirmation vient de vous être envoyé : cliquez sur le lien qu'il contient pour valider votre inscription.</p>`;
+    } catch (e) { etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; }
+  });
+  document.addEventListener("input", (ev) => { if (ev.target.closest("form.collecte")) ev.stopPropagation(); }, true);
   document.querySelectorAll("[data-porte]").forEach((b) => b.addEventListener("click", () => {
     compter(`porte-${b.dataset.porte}`);
-    if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<p class="porte-reponse">${PORTES[b.dataset.porte]}</p>`);
+    if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<div class="porte-reponse"><p>${PORTES[b.dataset.porte]}</p>${formulaireEmail(b.dataset.porte)}</div>`);
   }));
+  // Mention de confidentialité : l'adresse donnée volontairement devient la seule exception quand la collecte est active.
+  if (window.COLLECTE && window.COLLECTE.action) document.querySelectorAll("[data-confidentialite]").forEach((n) => { n.textContent = n.dataset.confidentialite; });
   const resultatCompte = {};
   function continuer(o) {
     compter(`continuer-${objectif}-vers-${o}`);

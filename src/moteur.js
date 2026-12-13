@@ -11,7 +11,11 @@ import { indemniteNette } from "./fiscal-rupture.js";
 import { generation, dateDepart, trimestresALaDate } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
 export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas } from "./phases.js";
-import { DATE_PARAMETRES } from "./parametres.js";
+import { DATE_PARAMETRES, FISCAL as PARAM_FISCAL } from "./parametres.js";
+const NET_SUR_BRUT = PARAM_FISCAL.netSurBrut.valeur;
+import { tempsPartiel } from "./temps-partiel.js";
+import { simulerCdd, chomageApresCdd, MOTIFS_CDD, TYPES_CDD } from "./cdd.js";
+export { MOTIFS_CDD, TYPES_CDD };
 
 export { DATE_PARAMETRES };
 export { lireReleve } from "./releve.js";
@@ -277,7 +281,26 @@ export function finPreavis(notification, duree, unite) {
  * @param {Record<string,string>} [e.reponses]
  */
 export function indemniteLicenciement(e) {
-  return journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, e), e);
+  return proratiser(e, (x) => journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, x), x));
+}
+
+/**
+ * Temps partiel (src/temps-partiel.js, L3123-5) : calcul sur le salaire équivalent temps plein, puis montants
+ * multipliés par l'ancienneté pondérée par le temps de travail. Sans période à temps partiel : calcul inchangé.
+ */
+function proratiser(e, calcul) {
+  const tp = tempsPartiel(e);
+  if (!tp) return calcul(e);
+  const res = calcul({ ...e, salaireReference: tp.salaireTempsPlein });
+  if (res.statut !== "resultat") return res;
+  const k = (n) => (n == null ? n : arrondi(n * tp.poids));
+  return {
+    ...res,
+    montant: k(res.montant),
+    legal: k(res.legal),
+    conventionnel: k(res.conventionnel),
+    tempsPartiel: { quotiteActuelle: tp.quotiteActuelle, poids: Math.round(tp.poids * 10000) / 10000, salaireTempsPlein: tp.salaireTempsPlein },
+  };
 }
 
 /**
@@ -304,10 +327,7 @@ function journalistes(res, e) {
 
 /** Indemnité spécifique minimale de rupture conventionnelle (légale ou conventionnelle). */
 export function indemniteRuptureConventionnelle(e) {
-  return indemniteDepart(RuptureConventionnellePublicodes, ruptureConventionnelleModeles, {
-    ...e,
-    inaptitudePro: false,
-  });
+  return proratiser({ ...e, inaptitudePro: false }, (x) => indemniteDepart(RuptureConventionnellePublicodes, ruptureConventionnelleModeles, x));
 }
 
 function indemniteDepart(Classe, modeles, e) {
@@ -568,17 +588,23 @@ export function verifierEntree(e) {
 export function simuler(e) {
   const erreur = verifierEntree(e);
   if (erreur) return { statut: "erreur", message: erreur };
-  const r = simulerRupture(e);
+  const estCdd = /^cdd-/.test(e.motif ?? "");
+  const r = estCdd ? simulerCdd(e) : simulerRupture(e);
   if (r.statut !== "resultat") return r;
   const salaireAnnuel = e.salaireAnnuel || e.salaireReference * 12;
-  const congesPayes = Math.round(((e.joursConges ?? 0) * e.salaireReference) / 21.67 * 100) / 100;
+  // CDD : congés au dixième si aucun jour n'est saisi (src/cdd.js).
+  const congesPayes = estCdd && !(e.joursConges > 0) ? r.congesCdd
+    : Math.round(((e.joursConges ?? 0) * e.salaireReference) / 21.67 * 100) / 100;
   const i = r.indemnite;
   const supplement = e.supplementNegocie ?? 0;
-  // Part supra-légale : ce qui dépasse l'indemnité légale (conventionnel en plus, somme négociée).
-  const supraLegal = Math.round(((i && i.statut === "resultat" ? Math.max(0, i.montant - (i.legal ?? i.montant)) : 0) + supplement) * 100) / 100;
-  const chomageComplet = !e.naissance ? null : droitsChomage({
+  // Part supra-légale : ce qui dépasse l'indemnité légale (conventionnel en plus, somme négociée). CDD : l'indemnité de
+  // fin de contrat et les dommages-intérêts de L1243-4 sont fixés par la loi ; seule la somme négociée compte.
+  const supraLegal = Math.round(((!estCdd && i && i.statut === "resultat" ? Math.max(0, i.montant - (i.legal ?? i.montant)) : 0) + supplement) * 100) / 100;
+  const sansChomageCdd = estCdd ? chomageApresCdd(e) : null;
+  const chomageComplet = !e.naissance ? null : sansChomageCdd ? { statut: "non-indemnise", motif: sansChomageCdd } : droitsChomage({
     motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
     salaireAnnuel, supraLegal, congesPayes, moisEmploiAnterieur: e.moisEmploiAnterieur,
+    coefficientTempsPartiel: tempsPartiel({ ...e, sortie: r.finContrat })?.coefficientChomage ?? 1,
   });
   // Reprise d'emploi (facultative) : { date, salaireAnnuel } ; ignorée si avant la fin du contrat.
   const reprise = e.reprise?.date && e.reprise.date > r.finContrat ? e.reprise : null;
@@ -637,9 +663,18 @@ export function simuler(e) {
     if (gen) departs.push(dateDepart(e.naissance, gen.age));
     retraitePossible = departs.some((d) => d <= r.finContrat) || !gen;
   }
-  const net = indemniteNette({
-    minimum: i && i.statut === "resultat" ? i.montant : 0, supplement, salaireAnnuel, retraitePossible,
-  });
+  // CDD : indemnités imposables et soumises à cotisations dès le premier euro (src/cdd.js) ; net ≈ brut × net/brut.
+  const brutCdd = estCdd ? (i && i.statut === "resultat" ? i.montant : 0) + supplement : 0;
+  const net = estCdd
+    ? { brut: Math.round(brutCdd * 100) / 100, net: Math.round(brutCdd * NET_SUR_BRUT * 100) / 100, imposable: Math.round(brutCdd * NET_SUR_BRUT * 100) / 100, csgCrds: 0, cotisations: Math.round(brutCdd * (1 - NET_SUR_BRUT) * 100) / 100, cdd: true }
+    : indemniteNette({
+      minimum: i && i.statut === "resultat" ? i.montant : 0, supplement, salaireAnnuel, retraitePossible, date: r.finContrat,
+    });
+  // Budget 2027 : réforme des exonérations des indemnités de rupture (plafond unique d'un PASS) votée par le Sénat le
+  // 09/12/2026, non promulguée au 13/12/2026 ; l'Assemblée avait exclu les licenciements. Sources : Légifiscal
+  // (PLF 2027, Sénat, 09/12/2026), Selectra (amendements I-1300 et I-1591), vérifié le 13/12/2026.
+  if (!estCdd && r.finContrat >= "2027-01-01" && ((i && i.statut === "resultat" && i.montant > 0) || supplement > 0))
+    r.notes.push("Indemnité versée en 2027 : le budget 2027, encore en discussion au Parlement, pourrait réduire la part exonérée d'impôt et de cotisations. Le net affiché suit les règles de 2026.");
   if (retraitePossible) r.notes.push("Vous pourrez déjà percevoir votre retraite à la date de rupture : l'indemnité est imposable et soumise à cotisations dès le premier euro.");
   return { ...r, congesPayes, supplement, supraLegal, chomage, retraite, reprise, salaireAnnuel, indemniteNette: net, retraitePossible };
 }
