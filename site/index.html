@@ -547,10 +547,8 @@
     <!-- 6. Le détail -->
     <section class="bloc" id="sRevenus" hidden>
       <p class="etape">Le détail</p>
-      <h2>Vos revenus, mois par mois</h2>
+      <h2>Vos chiffres en détail</h2>
       <p class="phrase" id="phrase"></p>
-      <svg id="graphRevenus" role="img" aria-label="Revenus nets mois par mois" style="width:100%;height:200px;display:block;margin-top:22px"></svg>
-      <div class="legende" id="legende"></div>
       <div class="grille deux" style="margin-top:26px">
         <p id="ligAgeDepart" style="margin:0;align-self:center">Départ en retraite : <b id="ageChoisiTxt"></b> <a href="#sRetraite">changer</a></p>
         <label id="ligHorizon"><span>Jusqu'à <span id="valHorizon">5 ans</span> après la retraite</span> <input type="range" id="horizon" min="0" max="15" value="5"></label>
@@ -903,8 +901,8 @@
       aujourdHui, age: ageSel, horizonAnnees: num("horizon") ?? 5, salaireNetMensuel: num("salNet"),
       tauxImpot: pas == null ? undefined : pas / 100, estimerTaux: $("estimerPas").checked && pas == null,
       lisser: { actif: $("lisser").checked, montant: num("lisserMontant") },
-      // Sans les dépenses, « l'épargne tient » ne voudrait rien dire : pas de calcul d'épargne.
-      capital: num("depenses") ? { epargne: num("epargne") || 0, depenses: num("depenses") || 0, depensesRetraite: num("depensesRet"), rendement: (num("rendement") || 0) / 100 } : null,
+      // Sans les dépenses, « l'épargne tient » ne voudrait rien dire ; champ épargne vide : pas encore renseignée (0 saisi : vraie épargne nulle). Pas de calcul d'épargne dans ces cas (13/12/2026).
+      capital: num("depenses") && $("epargne").value !== "" ? { epargne: num("epargne") || 0, depenses: num("depenses") || 0, depensesRetraite: num("depensesRet"), rendement: (num("rendement") || 0) / 100 } : null,
     };
   }
 
@@ -1231,12 +1229,10 @@
 
   // ---------- Revenus et épargne ----------
   // Graphe détaillé (section « Le détail »), sur fond blanc.
-  const COULEURS = { salaire: "#0b2545", solde: "#5b7aa6", chomage: "#4f8fd6", reprise: "#2a9d8f", retraite: "#8dbcef", indemnite: "#0a84ff" };
-  const NOMS = { salaire: "Salaire", solde: "Préavis et congés payés", chomage: "Chômage", reprise: "Nouvel emploi", retraite: "Retraite", indemnite: "Indemnité" };
 
   // Tableau de bord : graphe en escalier (un bloc par phase : largeur = durée, hauteur = revenu mensuel) et courbe de l'épargne,
   // sur le même axe du temps. Les phases viennent du moteur (src/phases.js).
-  const PHASES = { contrat: "Salaire et préavis", differe: "Différé", chomage: "Chômage", emploi: "Nouvel emploi", sans: "Épargne seule", retraite: "Retraite" };
+  const PHASES = { contrat: "Salaire et préavis", differe: "Différé", chomage: "Chômage", emploi: "Nouvel emploi", sans: "Sans revenu", retraite: "Retraite" };
   const TEINTES = { contrat: "#ffffff", chomage: "#4f8fd6", emploi: "#5fd4c4", retraite: "#a8cdf5" };
   const plusUnJour = (iso) => new Date(Date.parse(iso) + 864e5).toISOString().slice(0, 10);
   const moinsUnJour = (iso) => new Date(Date.parse(iso) - 864e5).toISOString().slice(0, 10);
@@ -1292,7 +1288,7 @@
   function dessinerEscalier(s) {
     const svg = $("escalier"), W = svg.clientWidth || 400, H = hEscalier, haut = 26, bas = 24, base = H - bas;
     const P = phases(s), M = marches(s, P), debut = P[0].du, fin = P[P.length - 1].au, ax = axe(debut, fin, W);
-    const o = optionsFrise(), dep = o.capital ? o.capital.depenses : 0, depR = o.capital && o.capital.depensesRetraite;
+    const dep = num("depenses") || 0, depR = dep ? num("depensesRet") : null;
     const max = Math.max(1, ...M.map((m) => m.montant), dep || 0, depR || 0) * 1.1;
     const y = (v) => base - (base - haut) * v / max;
     let h = `<defs>${HACHURE}</defs>`;
@@ -1300,14 +1296,31 @@
       const x0 = ax.x(m.du), w = Math.max(ax.x(m.au) - x0 - 1.5, 1.5), attenue = phaseChoisie && phaseChoisie !== m.type ? ` opacity=".45"` : "";
       if (m.montant > 0) {
         h += `<rect x="${x0}" y="${y(m.montant)}" width="${w}" height="${base - y(m.montant)}" rx="3" fill="${TEINTES[m.type]}"${attenue}/>`;
-        if (w >= 52) h += `<text x="${x0 + w / 2}" y="${y(m.montant) - 7}" font-size="12" font-weight="600" text-anchor="middle" fill="#ffffff">${e0(m.montant)}</text>`;
+        // Montant au-dessus de la barre ; barre étroite (chômage court sur une longue période) : aligné sur son bord gauche.
+        // Montant barré par la ligne des dépenses : écrit dans la barre si elle est assez haute.
+        const ligneDep = dep && Math.abs(y(m.montant) - 11 - y(dep)) < 9 && base - y(m.montant) >= 22;
+        if (w >= 52 && ligneDep) h += `<text x="${x0 + w / 2}" y="${y(m.montant) + 15}" font-size="12" font-weight="700" text-anchor="middle" fill="#0b2545">${e0(m.montant)}</text>`;
+        else if (w >= 52) h += `<text x="${x0 + w / 2}" y="${y(m.montant) - 7}" font-size="12" font-weight="600" text-anchor="middle" fill="#ffffff">${e0(m.montant)}</text>`;
+        else if (w >= 24 && m.type !== "contrat") h += `<text x="${x0}" y="${y(m.montant) - 7}" font-size="12" font-weight="600" fill="#ffffff">${e0(m.montant)}</text>`;
       } else h += `<rect x="${x0}" y="${base - 8}" width="${w}" height="8" rx="2" fill="${m.type === "differe" ? "url(#hachure)" : TEINTES[m.type] || "#23406e"}"${m.type === "sans" ? ` stroke="#3d5680"` : ""}${attenue}/>`;
     });
     h += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3d5680"/>`;
+    // Période sans revenu nommée dans le graphe (au lieu d'un vide qu'on lirait comme une donnée manquante).
+    for (const m of M.filter((m) => m.type === "sans")) {
+      const x0 = ax.x(m.du), w = ax.x(m.au) - x0;
+      if (w >= 110) h += `<text x="${x0 + w / 2}" y="${base - 15}" font-size="12" font-weight="700" text-anchor="middle" fill="#d3dcea">Sans revenu · ${duree(Moteur.joursEntre(m.du, m.au))}</text>`;
+    }
+    // Indemnité : un repère au versement (fin du contrat), pas une barre.
+    const r0 = s.simulation, montantInd = r0.indemniteNette ? r0.indemniteNette.net : (r0.indemnite && r0.indemnite.statut !== "non-due" ? r0.indemnite.montant || 0 : 0) + (r0.supplement || 0);
+    if (montantInd > 0 && r0.finContrat >= debut) {
+      const xi = ax.x(r0.finContrat), droite = xi > W - 140;
+      h += `<line x1="${xi}" x2="${xi}" y1="10" y2="${base}" stroke="#5aa9ff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${xi}" cy="10" r="3.5" fill="#5aa9ff"/>`
+        + `<text x="${droite ? xi - 7 : xi + 7}" y="14" font-size="11.5" font-weight="700" text-anchor="${droite ? "end" : "start"}" fill="#5aa9ff">Indemnité ${e0(montantInd)}</text>`;
+    }
     // Partie déjà écoulée (notification passée) : voile et repère « aujourd'hui ».
     if (debut < aujourdHui) {
       const xa = ax.x(aujourdHui);
-      h += `<rect x="0" y="0" width="${xa}" height="${base}" fill="#10264a" opacity=".55"/><line x1="${xa}" x2="${xa}" y1="6" y2="${base}" stroke="#8fc1ff" stroke-dasharray="2 3"/><text x="${Math.min(xa + 4, W - 60)}" y="12" font-size="11" fill="#8fc1ff">aujourd'hui</text>`;
+      h += `<rect x="0" y="0" width="${xa}" height="${base}" fill="#10264a" opacity=".55"/><line x1="${xa}" x2="${xa}" y1="6" y2="${base}" stroke="#8fc1ff" stroke-dasharray="2 3"/><text x="${Math.min(xa + 4, W - 60)}" y="28" font-size="11" fill="#8fc1ff">aujourd'hui</text>`;
     }
     // Vos dépenses : ligne pointillée (au-dessus : l'épargne monte ; en dessous : elle baisse).
     const depart = s.depart && s.depart.depart && s.depart.depart < fin ? s.depart.depart : null;
@@ -1316,6 +1329,9 @@
       const xr = depart && depR ? ax.x(depart) : W;
       h += `<line x1="${xd}" x2="${xr}" y1="${y(dep)}" y2="${y(dep)}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 4"/>`;
       if (depart && depR) h += `<line x1="${xr}" x2="${W}" y1="${y(depR)}" y2="${y(depR)}" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      // Étiquette sous la ligne, au-dessus de la phase la plus large qui reste sous les dépenses.
+      const sous = M.filter((m) => m.montant < dep && ax.x(m.du) >= xd).sort((a, b) => (ax.x(b.au) - ax.x(b.du)) - (ax.x(a.au) - ax.x(a.du)))[0];
+      if (sous && ax.x(sous.au) - ax.x(sous.du) >= 130 && y(dep) + 16 < base - 30) h += `<text x="${ax.x(sous.du) + 4}" y="${y(dep) + 16}" font-size="11.5" font-weight="600" fill="#ffffff">Vos dépenses ${e0(dep)}/mois</text>`;
     }
     h += dessinerAxe(ax, H);
     // Zones de clic, sur toute la hauteur de chaque phase.
@@ -1398,7 +1414,6 @@
     const f = s.frise;
     $("valHorizon").textContent = `${$("horizon").value} an${$("horizon").value > 1 ? "s" : ""}`;
     $("ligLisser").hidden = !$("lisser").checked;
-    dessinerRevenus($("graphRevenus"), f, 200);
     tableAnnees(f); comparer();
   }
   // Miniature collée en haut (téléphone) quand le tableau de bord n'est plus visible : se remplit en direct.
@@ -1424,34 +1439,6 @@
   $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
   new IntersectionObserver(([e]) => { budgetVisible = e.isIntersecting; majBarre(!!derniereFrise); }, { threshold: 0.02 }).observe($("sBudget"));
   // Graphe des revenus mois par mois, empilés par nature.
-  function dessinerRevenus(svg, f, H) {
-    const W = svg.clientWidth || 640, g = 30, b = 20, haut = 14;
-    const cles = ["salaire", "solde", "chomage", "reprise", "retraite", "indemnite"];
-    const hors = (l) => cles.reduce((s, k) => s + (k === "indemnite" ? 0 : l[k]), 0);
-    const max = Math.max(1, ...f.mois.map(hors)), n = f.mois.length, bw = (W - g) / n;
-    let h = "", reperes = [];
-    const pasAn = [1, 2, 5].find((p) => p * 12 * bw >= 34) || 10;
-    for (const t of [0, .5, 1]) { const y = H - b - (H - b - haut) * t; h += `<line x1="${g}" x2="${W}" y1="${y}" y2="${y}" stroke="#e8ebf0"/><text x="0" y="${y + 4}" font-size="10" fill="#8a96a6">${(Math.round(max * t / 100) / 10).toLocaleString("fr-FR")}k</text>`; }
-    f.mois.forEach((l, i) => {
-      let y = H - b;
-      for (const k of cles) {
-        if (!l[k]) continue;
-        let v = l[k];
-        if (k === "indemnite") { v = Math.max(0, Math.min(v, max - hors(l))); if (v < l[k]) reperes.push([i, l[k]]); }
-        const hh = (H - b - haut) * v / max; y -= hh;
-        h += `<rect x="${g + i * bw}" y="${y}" width="${Math.max(bw - .4, .6)}" height="${hh}" fill="${COULEURS[k]}"><title>${moisCourt(l.debut)} · ${NOMS[k]} : ${eur(l[k])}</title></rect>`;
-      }
-      // Une année sur pasAn quand la place manque (environ 34 px par étiquette).
-      const an = Number(l.debut.slice(0, 4)), xa = g + i * bw;
-      if (l.debut.endsWith("-01-01") && an % pasAn === 0 && xa < W - 26) h += `<text x="${xa}" y="${H - 5}" font-size="10" fill="#8a96a6">${an}</text>`;
-    });
-    const [rep] = reperes.sort((a, c) => c[1] - a[1]);
-    if (rep) { const x = g + rep[0] * bw; h += `<line x1="${x}" x2="${x}" y1="14" y2="${H - b}" stroke="${COULEURS.indemnite}" stroke-dasharray="3 3"/><text x="${Math.min(x + 3, W - 130)}" y="10" font-size="11" font-weight="600" fill="${COULEURS.indemnite}">Indemnité ${e0(rep[1])}</text>`; }
-    if (f.depart) { const i = f.mois.findIndex((l) => l.debut >= f.depart); if (i >= 0) h += `<line x1="${g + i * bw}" x2="${g + i * bw}" y1="14" y2="${H - b}" stroke="#0b1a2e" stroke-dasharray="2 3"/>`; }
-    svg.innerHTML = h;
-    $("legende").innerHTML = cles.filter((k) => f.mois.some((l) => l[k] > 0)).map((k) => `<span><i style="background:${COULEURS[k]}"></i>${NOMS[k]}</span>`).join("") + `<span>${f.chiffres.avantImpot ? "Montants nets, avant impôt" : "Montants nets, après impôt"}</span>`;
-  }
-  // Courbe de l'épargne, sur le même axe du temps que le graphe en escalier : bleu ciel au-dessus de zéro, rouge en dessous.
   function graphCapital(s) {
     const f = s.frise, svg = $("graphCapital"); svg.toggleAttribute("hidden", !f.capital); if (!f.capital) return;
     const W = svg.clientWidth || 400, H = hCapital, haut = 18, bas = 24, ROUGE = "#ff8a80", CIEL = "#8fc1ff";
@@ -1468,8 +1455,13 @@
       + `<polygon points="${aire}" fill="${CIEL}" opacity=".14" clip-path="url(#cHaut)"/><polygon points="${aire}" fill="${ROUGE}" opacity=".14" clip-path="url(#cBas)"/>`
       + `<polyline points="${ligne}" fill="none" stroke="${CIEL}" stroke-width="2" clip-path="url(#cHaut)"/><polyline points="${ligne}" fill="none" stroke="${ROUGE}" stroke-width="2" clip-path="url(#cBas)"/>`
       + `<text x="2" y="${haut - 6}" font-size="11" fill="#8a9ab0">${k(max)}</text>`;
-    if (min < 0) h += `<text x="2" y="${H - bas - 4}" font-size="11" fill="${ROUGE}">${k(min)}</text>`;
-    if (f.capital.epuisement) { const i = f.mois.findIndex((l) => l.debut === f.capital.epuisement); if (i >= 0) h += `<circle cx="${pts[i + 1][0]}" cy="${y(0)}" r="4.5" fill="${ROUGE}"/>`; }
+    const auDep = s.depart && s.depart.depart && f.capital.auDepart != null && f.capital.auDepart < 0 ? f.capital.auDepart : null;
+    if (min < 0 && auDep == null) h += `<text x="2" y="${H - bas - 4}" font-size="11" fill="${ROUGE}">${k(min)}</text>`;
+    if (f.capital.epuisement) {
+      const i = f.mois.findIndex((l) => l.debut === f.capital.epuisement);
+      if (i >= 0) { const xe = pts[i + 1][0], g = xe > W - 150; h += `<circle cx="${xe}" cy="${y(0)}" r="4.5" fill="${ROUGE}"/><text x="${g ? xe - 8 : xe + 8}" y="${y(0) - 8}" font-size="12" font-weight="700" text-anchor="${g ? "end" : "start"}" fill="${ROUGE}">Épuisée en ${moisAn(f.capital.epuisement)}</text>`; }
+    }
+    if (auDep != null) { const xd = ax.x(s.depart.depart), yd = y(auDep); h += `<circle cx="${xd}" cy="${yd}" r="3" fill="${ROUGE}"/><text x="${xd - 6}" y="${Math.min(yd + 15, H - bas - 3)}" font-size="11.5" text-anchor="end" fill="${ROUGE}">À la retraite : manque ${e0(-auDep)}</text>`; }
     if (s.depart && s.depart.depart) { const xd = ax.x(s.depart.depart); h += `<line x1="${xd}" x2="${xd}" y1="${haut}" y2="${H - bas}" stroke="#a8cdf5" stroke-dasharray="2 3"/><text x="${Math.min(xd + 4, W - 50)}" y="${haut - 6}" font-size="11" fill="#a8cdf5">retraite</text>`; }
     h += `<line x1="0" x2="${W}" y1="${H - bas}" y2="${H - bas}" stroke="#23406e"/>` + dessinerAxe(ax, H);
     svg.innerHTML = h;
@@ -1496,7 +1488,8 @@
       }
     }
     $("chiffres").innerHTML = h + hc;
-    $("resultatCapital").innerHTML = kc ? "" : `<button type="button" class="lien" style="color:var(--ciel);padding:0" onclick="document.getElementById('sEpargne').scrollIntoView({behavior:'smooth'})">Indiquez votre épargne et vos dépenses (étape 5) ›</button>`;
+    const invite = num("depenses") ? "Indiquez votre épargne (étape 5) ›" : "Ajoutez vos dépenses pour voir si votre épargne tient ›";
+    $("resultatCapital").innerHTML = kc ? "" : `<button type="button" class="lien" style="color:var(--ciel);padding:0" onclick="document.getElementById('sEpargne').scrollIntoView({behavior:'smooth'})">${invite}</button>`;
   }
   function tableAnnees(f) {
     const an = {};
