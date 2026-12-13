@@ -12,11 +12,14 @@ const joursEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
 const parAge = (liste, age) => liste.filter((x) => age >= x.ageMin).pop();
 
 /** Allocation journalière brute pour un salaire journalier de référence (SJR). */
-export function allocationJournaliere(sjr) {
+// Temps partiel : coefficient (horaire / horaire légal) sur la partie fixe et l'allocation minimale ; règlement
+// d'assurance chômage, art. 15 ; Unédic, « J'ai perdu un emploi à temps partiel ». Vérifié le 13/12/2026.
+export function allocationJournaliere(sjr, coefficientTempsPartiel = 1) {
+  const c = Math.min(1, Math.max(0, coefficientTempsPartiel));
   const formule = Math.max(
-    v("tauxFormuleFixe") * sjr + v("partieFixe"),
+    v("tauxFormuleFixe") * sjr + v("partieFixe") * c,
     v("tauxFormuleProportionnelle") * sjr,
-    v("allocationMinimale"),
+    v("allocationMinimale") * c,
   );
   return arrondi(Math.min(formule, v("plafondSjr") * sjr));
 }
@@ -42,6 +45,7 @@ export function netJournalier(brut, sjr) {
  * @param {number} e.salaireAnnuel    Salaires bruts des 12 derniers mois, primes comprises
  * @param {number} [e.supraLegal]     Part des indemnités de rupture au-delà du minimum légal (€)
  * @param {number} [e.congesPayes]    Indemnité compensatrice de congés payés versée au départ (€)
+ * @param {number} [e.coefficientTempsPartiel]  Temps de travail moyen des 12 derniers mois (1 = temps plein)
  */
 export function droitsChomage(e) {
   const notes = [];
@@ -56,7 +60,7 @@ export function droitsChomage(e) {
 
   // Salaire journalier de référence : 12 derniers mois / 365 jours, salaire limité à 4 PASS.
   const sjr = arrondi(Math.min(e.salaireAnnuel, v("plafondSalaireReferencePass") * passAnnee(e.finContrat.slice(0, 4))) / 365);
-  const aj = allocationJournaliere(sjr);
+  const aj = allocationJournaliere(sjr, e.coefficientTempsPartiel ?? 1);
 
   // Durée : jours calendaires d'emploi dans la période de référence, plafonnés selon l'âge, × coefficient.
   const periode = parAge(v("periodeReferenceMois"), age).mois;

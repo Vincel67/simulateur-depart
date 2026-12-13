@@ -281,6 +281,10 @@
     .colonne-saisie { grid-column: 1; grid-row: 1; }
     #miniBudget { display: none !important; }
   }
+  details.tp { border: 1px solid var(--trait, #d6dbe4); border-radius: 12px; padding: 12px 14px; }
+  details.tp summary { cursor: pointer; font-weight: 600; }
+  details.tp .grille { margin-top: 10px; }
+  @media (min-width: 620px) { .grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -355,7 +359,7 @@
     <section class="bloc" id="sContrat" hidden>
       <p class="etape">Étape 1</p>
       <h2>Votre contrat</h2>
-      <p class="intro">CDI à temps plein, dans le secteur privé.</p>
+      <p class="intro">CDI dans le secteur privé, à temps plein ou à temps partiel.</p>
       <label class="tuile" for="fichierBulletin" style="margin-top:22px"><span class="ico">⇪</span><span><b>Remplir avec mon bulletin de salaire (PDF)</b><span>Le plus récent, idéalement celui de décembre. Confidentialité totale : il n'est transmis ni à ce site ni à un tiers.</span></span></label>
       <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
       <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
@@ -380,6 +384,20 @@
           <button type="button" class="lien" id="modifierNet">Modifier</button></div>
         <label id="ligNet" hidden>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « net à payer avant impôt » de votre fiche de paie. Effacez pour revenir à l'estimation.</span></label>
+        <details class="tp" id="blocTp">
+          <summary>Temps partiel, actuel ou passé, dans cette entreprise</summary>
+          <p class="petit">Indemnité au prorata du temps travaillé (Code du travail, L3123-5) ; allocation chômage ajustée. Le salaire mensuel à saisir est votre salaire réel actuel. Un congé parental à temps partiel ou un mi-temps thérapeutique se compte comme du temps plein.</p>
+          <div class="grille deux">
+            <label>Taux actuel (%) <input type="number" id="tpTaux" min="1" max="100" step="1" inputmode="numeric" placeholder="100 = temps plein"></label>
+            <label>Depuis le <input type="date" id="tpDepuis"></label>
+          </div>
+          <p class="petit" style="margin-top:12px">Période passée à temps partiel (facultatif)</p>
+          <div class="grille trois">
+            <label>Du <input type="date" id="tpAncDebut"></label>
+            <label>Au <input type="date" id="tpAncFin"></label>
+            <label>Taux (%) <input type="number" id="tpAncTaux" min="1" max="99" step="1" inputmode="numeric"></label>
+          </div>
+        </details>
         <label id="ligAnnuel" hidden>Salaires bruts des 12 derniers mois, 13e mois et primes compris (€)
           <input type="number" id="annuel" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « cumul brut annuel » de votre fiche de paie de décembre. Sert au chômage et à la retraite. Effacez pour revenir à 12 × le salaire mensuel.</span>
@@ -790,6 +808,12 @@
     };
     const d = $("repriseDate").value, s = Number($("repriseSal").value);
     if (d && s) e.reprise = { date: d, salaireAnnuel: s * 12 };
+    const tp = [];
+    const taux = num("tpTaux"), ancTaux = num("tpAncTaux");
+    if (taux && taux < 100) tp.push({ debut: $("tpDepuis").value || $("entree").value, quotite: taux / 100 });
+    if (ancTaux && ancTaux < 100 && $("tpAncDebut").value && $("tpAncFin").value > $("tpAncDebut").value)
+      tp.push({ debut: $("tpAncDebut").value, fin: $("tpAncFin").value, quotite: ancTaux / 100 });
+    if (tp.length) e.tempsPartiel = tp;
     return e;
   }
   function optionsFrise() {
@@ -916,6 +940,7 @@
     if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
     if (i && i.statut !== "non-due") {
       h += `<tr class="retenu"><td>${r.motif === "rupture-conventionnelle" ? "Indemnité de rupture (minimum)" : "Indemnité de licenciement"}</td><td>${eur(i.montant)}</td></tr>`;
+      if (i.tempsPartiel) h += `<tr><td class="petit">Temps partiel : calcul sur ${eur(i.tempsPartiel.salaireTempsPlein)} en équivalent temps plein, puis ${String(Math.round(i.tempsPartiel.poids * 1000) / 10).replace(".", ",")} % selon le temps travaillé depuis l'entrée</td><td class="petit">L3123-5</td></tr>`;
       if (i.conventionnel !== undefined && i.legal !== undefined) h += `<tr><td class="petit">dont minimum légal ${eur(i.legal)} · convention ${i.conventionnel ? eur(i.conventionnel) : "sans montant propre"}</td><td class="petit">${i.retenu === "legal" ? "loi retenue" : "convention retenue"}</td></tr>`;
     } else h += `<tr class="retenu"><td>Indemnité</td><td>aucune</td></tr>`;
     if (r.supplement) h += `<tr><td>Somme négociée</td><td>${eur(r.supplement)}</td></tr>`;

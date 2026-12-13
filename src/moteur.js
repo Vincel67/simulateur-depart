@@ -12,6 +12,7 @@ import { generation, dateDepart, trimestresALaDate } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
 export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas } from "./phases.js";
 import { DATE_PARAMETRES } from "./parametres.js";
+import { tempsPartiel } from "./temps-partiel.js";
 
 export { DATE_PARAMETRES };
 export { lireReleve } from "./releve.js";
@@ -277,7 +278,26 @@ export function finPreavis(notification, duree, unite) {
  * @param {Record<string,string>} [e.reponses]
  */
 export function indemniteLicenciement(e) {
-  return journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, e), e);
+  return proratiser(e, (x) => journalistes(indemniteDepart(IndemniteLicenciementPublicodes, indemniteLicenciementModeles, x), x));
+}
+
+/**
+ * Temps partiel (src/temps-partiel.js, L3123-5) : calcul sur le salaire équivalent temps plein, puis montants
+ * multipliés par l'ancienneté pondérée par le temps de travail. Sans période à temps partiel : calcul inchangé.
+ */
+function proratiser(e, calcul) {
+  const tp = tempsPartiel(e);
+  if (!tp) return calcul(e);
+  const res = calcul({ ...e, salaireReference: tp.salaireTempsPlein });
+  if (res.statut !== "resultat") return res;
+  const k = (n) => (n == null ? n : arrondi(n * tp.poids));
+  return {
+    ...res,
+    montant: k(res.montant),
+    legal: k(res.legal),
+    conventionnel: k(res.conventionnel),
+    tempsPartiel: { quotiteActuelle: tp.quotiteActuelle, poids: Math.round(tp.poids * 10000) / 10000, salaireTempsPlein: tp.salaireTempsPlein },
+  };
 }
 
 /**
@@ -304,10 +324,7 @@ function journalistes(res, e) {
 
 /** Indemnité spécifique minimale de rupture conventionnelle (légale ou conventionnelle). */
 export function indemniteRuptureConventionnelle(e) {
-  return indemniteDepart(RuptureConventionnellePublicodes, ruptureConventionnelleModeles, {
-    ...e,
-    inaptitudePro: false,
-  });
+  return proratiser({ ...e, inaptitudePro: false }, (x) => indemniteDepart(RuptureConventionnellePublicodes, ruptureConventionnelleModeles, x));
 }
 
 function indemniteDepart(Classe, modeles, e) {
@@ -579,6 +596,7 @@ export function simuler(e) {
   const chomageComplet = !e.naissance ? null : droitsChomage({
     motif: r.motif, naissance: e.naissance, entree: e.entree, finContrat: r.finContrat,
     salaireAnnuel, supraLegal, congesPayes, moisEmploiAnterieur: e.moisEmploiAnterieur,
+    coefficientTempsPartiel: tempsPartiel({ ...e, sortie: r.finContrat })?.coefficientChomage ?? 1,
   });
   // Reprise d'emploi (facultative) : { date, salaireAnnuel } ; ignorée si avant la fin du contrat.
   const reprise = e.reprise?.date && e.reprise.date > r.finContrat ? e.reprise : null;
