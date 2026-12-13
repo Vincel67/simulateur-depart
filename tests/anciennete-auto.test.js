@@ -39,9 +39,24 @@ for (const [idcc, motif, entree, duree, unite] of cas) {
   });
 }
 
-// Au moins 6 mois : en deçà, certaines conventions (3127) n'ont pas de tranche et la question reste posée.
-test("Aucune convention ne pose de question d'ancienneté quand les dates sont connues (6 mois et plus)", () => {
+// 3127 sous 6 mois : la convention ne prévoit pas de préavis (Code du travail numérique, contribution 3127 « durée
+// du préavis », vérifié le 13/12/2026) ; plus de question, minimum légal retenu et signalé. Ajouté le 13/12/2026.
+for (const motif of ["personnel", "demission"]) {
+  test(`3127, 3 mois d'ancienneté (${motif}) : pas de question, préavis légal et note`, () => {
+    const r = sansQuestionAnciennete({ idcc: 3127, motif, entree: "2026-09-10" });
+    assert.equal(r.statut, "resultat");
+    assert.equal(r.preavis.retenu, "legal");
+    assert.equal(r.preavis.conventionnel, null);
+    assert.ok(r.notes.some((n) => /ne prévoit pas de préavis pour moins de 6 mois/.test(n)));
+  });
+}
+test("3127 à 6 mois et plus : la convention s'applique toujours (1 mois, puis 2 mois)", () => {
+  assert.equal(sansQuestionAnciennete({ idcc: 3127, motif: "personnel", entree: "2026-03-01" }).preavis.conventionnel, 1);
+  assert.equal(sansQuestionAnciennete({ idcc: 3127, motif: "personnel", entree: "2020-03-01" }).preavis.conventionnel, 2);
+});
+
+test("Aucune convention ne pose de question d'ancienneté quand les dates sont connues (y compris sous 6 mois)", () => {
   for (const { idcc } of CONVENTIONS) for (const motif of ["personnel", "rupture-conventionnelle", "demission", "economique"])
-    for (const entree of ["2026-06-01", "2025-06-01", "2022-03-01", "2014-01-01", "1995-01-01"])
+    for (const entree of ["2026-10-01", "2026-06-01", "2025-06-01", "2022-03-01", "2014-01-01", "1995-01-01"])
       sansQuestionAnciennete({ idcc, motif, entree });
 });
