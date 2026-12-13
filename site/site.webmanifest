@@ -1,0 +1,13 @@
+{
+  "name": "Maîtriser son départ",
+  "short_name": "Mon départ",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#07182f",
+  "theme_color": "#07182f",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

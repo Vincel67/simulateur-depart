@@ -41,6 +41,23 @@ test('chaque page du sitemap : titre, description, canonique = son adresse, aper
   assert.ok(existsSync(site('partage.jpg')));
 });
 
+test('icône du site : fichiers présents et déclarés sur chaque page', () => {
+  for (const f of ['favicon.ico', 'icone-192.png', 'icone-512.png', 'apple-touch-icon.png', 'site.webmanifest']) assert.ok(existsSync(site(f)), f);
+  JSON.parse(lire('site.webmanifest'));
+  for (const u of [...urls, `${DOMAINE}404.html`]) {
+    const h = lire(fichierDe(u));
+    assert.match(h, /<link rel="icon" href="\/favicon\.ico"/, `${u} : favicon`);
+    assert.match(h, /<link rel="apple-touch-icon"/, `${u} : apple-touch-icon`);
+  }
+});
+
+test('page 404 : noindex, liens absolus vers le simulateur', () => {
+  const h = lire('404.html');
+  assert.ok(noindex(h));
+  assert.match(h, /href="\/"/);
+  assert.doesNotMatch(h, /href="\.\//);
+});
+
 test('pages exclues : noindex, sans canonique', () => {
   for (const f of ['nouveau.html', 'mentions-legales.html']) {
     const h = lire(f);
