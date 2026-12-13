@@ -5,7 +5,7 @@
 // - rupture conventionnelle quand le salarié peut déjà percevoir une pension de retraite de base (à taux plein
 //   ou non) : tout est soumis dès le premier euro (cotisations, CSG-CRDS, impôt).
 // La réforme prévue par le budget 2027 (plafond unique de 1 PASS) n'est pas intégrée tant qu'elle n'est pas promulguée.
-import { FISCAL, RETRAITE } from "./parametres.js";
+import { FISCAL, RETRAITE, passAnnee } from "./parametres.js";
 
 const arrondi = (n) => Math.round(n * 100) / 100;
 
@@ -16,9 +16,10 @@ const arrondi = (n) => Math.round(n * 100) / 100;
  * @param {number} p.salaireAnnuel   Rémunération brute annuelle (approximation de l'année précédente)
  * @param {boolean} [p.retraitePossible]  Rupture conventionnelle avec droit à une pension de base
  */
-export function indemniteNette({ minimum = 0, supplement = 0, salaireAnnuel = 0, retraitePossible = false }) {
+export function indemniteNette({ minimum = 0, supplement = 0, salaireAnnuel = 0, retraitePossible = false, date }) {
   const f = FISCAL.indemnitesRupture.valeur;
-  const pass = RETRAITE.pass.valeur;
+  // PASS de l'année du versement (approchée par la fin du contrat) ; à défaut, dernier montant connu.
+  const pass = date ? passAnnee(date.slice(0, 4)) : RETRAITE.pass.valeur;
   const total = minimum + supplement;
   if (total <= 0) return { brut: 0, net: 0, imposable: 0, csgCrds: 0, cotisations: 0 };
   let exoImpot, exoCotisations, exoCsg;

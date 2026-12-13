@@ -3,7 +3,7 @@
 // Simplifications assumées, signalées à l'utilisateur :
 // - salaire de référence = salaires bruts des 12 derniers mois, emploi continu, temps plein ;
 // - pas de rechargement de droits ni de cumul avec une reprise d'activité.
-import { CHOMAGE as P, RETRAITE, valeurA } from "./parametres.js";
+import { CHOMAGE as P, RETRAITE, valeurA, passAnnee } from "./parametres.js";
 import { ajouterJours, ajouterMois, moisEntiers } from "./dates.js";
 
 const v = (cle) => P[cle].valeur;
@@ -55,7 +55,7 @@ export function droitsChomage(e) {
   }
 
   // Salaire journalier de référence : 12 derniers mois / 365 jours, salaire limité à 4 PASS.
-  const sjr = arrondi(Math.min(e.salaireAnnuel, v("plafondSalaireReferencePass") * RETRAITE.pass.valeur) / 365);
+  const sjr = arrondi(Math.min(e.salaireAnnuel, v("plafondSalaireReferencePass") * passAnnee(e.finContrat.slice(0, 4))) / 365);
   const aj = allocationJournaliere(sjr);
 
   // Durée : jours calendaires d'emploi dans la période de référence, plafonnés selon l'âge, × coefficient.
