@@ -308,7 +308,7 @@ Limites relevées (non corrigées) :
 
 - 13/12/2026, 21 h 32 : badge « BÊTA » supprimé de l'en-tête (décision du propriétaire, branche sans-beta, fusionnée et publiée).
 
-## Étapes et congés (13/12/2026, 23 h 10, branche etapes-conges)
+## Étapes et congés (13/12/2026, 23 h 10, branche etapes-conges, fusionnée et publiée avec l'accord du propriétaire)
 - Numérotation des étapes : le total comptait les seules sections déjà dévoilées (« Étape 1 sur 1 », puis « 1 sur 2 » au début de l'étude complète). Le total suit désormais l'étude choisie : 5 (complète), 2 (indemnité), 3 (chômage, retraite). Vérifié dans Chromium pour les quatre études, sans erreur.
 - Congés lus sur le bulletin (12,5 jours au lieu de 37,5 sur le bulletin fictif de la vidéo) : pas un défaut du site. Le PDF fictif plaçait des valeurs hors de la page, ignorées à la lecture ; regénéré dans une page plus large, il donne bien 37,5 jours.
 
