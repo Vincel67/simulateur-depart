@@ -90,3 +90,16 @@ test("Épargne sous zéro : pas de rendement sur le manque, qui croît du montan
   assert.equal(Math.round(m[1] - m[0]), -1000);
   assert.equal(Math.round(m[2] - m[1]), -1000);
 });
+
+test("Retraite à plus de 10 ans : pas de projection jusqu'à elle ; à moins de 10 ans, projection complète", () => {
+  const f = { aujourdHui: "2026-12-13", horizonAnnees: 5, capital: { epargne: 20000, depenses: 2000 } };
+  const jeune = simulerAvecFrise({ motif: "demission", naissance: "1996-07-15", entree: "2023-10-01", notification: "2026-12-13", salaireReference: 2000, salaireAnnuel: 24000,
+    retraite: { mode: "rapide", ageDebut: 21, anneesSansActivite: 0, enfants: 0, beneficiaireEnfants: "non" } }, f);
+  assert.equal(jeune.depart, null);
+  assert.ok(jeune.retraiteLointaine && jeune.retraiteLointaine.depart > "2050-01-01");
+  assert.ok(jeune.frise.fin < "2029-01-01", "la frise s'arrête 12 mois après le contrat (pas de chômage après démission)");
+  const senior = simulerAvecFrise({ motif: "personnel", naissance: "1968-11-02", entree: "1996-04-01", notification: "2026-12-13", salaireReference: 4000, salaireAnnuel: 48000,
+    retraite: { mode: "rapide", ageDebut: 21, anneesSansActivite: 0, enfants: 0, beneficiaireEnfants: "non" } }, f);
+  assert.ok(senior.depart && senior.depart.pension > 0);
+  assert.equal(senior.retraiteLointaine, null);
+});

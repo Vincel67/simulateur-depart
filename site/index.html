@@ -553,7 +553,7 @@
       <div class="legende" id="legende"></div>
       <div class="grille deux" style="margin-top:26px">
         <p id="ligAgeDepart" style="margin:0;align-self:center">Départ en retraite : <b id="ageChoisiTxt"></b> <a href="#sRetraite">changer</a></p>
-        <label><span>Jusqu'à <span id="valHorizon">5 ans</span> après la retraite</span> <input type="range" id="horizon" min="0" max="15" value="5"></label>
+        <label id="ligHorizon"><span>Jusqu'à <span id="valHorizon">5 ans</span> après la retraite</span> <input type="range" id="horizon" min="0" max="15" value="5"></label>
       </div>
       <div id="chiffres" style="margin-top:12px"></div>
       <details>
@@ -1091,6 +1091,9 @@
     h += `</table>`;
     if (masquees) h += `<p class="petit" style="margin-top:8px">Au-delà, le montant n'augmente que si vous continuez à travailler.</p>`;
     const st = t.situation;
+    const legal = t.resultats.find((y) => y.motif === "legal") || t.resultats[0];
+    const lointaine = dernier && dernier.finContrat && legal && legal.depart > Moteur.ajouterMois(dernier.finContrat, 12 * Moteur.SEUIL_RETRAITE_LOINTAINE);
+    if (lointaine) h += `<p class="petit" style="margin-top:8px">Calcul sans nouvel emploi d'ici votre départ : chaque année travaillée d'ici là l'augmentera.</p>`;
     $("resultatRetraite").innerHTML = h + alertes(t.notes);
     $("resultatRetraite").querySelectorAll("tr[data-age]").forEach((tr) => tr.addEventListener("click", (ev) => {
       if (ev.target.closest(".def")) return;
@@ -1137,7 +1140,9 @@
       ph += sans ? ` Ensuite, <b>${duree(sans)} sans revenu</b> avant votre retraite` : ` Votre retraite`;
       ph += ` le <b>${dateLongue(d.depart)}</b>, d'environ <b>${e0(net(d.pension))} par mois</b>.`;
     }
+    if (s && s.retraiteLointaine) ph += ` Votre retraite est à plus de ${Moteur.SEUIL_RETRAITE_LOINTAINE} ans : le calcul s'arrête un an après la fin ${c && c.statut === "indemnise" ? "du chômage" : "du contrat"}.`;
     $("phrase").innerHTML = ph;
+    $("ligHorizon").hidden = !(d && d.depart);
     // Titre : une seule idée, la réponse à « pouvez-vous vous permettre de partir ? ».
     const k0 = f && f.capital;
     let titre, sous = "";
@@ -1411,6 +1416,7 @@
       : objectif === "chomage" ? (c && c.statut === "indemnise" ? `Chômage : <b>${e0(net(c.periodes[0].mensuelNet))}</b> par mois` : "Pas d'allocation chômage")
       : objectif === "retraite" ? (d && d.pension ? `Retraite : <b>${e0(net(d.pension))}</b> par mois` : "Retraite à estimer")
       : k && k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>`
+      : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
       : !f.depart ? "Retraite à estimer : étape 4"
       : k ? `Épargne : <b>elle tient</b>`
       : `<b>${duree(Moteur.joursParType(phases(derniereFrise)).sans || 0)}</b> sans revenu avant la retraite`;
@@ -1471,7 +1477,7 @@
   function chiffres(s) {
     const f = s.frise, d = s.depart, c = f.chiffres, kc = f.capital;
     const J = Moteur.joursParType(phases(s));
-    let h = `<table><tr><td>Sans revenu${d ? " avant la retraite" : ""}, après le chômage</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
+    let h = `<table><tr><td>Sans revenu${d ? " avant la retraite" : ""}, après ${s.simulation.chomage && s.simulation.chomage.statut === "indemnise" ? "le chômage" : "le contrat"}</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
     if (J.differe) h += `<tr><td>Différé avant le chômage</td><td>${duree(J.differe)}</td></tr>`;
     h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${e0(c.totalJusquARetraite)}</td></tr><tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${e0(c.revenuMensuelMoyen)}</td></tr></table>`;
     let hc = "";

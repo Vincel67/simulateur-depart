@@ -731,12 +731,20 @@ function departChoisi(retraite, age) {
 }
 
 /** Simulation complète + frise pour une date de notification. */
+/** Au-delà, la retraite est « lointaine » : pas de projection jusqu'à elle (années). */
+export const SEUIL_RETRAITE_LOINTAINE = 10;
+
 export function simulerAvecFrise(e, f = {}) {
   const r = simuler(e);
   if (r.statut !== "resultat") return { statut: r.statut, simulation: r };
-  const d = departChoisi(r.retraite, f.age);
+  const choisi = departChoisi(r.retraite, f.age);
+  // Retraite à plus de 10 ans de la fin du contrat : projeter sans aucun revenu jusque-là n'a pas de sens (« 403 mois
+  // sans revenu » à 30 ans). La frise s'arrête alors 12 mois après le chômage, comme sans retraite estimée.
+  // Décision du propriétaire du 13/12/2026 (seuil de 10 ans) ; tests/trajectoire.test.js.
+  const lointaine = choisi && choisi.depart > ajouterMois(r.finContrat, 12 * SEUIL_RETRAITE_LOINTAINE) ? choisi : null;
+  const d = lointaine ? null : choisi;
   const frise = construireFrise(r, e, { ...f, depart: d?.depart, pension: d?.pension });
-  return { statut: "resultat", simulation: r, depart: d, frise };
+  return { statut: "resultat", simulation: r, depart: d, retraiteLointaine: lointaine, frise };
 }
 
 /**
