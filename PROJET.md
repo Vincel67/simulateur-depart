@@ -274,7 +274,7 @@ Limites relevées (non corrigées) :
 - Journalistes : rupture conventionnelle et inaptitude professionnelle laissées au régime général (jurisprudence à vérifier).
 - Non contrôlées à la main : 787, 843, 1518, 1527 (« identique au légal » dans la bibliothèque), 1147, 1740, 3239, 1404 (SEDIMA, CDI d'opération).
 
-## Travaux autonomes du 13/12/2026 matin (branche travaux-13-12, non fusionnée)
+## Travaux autonomes du 13/12/2026 matin (branche travaux-13-12, fusionnée et publiée le 13/12/2026)
 
 1. **Paramètres 2027** : PASS 2027 = 48 900 € (arrêté du 18/11/2026, JO du 28/11/2026), PASS désormais daté (`passAnnee`) pour le plafond du salaire de référence du chômage et la fiscalité de l'indemnité ; `RETRAITE.pass.valeur` = dernier connu pour les projections. Avertissement affiché pour une indemnité versée à partir du 01/01/2027 (budget 2027 en navette : plafond unique d'exonération d'un PASS voté au Sénat le 09/12/2026 ; l'Assemblée avait exclu les licenciements ; règles 2026 appliquées). CSP : aucune prolongation 2027 publiée au 13/12/2026 (la note existante s'affiche pour une fin de contrat après le 31/12/2026).
    Restent à intégrer à leur publication : Smic 2027 (seuil de validation d'un trimestre, 150 h × Smic ; Smic à 12,31 € depuis le 01/06/2026 ; une hausse au 01/12/2026 est annoncée par une source secondaire, non vérifiée), coefficients de revalorisation Cnav 2027 (circulaire fin décembre), diviseur du différé spécifique 2027 (Unédic, janvier), grille du taux neutre 2027 (loi de finances), prix d'achat du point Agirc-Arrco 2027, issue du budget 2027 sur les indemnités.
@@ -290,7 +290,12 @@ Limites relevées (non corrigées) :
 - **CDD** (src/cdd.js, tests/cdd.test.js, 12 cas) : type de contrat CDI/CDD à l'étape Contrat ; nature (remplacement-accroissement, saisonnier, d'usage), terme, total des salaires du contrat ; motifs propres (terme, commun accord, rupture par l'employeur, faute grave, force majeure, à l'initiative du salarié, départ pour un CDI) ; proposition de CDI acceptée ou refusée, deuxième refus en 12 mois. Indemnité de fin de contrat 10 % (L1243-8), exclusions L1243-10, taux conventionnels des CDD d'usage par la bibliothèque officielle (question posée quand la convention prévoit plusieurs variantes, ex. Syntec) ; dommages-intérêts L1243-4 (salaires jusqu'au terme) ; congés au dixième indemnité comprise (L1242-16) ; indemnités imposables et soumises à cotisations (net ≈ 77 % du brut) ; pas de différé spécifique ; chômage selon le motif (Unédic, France Travail). Non traité : inaptitude en CDD, CDD à objet défini, contrats aidés, plusieurs CDD successifs, intérim.
 - **Accueil** : écran sombre homogène sur une seule hauteur d'écran (pied de page compris), contenu centré ; vérifié iPhone 390×844, iPad 820×1180 et paysage, Mac 1440×900, PC 1920×1080 : page exactement à la hauteur de l'écran.
 
-## Reprise de la prochaine séance (état au 13/12/2026, nuit)
+## Reprise de la prochaine séance (état au 13/12/2026, 11 h)
+
+- Branche `travaux-13-12` fusionnée dans `main` avec l'accord du propriétaire (commit d5ad4bf) et publiée : accueil plein écran, CDD, temps partiel, plafond 2027. 206 tests passent, workflow réussi. FAQ et collecte d'e-mails toujours hors ligne (en attente de Brevo et de contact@).
+- Prochaines étapes : Brevo et contact@ (propriétaire), puis FAQ ; séance stratégie d'audience.
+
+### Archive (état au 13/12/2026, nuit)
 
 - Branche `controle-conventions-2` poussée, **pas encore fusionnée** : demander l'accord du propriétaire avant de publier. 178 tests passent.
 - Prochaines étapes : HTTPS, adresse contact@, Brevo (voir « Contact, adresses »), puis temps partiel.
