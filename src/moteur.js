@@ -719,9 +719,12 @@ export function simuler(e) {
       } else if (chomage.fin >= tauxPlein && tauxPlein < date67) {
         suite = arreterALaReprise(chomage, tauxPlein, `Allocation arrêtée le ${tauxPlein.split("-").reverse().join("/")} : vous aurez alors l'âge et les trimestres du taux plein.`);
       }
-      if (suite !== chomage) {
+      // Le chômage couvre l'attente jusqu'au taux plein (maintien, ou droits qui vont au-delà) : ce départ sans décote
+      // est ajouté au tableau et proposé par défaut (décision du propriétaire, 13/12/2026 ; mêmes sources que ci-dessus).
+      const departTauxPlein = manquants > 0 && (maintien || chomage.fin >= tauxPlein) ? tauxPlein : undefined;
+      if (suite !== chomage || departTauxPlein) {
         chomage = suite;
-        retraite = estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise }, chomage);
+        retraite = estimerRetraite({ ...e.retraite, naissance: e.naissance, finContrat: r.finContrat, salaireAnnuel, reprise, departTauxPlein }, chomage);
       }
     }
   }
@@ -759,11 +762,16 @@ export function simulerLicenciement(e) {
 
 // ---------- Frise et comparaison de dates ----------
 
-/** Choisit le départ en retraite correspondant à l'âge demandé ({age, ageMois}), sinon l'âge légal. */
+/** Départ proposé par défaut : taux plein couvert par le chômage s'il existe, sinon âge légal (13/12/2026). */
+export function departParDefaut(retraite) {
+  if (!retraite || retraite.statut !== "resultat" || !retraite.resultats.length) return null;
+  return retraite.resultats.find((x) => x.motif === "taux-plein") ?? retraite.resultats.find((x) => x.motif === "legal") ?? retraite.resultats[0];
+}
+
+/** Choisit le départ en retraite correspondant à l'âge demandé ({age, ageMois}), sinon le départ par défaut. */
 function departChoisi(retraite, age) {
   if (!retraite || retraite.statut !== "resultat" || !retraite.resultats.length) return null;
-  const r = (age && retraite.resultats.find((x) => x.age === age.age && x.ageMois === age.ageMois))
-    ?? retraite.resultats.find((x) => x.motif === "legal") ?? retraite.resultats[0];
+  const r = (age && retraite.resultats.find((x) => x.age === age.age && x.ageMois === age.ageMois)) ?? departParDefaut(retraite);
   return { depart: r.depart, pension: retraite.montantsCalcules ? r.netMensuel : 0, libelle: r.libelle, age: r.age, ageMois: r.ageMois };
 }
 
