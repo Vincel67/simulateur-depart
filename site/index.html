@@ -262,6 +262,14 @@
   footer details[open] summary { color: var(--encre); }
   footer .detail { margin-top: 12px; max-width: 680px; }
 
+  /* Téléphone et tablette en portrait : le budget vient après la dernière étape (on répond aux questions, puis on lit
+     le résultat) ; le bandeau fixe en haut donne le chiffre clé pendant la saisie. Décision du 13/12/2026. */
+  @media (max-width: 999px) {
+    .mise-en-page { display: flex; flex-direction: column; }
+    .colonne-saisie { display: contents; }
+    aside.colonne-budget { order: 1; margin-top: 32px; }
+    #sRevenus, #suiteBas { order: 2; }
+  }
   @media (min-width: 1000px) {
     .page { max-width: 1180px; }
     .mise-en-page { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
@@ -350,7 +358,7 @@
     </div>
 
     <div class="mise-en-page">
-    <!-- Tableau de bord : le budget, en tête sur téléphone, fixe à droite sur ordinateur -->
+    <!-- Tableau de bord : le budget, après l'étape Épargne sur téléphone, fixe à droite sur ordinateur -->
     <aside class="colonne-budget" id="sBudget" aria-live="polite" hidden>
       <div class="carte-budget">
         <p class="surtitre" id="surtitre">Votre budget jusqu'à la retraite</p>
@@ -677,7 +685,9 @@
     $("changerObjectif").onclick = () => $("accueil").scrollIntoView({ behavior: "smooth" });
     if (o === "retraite" && !modeRetraite) choisirModeRetraite("pdf", false);
     calculer();
-    if (defiler) setTimeout(() => $("sBudget").scrollIntoView({ behavior: "smooth" }), 60);
+    // Sur téléphone, le budget est en bas : sans résultat encore, on arrive sur la première étape.
+    const cible = window.innerWidth < 1000 && !(dernier && dernier.statut === "resultat") ? SECTIONS[o].find((id) => id !== "sBudget" && !$(id).hidden) || "sBudget" : "sBudget";
+    if (defiler) setTimeout(() => $(cible).scrollIntoView({ behavior: "smooth" }), 60);
   }
   document.querySelectorAll("[data-objectif]").forEach((b) => b.addEventListener("click", () => choisirObjectif(b.dataset.objectif)));
 
