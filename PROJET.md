@@ -292,7 +292,7 @@ Limites relevées (non corrigées) :
 
 ## Planning révisé (13/12/2026, 15 h 35, validé par le propriétaire)
 1. CSP : vérifié le 13/12 — prolongé jusqu'au 31/12/2026 seulement (avenant n° 11 agréé le 24/12/2025) ; aucune prolongation 2027 trouvée (les précédentes ont été signées fin novembre et agréées fin décembre). Le site le signale déjà (note « Le CSP n'est prolongé que jusqu'au… calcul fait comme s'il était reconduit », parametres.js vérifié le 13/12). **À revérifier vers le 28/12/2026.**
-2. Finitions : FAQ et « Nous écrire » (branche `faq-utile`), question « utile ? » (même branche) ; propriétaire : redirection .com → .fr, contact@ dans Mail, exclusion GoatCounter du Mac (iPhone et iPad faits le 13/12), recherche INPI.
+2. Finitions : FAQ et « Nous écrire » (branche `faq-utile`), question « utile ? » (même branche) ; propriétaire : redirection .com → .fr, contact@ dans Mail, exclusion GoatCounter (iPhone, iPad et Mac faits le 13/12), recherche INPI.
 3. Débogage : 1280×760, 3127 sous 6 mois, libellés du graphe, passe du propriétaire sur ses appareils.
 4. Vidéo d'accueil (60-90 s, ouverte au clic, musique du propriétaire : droits commerciaux à vérifier) ; scénario à valider d'abord.
 5. Audience (stratégie + tests utilisateurs observés).
