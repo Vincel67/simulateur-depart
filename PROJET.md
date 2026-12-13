@@ -353,7 +353,7 @@ Limites relevées (non corrigées) :
 - nouveau.html : noindex (redirection conservée), canonique relative retirée (noindex et canonique se contredisent). Mentions légales : noindex conservé.
 - Données structurées : WebSite + WebApplication sur l'accueil (sans prix : pas de « gratuit ») ; FAQPage sur la FAQ, générée depuis les `<details>` par `npm run faq` (scripts/faq-donnees.mjs ; « Nous écrire » écartée). À relancer après toute modification de la FAQ, sinon le test échoue. Réserve : Google n'affiche plus guère les FAQ enrichies hors sites officiels ou de santé ; l'intérêt est surtout la lisibilité par les moteurs et assistants.
 - tests/referencement.test.js (6 tests). 289 tests au total.
-- À trancher par le propriétaire : titre de l'accueil (76 caractères, coupé vers 60 dans Google, et sans les mots recherchés « simulateur », « indemnité »). Proposition : « Simulateur indemnité, chômage et retraite · Maîtriser son départ ».
+- Titre de l'accueil (14/12/2026, choix délégué par le propriétaire) : « Simulateur fin de carrière : indemnité, chômage, retraite » (57 caractères, sans le nom du site : Google affiche le nom séparément, via les données WebSite). Ancien titre (76 caractères, coupé) : « Maîtriser son départ · Pouvez-vous vous permettre de quitter votre emploi ? », conservé comme og:title pour le partage. Mots-clés du propriétaire non placés dans le titre (senior, montant, âge de départ) : pour les pages thématiques du lot 3.
 - À faire par le propriétaire : Search Console (propriété « Domaine », enregistrement TXT dans la zone OVH), puis soumettre sitemap.xml ; option Bing Webmaster Tools (import depuis Search Console).
 
 ## FAQ, « Nous écrire », avis « utile ? » (13/12/2026, branche faq-utile)
