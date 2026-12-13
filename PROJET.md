@@ -312,6 +312,8 @@ Limites relevées (non corrigées) :
 - Pied de page : ligne au-dessus des mentions avec « Questions fréquentes » et « Nous écrire » en plus gros (15,5 px, gras) ; « À propos » reste dans la ligne des mentions (choix du propriétaire). Clics comptés dans GoatCounter : lien-faq, lien-ecrire.
 - Vérifié en captures : accueil toujours à la hauteur exacte de l'écran (iPhone 390×844, iPad 820×1180, Mac 1440×900), aucune erreur. Titre sur 4 lignes sur iPhone.
 - Proposé, non décidé : lien « Questions fréquentes » sous les boutons de l'accueil.
+- Retouches demandées (20 h 50) : ligne « Règles officielles · Calcul sur votre appareil · En savoir plus » supprimée de l'accueil ; « Estimation indicative, sans valeur juridique » supprimée du pied de page (l'avertissement reste dans « Sources et méthode » et les mentions légales ; revient sur la décision « reste visible sans clic ») ; « À propos » retiré du pied de page (accessible depuis la FAQ seulement) ; pied centré : « Questions fréquentes · Nous écrire », puis « Confidentialité totale · Mentions légales · Sources et méthode » sur une ligne (12 px sous 400 px de large, 11,5 px sous 380 px). Accueil et page de calcul.
+- Constat préexistant : sur petit iPhone (375×667, SE), l'accueil dépasse la hauteur de l'écran (768 px sur main, 795 px avec le nouveau titre).
 
 ## Retraite par défaut au taux plein (13/12/2026, soir, branche retraite-taux-plein, fusionnée et publiée à 20 h 34 avec l'accord du propriétaire)
 - Décision du propriétaire (13/12, 20 h 22) : quand le chômage couvre l'attente jusqu'au taux plein (maintien, ou droits qui vont au-delà), le départ sans décote est proposé par défaut au lieu de l'âge légal avec décote.

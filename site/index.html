@@ -261,16 +261,23 @@
   /* Pied de page : une ligne, le détail derrière un lien */
   footer { margin-top: 56px; border-top: 1px solid var(--trait-clair); }
   /* Liens d'aide mis en avant au-dessus des mentions (décision du propriétaire, 13/12/2026). */
-  footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 16px 20px 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
-  footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; }
+  /* Liens d'aide et mentions centrés (13/12/2026, 20 h 50). */
+  footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 40px; }
+  footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; white-space: nowrap; }
   footer .liens-pied a:hover { text-decoration: underline; }
   body.accueil-seul footer .liens-pied a { color: var(--ciel); }
-  footer .ligne { max-width: 1180px; margin: 0 auto; padding: 8px 20px 28px; font-size: 12.5px; line-height: 1.5; color: var(--doux); }
+  footer .ligne { text-align: center; }
+  footer .une-ligne { white-space: nowrap; }
+  footer .detail { text-align: left; margin-left: auto; margin-right: auto; white-space: normal; }
+  footer .ligne { max-width: 1180px; margin: 0 auto; padding: 10px 20px 28px; font-size: 12.5px; line-height: 1.5; color: var(--doux); }
   footer details { border: 0; margin: 0; display: inline; }
   footer summary { display: inline; min-height: 0; font-weight: 400; color: var(--lien); }
   footer summary::after { content: ""; }
   footer details[open] summary { color: var(--encre); }
   footer .detail { margin-top: 12px; max-width: 680px; }
+  @media (max-width: 400px) { footer .ligne { font-size: 12px; } }
+  @media (max-width: 380px) { footer .ligne { font-size: 11.5px; padding-left: 16px; padding-right: 16px; } }
+  @media (max-width: 350px) { footer .une-ligne { white-space: normal; } }
 
   /* Téléphone et tablette en portrait : le budget vient après la dernière étape (on répond aux questions, puis on lit
      le résultat) ; le bandeau fixe en haut donne le chiffre clé pendant la saisie. Décision du 13/12/2026. */
@@ -362,7 +369,6 @@
         <button type="button" data-objectif="retraite">Ma retraite</button>
       </div>
     </div>
-    <p class="confiance">Règles officielles · Calcul sur votre appareil · <a href="a-propos.html" style="color:var(--ciel)">En savoir plus</a></p>
   </section>
 </div>
 
@@ -611,14 +617,14 @@
 <footer>
   <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
   <div class="ligne">
-    Estimation indicative, sans valeur juridique · Confidentialité totale · <a href="a-propos.html" style="color:inherit">À propos</a> · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
+    <span class="une-ligne">Confidentialité totale · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
         <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
         <p data-confidentialite="Confidentialité totale sur vos calculs : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu, avec votre accord. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).">Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
       </div>
-    </details>
+    </details></span>
   </div>
 </footer>
 
