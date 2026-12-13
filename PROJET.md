@@ -293,6 +293,7 @@ Limites relevées (non corrigées) :
 ## Reprise de la prochaine séance (état au 13/12/2026, 11 h)
 
 - Branche `travaux-13-12` fusionnée dans `main` avec l'accord du propriétaire (commit d5ad4bf) et publiée : accueil plein écran, CDD, temps partiel, plafond 2027. 206 tests passent, workflow réussi. FAQ et collecte d'e-mails toujours hors ligne (en attente de Brevo et de contact@).
+- Branche `lisibilite-detail` (13/12, 11 h 30, non fusionnée) : la phrase de synthèse de « Le détail » était gris clair sur blanc (couleurs prévues pour le fond nuit, défaut présent depuis la refonte B · Nuit) ; elle passe en gris foncé avec chiffres en encre. Les sections ne passent plus sous la barre collée quand on y saute (scroll-margin-top calé sur la hauteur de la barre).
 - Prochaines étapes : Brevo et contact@ (propriétaire), puis FAQ ; séance stratégie d'audience.
 
 ### Archive (état au 13/12/2026, nuit)

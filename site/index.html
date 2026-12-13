@@ -80,6 +80,8 @@
   #sousTitre { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: var(--pale); }
   .phrase { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--brume); }
   .phrase b { color: var(--pale); font-weight: 600; }
+  section.bloc .phrase { color: var(--doux); font-size: 15.5px; }
+  section.bloc .phrase b { color: var(--encre); }
   .kpis { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
   .kpi { background: var(--nuit-3); border-radius: 18px; padding: 13px 14px; color: #fff; display: flex; align-items: center; gap: 12px; }
   .kpi > div { flex: 1; min-width: 0; }
@@ -160,6 +162,7 @@
 
   /* Corps blanc : étapes de saisie */
   #objectifChoisi { margin: 22px 0 0; }
+  section.bloc { scroll-margin-top: var(--haut-collant, 0px); }
   section.bloc { padding: 40px 0 8px; border-top: 1px solid var(--trait-clair); animation: apparait .35s ease both; }
   #objectifChoisi + section.bloc, .colonne-saisie > section.bloc:first-of-type { border-top: 0; padding-top: 24px; }
   @keyframes apparait { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -1561,6 +1564,8 @@
   const nav = $("hautCollant");
   // Trait sous la barre quand elle est collée en haut.
   new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1], rootMargin: "-1px 0px 0px 0px" }).observe(nav);
+  // Les titres de section ne passent pas sous la barre collée quand on y saute.
+  new ResizeObserver(() => document.documentElement.style.setProperty("--haut-collant", (nav.offsetHeight + 8) + "px")).observe(nav);
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
   adapterMotif(); adapterRetraite(); majAnnuel(); majNet(); calculer();
   // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
