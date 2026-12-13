@@ -305,6 +305,9 @@
   form.collecte { display: grid; gap: 10px; margin-top: 12px; }
   form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
   form.collecte .petit-cta { justify-self: start; padding: 10px 18px; }
+  /* Champ email lisible sur fond sombre comme sur fond clair : boîte blanche, texte foncé. */
+  form.collecte input[type=email] { display: block; margin-top: 6px; background: #fff; color: var(--encre); border: 1px solid var(--trait); border-radius: 10px; padding: 0 12px; min-height: 48px; }
+  form.collecte input[type=email]:focus { border-color: var(--marine); box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
   /* Accueil seul (aucune étude choisie) : un écran sombre homogène, pied de page compris, sans grand vide blanc. */
   body.accueil-seul { background: var(--nuit); }
   body.accueil-seul { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; }
@@ -591,7 +594,7 @@
       <div class="detail">
         <p>Simulation à faire confirmer avant toute décision. Elle applique les règles officielles à partir de vos réponses et d'hypothèses simplificatrices. Montants nets estimés, en euros d'aujourd'hui.</p>
         <p>Sources : Code du travail numérique (règles des conventions collectives), Unédic, Cnav, Agirc-Arrco, Service-public.fr. Paramètres vérifiés le <span id="dateParam"></span>.</p>
-        <p data-confidentialite="Confidentialité totale sur vos calculs : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu, avec votre accord.">Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
+        <p data-confidentialite="Confidentialité totale sur vos calculs : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Seule exception : l'adresse email que vous choisissez de nous laisser pour être prévenu, avec votre accord. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).">Confidentialité totale : vos saisies et vos fichiers ne sont transmis ni à ce site ni à un tiers. Tout est calculé dans votre navigateur, rien n'est conservé. La fréquentation est mesurée de façon anonyme, sans cookie (pages vues et boutons utilisés, jamais vos saisies).</p>
       </div>
     </details>
   </div>
@@ -601,10 +604,15 @@
 <script>
   // Mesure d'audience anonyme, sans cookie (GoatCounter). Vide : aucune mesure. Ne jamais envoyer de saisie.
   window.MESURE = { code: "maitrisersondepart" };
-  // Collecte d'adresses (Brevo, double confirmation) : PRÊTE MAIS DÉSACTIVÉE tant que `action` est vide. Pour
-  // l'activer : créer le formulaire d'inscription dans Brevo (double opt-in, liste « Bêta »), copier l'adresse
-  // d'envoi du formulaire intégré (https://….sibforms.com/serve/…) dans `action`, puis relire les mentions.
-  window.COLLECTE = { action: "", responsable: "", contact: "" };
+  // Collecte d'adresses (Brevo, double confirmation). Formulaire Brevo « Site – inscription », liste
+  // « Site – à prévenir » (#3), email de confirmation : modèle n° 4 (réponse à contact@). Testé de bout en bout
+  // le 13/12/2026 (OVH : reçu en boîte de réception ; Hotmail : accepté par Microsoft mais non affiché).
+  // `action` vide = collecte désactivée (formulaire masqué).
+  window.COLLECTE = {
+    action: "https://36d844f1.sibforms.com/serve/MUIFANoGBLFonUWGklvDq463HRZ2qD9hbyORlAZ8FVtnvXo475gSn1309GAoRZMug8IuTPVIBO8xTMeB8YHKq-kFJSQ0SUAFH8T5Sg7wcxI3nvpQD58TShRppTNdt9YRRnvsZuSqvOchZWWOlyb3P3LefovOva_1ijF8aZHpMHviTW7oTi85bmexz6MJBydrSwfUnkSH9fJ_7MaYNQ==",
+    responsable: "l'éditeur du site",
+    contact: "contact@maitrisersondepart.fr",
+  };
   if (window.MESURE.code) {
     const sc = document.createElement("script");
     sc.async = true; sc.src = "https://gc.zgo.at/count.js";
@@ -1597,9 +1605,11 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { etat.textContent = "Adresse email invalide."; return; }
     if (!f.OPT_IN.checked) { etat.textContent = "Cochez la case pour accepter de recevoir l'email."; return; }
     try {
-      await fetch(window.COLLECTE.action, { method: "POST", mode: "no-cors", body: new FormData(f) });
+      // Brevo ne connaît pas OPT_IN : le consentement est vérifié ici, puis retiré de l'envoi.
+      const donnees = new FormData(f); donnees.delete("OPT_IN");
+      await fetch(window.COLLECTE.action, { method: "POST", mode: "no-cors", body: donnees });
       compter(`email-${f.dataset.porteForm}`);
-      f.innerHTML = `<p class="petit">Merci. Un email de confirmation vient de vous être envoyé : cliquez sur le lien qu'il contient pour valider votre inscription.</p>`;
+      f.innerHTML = `<p class="petit">Merci. Un email de confirmation vient de vous être envoyé : cliquez sur le lien qu'il contient pour valider votre inscription. Vous ne le voyez pas d'ici quelques minutes ? Regardez dans vos courriers indésirables.</p>`;
     } catch (e) { etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; }
   });
   document.addEventListener("input", (ev) => { if (ev.target.closest("form.collecte")) ev.stopPropagation(); }, true);
