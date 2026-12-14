@@ -13,6 +13,8 @@ export { construireFrise, tauxNeutre } from "./trajectoire.js";
 export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas } from "./phases.js";
 import { DATE_PARAMETRES, FISCAL as PARAM_FISCAL } from "./parametres.js";
 const NET_SUR_BRUT = PARAM_FISCAL.netSurBrut.valeur;
+// Pour l'affichage du net estimé des éléments de salaire (préavis, congés), même hypothèse que la frise.
+export const NET_SUR_BRUT_ESTIME = NET_SUR_BRUT;
 import { tempsPartiel } from "./temps-partiel.js";
 import { simulerCdd, chomageApresCdd, MOTIFS_CDD, TYPES_CDD } from "./cdd.js";
 export { MOTIFS_CDD, TYPES_CDD };

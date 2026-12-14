@@ -273,8 +273,12 @@
   .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
   .rouge { color: var(--erreur); }
-  .def { border-bottom: 1px dotted currentColor; cursor: help; position: relative; outline: none; }
-  .def:focus::after, .def:hover::after { content: attr(data-def); position: absolute; left: 0; top: 130%; z-index: 20; width: min(280px, 78vw); background: var(--nuit); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 10px 12px; border-radius: 12px; box-shadow: 0 8px 24px rgba(7,24,47,.25); white-space: normal; text-align: left; }
+  /* Termes expliqués : icône « ? » à toucher (14/12/2026) ; la bulle s'ouvre au toucher, au survol ou au clavier. */
+  .def { cursor: help; position: relative; outline: none; }
+  .def::after { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 4px; border: 1px solid currentColor; border-radius: 50%; font-size: 10.5px; font-weight: 700; line-height: 1; vertical-align: 2px; opacity: .7; }
+  .def::before { content: attr(data-def); display: none; position: absolute; left: var(--decal, 0px); top: 130%; z-index: 20; width: min(280px, 78vw); background: var(--nuit); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 10px 12px; border-radius: 12px; box-shadow: 0 8px 24px rgba(7,24,47,.25); white-space: normal; text-align: left; }
+  .def.ouvert::before, .def:focus-visible::before { display: block; }
+  @media (hover: hover) { .def:hover::before { display: block; } }
   tr.choisissable { cursor: pointer; }
   tr.choisissable:hover td { background: var(--voile); }
   tr.choisi td:first-child::before { content: "✓ "; color: var(--marine); font-weight: 700; }
@@ -775,6 +779,24 @@
   const aujourdHui = new Date().toISOString().slice(0, 10);
   const ageTexte = (x) => `${x.age} ans${x.ageMois ? " et " + x.ageMois + " mois" : ""}`;
 
+  // Bulles des termes expliqués : un toucher ouvre, un second ferme ; toucher ailleurs ferme (14/12/2026).
+  // Dans un libellé de champ, le toucher n'active pas le champ.
+  document.addEventListener("click", (ev) => {
+    const d = ev.target.closest(".def");
+    document.querySelectorAll(".def.ouvert").forEach((x) => { if (x !== d) x.classList.remove("ouvert"); });
+    if (!d) return;
+    if (d.closest("label")) ev.preventDefault();
+    placerBulle(d);
+    d.classList.toggle("ouvert");
+  });
+  // La bulle part du bord gauche du terme ; près du bord droit de l'écran, on la décale vers la gauche.
+  function placerBulle(d) {
+    const vw = Math.min(document.documentElement.clientWidth, window.visualViewport ? window.visualViewport.width : Infinity), larg = Math.min(280, vw * 0.78) + 24, g = d.getBoundingClientRect().left;
+    d.style.setProperty("--decal", `${-Math.max(0, g + larg - (vw - 12))}px`);
+  }
+  document.addEventListener("mouseover", (ev) => { const d = ev.target.closest && ev.target.closest(".def"); if (d) placerBulle(d); });
+  document.addEventListener("focusin", (ev) => { const d = ev.target.closest && ev.target.closest(".def"); if (d) placerBulle(d); });
+
   // ---------- Initialisation ----------
   $("dateParam").textContent = dateLongue(Moteur.DATE_PARAMETRES);
   // Liste des conventions, filtrée par la barre de recherche (une seule correspondance : elle est choisie).
@@ -1083,6 +1105,15 @@
     };
   }
 
+  // Impôt : mêmes montants partout. Taux saisi ou grille estimée → montants après impôt en premier (14/12/2026).
+  function impotActif() { const o = optionsFrise(); return o.tauxImpot != null || o.estimerTaux; }
+  const apres = (x) => Moteur.apresImpot(x, optionsFrise());
+  function defImpot(txt) {
+    const taux = num("tauxPas");
+    const base = taux != null ? `Après prélèvement à la source de ${String(taux).replace(".", ",")} %.` : "Après impôt estimé avec la grille du taux neutre.";
+    return `<span class="def" tabindex="0" data-def="${base} Le simulateur garde ce taux sur toute la période ; en réalité, il est ajusté chaque année selon vos revenus.">${txt}</span>`;
+  }
+
   // ---------- Alertes ----------
   // Seules les alertes qui changent la décision de l'utilisateur sont affichées (deux au plus par bloc) ;
   // les explications générales iront dans la FAQ.
@@ -1210,8 +1241,11 @@
     let h = `<h3>Résultat</h3><table>`;
     if (p) h += `<tr><td>Préavis</td><td>${String(p.duree).replace(".", ",")} ${uniteDuree(p.duree, p.unite)}${p.effectue ? "" : r.compensatrice ? " (payé, non effectué)" : " (non effectué, non payé)"}</td></tr>`;
     h += `<tr><td>Fin du contrat</td><td>${dateLongue(r.finContrat)}</td></tr>`;
-    if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut</td></tr>`;
-    if (r.congesPayes) h += `<tr><td>Congés payés restants</td><td>${eur(r.congesPayes)} brut</td></tr>`;
+    // Préavis et congés : brut, puis net estimé avant impôt (même hypothèse que la frise) ; congés : calcul en une ligne (14/12/2026).
+    const netEstime = (x) => `<br><span class="petit">≈ ${e0(x * Moteur.NET_SUR_BRUT_ESTIME)} net avant impôt</span>`;
+    if (r.compensatrice) h += `<tr><td>Préavis payé</td><td>${eur(r.compensatrice)} brut${netEstime(r.compensatrice)}</td></tr>`;
+    const jc = Number($("conges").value) || 0;
+    if (r.congesPayes) h += `<tr><td>Congés payés restants<br><span class="petit">${jc > 0 ? `${String(jc).replace(".", ",")} jours × salaire mensuel ÷ 21,67 jours ouvrés` : "10 % des salaires bruts et de l'indemnité de fin de contrat"}</span></td><td>${eur(r.congesPayes)} brut${netEstime(r.congesPayes)}</td></tr>`;
     if (i && i.cdd) {
       if (i.ifc) h += `<tr class="retenu"><td>Indemnité de fin de contrat (${String(i.tauxIfc).replace(".", ",")} % des salaires)</td><td>${eur(i.ifc)} brut</td></tr>`;
       else h += `<tr class="retenu"><td>Indemnité de fin de contrat</td><td>aucune</td></tr>`;
@@ -1238,24 +1272,28 @@
     const c = r.chomage;
     if (!c) { $("resultatChomage").innerHTML = ""; return; }
     if (c.statut !== "indemnise") { $("resultatChomage").innerHTML = `<p style="margin-top:10px">${esc(c.motif)}</p>`; return; }
-    const p0 = c.periodes[0];
-    let h = `<div class="gros">${e0(p0.mensuelNet)}<span class="petit" style="font-size:15px;font-weight:500"> net par mois</span></div>`;
+    const p0 = c.periodes[0], imp = impotActif(), m = (x) => imp ? apres(x) : x;
+    let h = `<div class="gros">${e0(m(p0.mensuelNet))}<span class="petit" style="font-size:15px;font-weight:500"> par mois, ${imp ? defImpot("après impôt") : "avant impôt"}</span></div>`;
+    if (imp) h += `<p class="petit">Soit ${e0(p0.mensuelNet)} avant impôt.</p>`;
     h += c.periodes.some((p) => p.cumul)
       ? `<p class="petit">Environ ${Math.round(c.duree / 30.42)} mois de droits, utilisés du ${dateLongue(c.debut)} au ${dateLongue(c.fin)} grâce au cumul avec le nouveau salaire.</p>`
       : `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p>`;
-    h += `<table><tr><td class="petit">Période</td><td class="petit">Net par mois</td></tr>`;
+    h += `<table><tr><td class="petit">Période</td><td class="petit">Par mois, ${imp ? "après" : "avant"} impôt</td></tr>`;
     // Libellés en clair (13/12/2026, réduction du jargon) ; les sigles restent en définition au survol.
     const defChomage = (n) => n === "ARE" ? `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi (ARE), versée par France Travail.">Allocation chômage</span>`
       : n === "ARE dégressive" ? `<span class="def" tabindex="0" data-def="Pour les salaires élevés, l'allocation baisse de 30 % à partir du 7e mois (dégressivité), sauf à partir de 55 ans.">Allocation chômage réduite</span>`
       : /^ASP/.test(n) ? `<span class="def" tabindex="0" data-def="Allocation de sécurisation professionnelle (ASP), versée pendant le contrat de sécurisation professionnelle (CSP) après un licenciement économique.">Allocation du CSP</span>`
       : esc(n);
     const cumul = c.periodes.filter((p) => p.cumul);
-    for (const p of c.periodes.filter((p) => !p.cumul)) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(p.mensuelNet)}</td></tr>`;
+    for (const p of c.periodes.filter((p) => !p.cumul)) h += `<tr><td>${defChomage(p.nature)}<br><span class="petit">${dateLongue(p.du)} → ${dateLongue(p.au)}</span></td><td>${e0(m(p.mensuelNet))}</td></tr>`;
     if (cumul.length) {
-      const total = cumul.reduce((t, p) => t + p.net * p.jours, 0);
-      h += `<tr><td>Cumulée avec le nouveau salaire<br><span class="petit">${dateLongue(cumul[0].du)} → ${dateLongue(cumul[cumul.length - 1].au)}</span></td><td>${e0(total / cumul.length)} en moyenne</td></tr>`;
+      const moyenne = cumul.reduce((t, p) => t + m(p.net * p.jours), 0) / cumul.length;
+      h += `<tr><td>Cumulée avec le nouveau salaire<br><span class="petit">${dateLongue(cumul[0].du)} → ${dateLongue(cumul[cumul.length - 1].au)}</span></td><td>${e0(moyenne)} en moyenne</td></tr>`;
     }
-    h += `<tr class="retenu"><td>Total</td><td>${e0(c.totalNet)}</td></tr>`;
+    // Total après impôt : chaque période garde son propre taux (grille du taux neutre : le taux dépend du montant).
+    // Périodes de cumul : une par mois, montant du mois = net × jours.
+    const total = imp ? c.periodes.reduce((t, p) => { const mois = p.cumul ? p.net * p.jours : p.mensuelNet; return t + (mois ? p.net * p.jours * m(mois) / mois : 0); }, 0) : c.totalNet;
+    h += `<tr class="retenu"><td>Total${imp ? ", après impôt" : ""}</td><td>${e0(total)}</td></tr>`;
     if (c.reliquatJours) h += `<tr><td>Droits conservés, si vous perdez le nouvel emploi</td><td>${c.reliquatJours} jours</td></tr>`;
     h += `</table>`;
     $("resultatChomage").innerHTML = h + alertes(c.notes);
@@ -1271,11 +1309,15 @@
     const lignes = t.resultats.filter((x, i, a) => i === 0 || x.motif === "legal" || x.motif === "taux-plein" || x.motif === "carriere-longue" || x.decote || !t.montantsCalcules || a[i - 1].decote || x.netMensuel !== a[i - 1].netMensuel);
     const masquees = t.resultats.length - lignes.length;
     const fiab = { faible: ["faible", "Fiabilité faible"], moyenne: ["", "Fiabilité moyenne"], bonne: ["", "Fiabilité bonne"], "hors-perimetre": ["alerte", "Régimes non pris en charge : montants non calculés"] }[t.fiabilite];
-    let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3><p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p><table><tr><td class="petit">Départ</td><td class="petit">Net par mois</td></tr>`;
+    const imp = impotActif(), m = (x) => imp ? apres(x) : x;
+    let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3>`;
+    // Estimation rapide : lien direct vers l'import du relevé, plus précis (14/12/2026).
+    if (t.fiabilite === "faible" && modeRetraite === "rapide") h += `<p class="petit" style="margin:-4px 0 8px"><button type="button" class="lien" id="versReleve" style="padding:0;color:var(--vif)">Importer votre relevé de carrière, plus précis ›</button></p>`;
+    h += `<p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p><table><tr><td class="petit">Départ</td><td class="petit">Par mois, ${imp ? defImpot("après impôt") : "avant impôt"}</td></tr>`;
     for (const x of lignes) {
       const titre = x.libelle === `${x.age} ans` ? ageTexte(x) : `${x.libelle} · ${ageTexte(x)}`;
       const sel = departRetenu(t), choisi = sel && x.depart === sel.depart;
-      h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestre${x.decote > 1 ? "s" : ""}` : x.surcote ? `taux plein, surcote de ${x.surcote} trimestre${x.surcote > 1 ? "s" : ""}` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(x.netMensuel) : "–"}</td></tr>`;
+      h += `<tr class="choisissable${choisi ? " choisi" : ""}" data-age='${JSON.stringify({ age: x.age, ageMois: x.ageMois })}'><td>${esc(titre)}<br><span class="petit">${dateLongue(x.depart)} · ${defs(x.decote ? `décote de ${x.decote} trimestre${x.decote > 1 ? "s" : ""}` : x.surcote ? `taux plein, surcote de ${x.surcote} trimestre${x.surcote > 1 ? "s" : ""}` : "taux plein")}</span></td><td>${t.montantsCalcules ? e0(m(x.netMensuel)) : "–"}</td></tr>`;
     }
     h += `</table>`;
     if (masquees) h += `<p class="petit" style="margin-top:8px">Au-delà, le montant n'augmente que si vous continuez à travailler.</p>`;
@@ -1284,6 +1326,7 @@
     const lointaine = dernier && dernier.finContrat && legal && legal.depart > Moteur.ajouterMois(dernier.finContrat, 12 * Moteur.SEUIL_RETRAITE_LOINTAINE);
     if (lointaine) h += `<p class="petit" style="margin-top:8px">Calcul sans nouvel emploi d'ici votre départ : chaque année travaillée d'ici là l'augmentera.</p>`;
     $("resultatRetraite").innerHTML = h + alertes(t.notes);
+    if ($("versReleve")) $("versReleve").onclick = () => { choisirModeRetraite("pdf"); $("modesRetraite").scrollIntoView({ behavior: "smooth", block: "center" }); };
     $("resultatRetraite").querySelectorAll("tr[data-age]").forEach((tr) => tr.addEventListener("click", (ev) => {
       if (ev.target.closest(".def")) return;
       ageChoisi = JSON.parse(tr.dataset.age); calculer();
@@ -1346,7 +1389,11 @@
     } else if (k0) {
       titre = `Votre épargne s'épuise en <span class="rouge">${moisAn(k0.epuisement)}</span>.`;
       const avant = d && d.depart && d.depart > k0.epuisement ? moisEntre(k0.epuisement, d.depart) : 0;
-      sous = avant ? `${avant} mois avant votre retraite.` : d && d.depart ? "Après votre départ en retraite." : "";
+      // Âge à l'épuisement, si la date de naissance est connue (14/12/2026).
+      const nais = $("naissance").value, mA = nais ? Moteur.moisEntiers(nais, k0.epuisement) : null;
+      const age = mA != null && mA >= 0 ? `À ${ageTexte({ age: Math.floor(mA / 12), ageMois: mA % 12 })}, ` : "";
+      sous = avant ? `${age}${avant} mois avant votre retraite.` : d && d.depart ? `${age}après votre départ en retraite.` : age ? `${age.slice(0, -2)}.` : "";
+      if (sous) sous = sous[0].toUpperCase() + sous.slice(1);
     } else if (d && d.pension) {
       titre = sans ? `${duree(sans)} sans revenu avant la retraite.` : "Pas de période sans revenu avant la retraite.";
       sous = differe ? `S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : objectif === "parcours" ? "Indiquez votre épargne : vous saurez si elle tient." : "";
@@ -1396,7 +1443,7 @@
       $("sousTitre").hidden = !$("sousTitre").textContent;
     }
     const taux = num("tauxPas");
-    k += `<p class="note-kpis">${avantImpot ? "Montants nets, avant impôt sur le revenu." : taux != null ? `Montants nets, après prélèvement à la source de ${String(taux).replace(".", ",")}&nbsp;%.` : "Montants nets, après impôt estimé (grille du taux neutre)."}</p>`;
+    k += `<p class="note-kpis">${avantImpot ? "Montants nets, avant impôt sur le revenu." : taux != null ? `Montants ${defImpot("après impôt")} (prélèvement à la source de ${String(taux).replace(".", ",")}&nbsp;%).` : "Montants nets, après impôt estimé (grille du taux neutre)."}</p>`;
     $("kpis").innerHTML = k;
     const ecart = moisEntre(aujourdHui, notif);
     $("curseurDate").value = Math.max(0, Math.min(48, ecart));
@@ -1690,21 +1737,30 @@
   function chiffres(s) {
     const f = s.frise, d = s.depart, c = f.chiffres, kc = f.capital;
     const J = Moteur.joursParType(phases(s));
-    let h = `<table><tr><td>Sans revenu${d ? " avant la retraite" : ""}, après ${s.simulation.chomage && s.simulation.chomage.statut === "indemnise" ? "le chômage" : "le contrat"}</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
+    const libSans = `Sans revenu${d ? " avant la retraite" : ""}, après ${s.simulation.chomage && s.simulation.chomage.statut === "indemnise" ? "le chômage" : "le contrat"}`;
+    // Mois sans revenu avant la retraite : ils ne comptent pour la retraite qu'avec l'inscription à France Travail
+    // (src/parametres.js, chomageNonIndemnise) ; bulle affichée seulement dans ce cas (14/12/2026).
+    const bulleSans = J.sans && d ? `<span class="def" tabindex="0" data-def="Restez inscrit à France Travail : ces mois comptent alors pour votre retraite, un an au plus (cinq ans après un chômage indemnisé, à partir de 55 ans avec 20 ans de cotisation).">${libSans}</span>` : libSans;
+    let h = `<table><tr><td>${bulleSans}</td><td><b>${J.sans ? duree(J.sans) : "aucun mois"}</b></td></tr>`;
     if (J.differe) h += `<tr><td><span class="def" tabindex="0" data-def="Délai légal avant le premier versement : 7 jours d'attente, allongés par les congés payés indemnisés et par la part de l'indemnité au-delà du minimum légal.">Attente avant le premier versement</span></td><td>${duree(J.differe)}</td></tr>`;
     h += `<tr><td>Total perçu ${d ? "d'ici la retraite" : "sur la période"}</td><td>${e0(c.totalJusquARetraite)}</td></tr><tr><td>Revenu mensuel moyen${d ? " d'ici là" : ""}</td><td>${e0(c.revenuMensuelMoyen)}</td></tr></table>`;
     let hc = "";
     if (kc) {
       const bas = Moteur.pointBas(f);
+      // Hausse de l'épargne à la fin du contrat : seulement les sommes réellement versées (14/12/2026).
+      const somme = (cle) => f.mois.reduce((t, l) => t + (l[cle] || 0), 0);
+      const indem = somme("indemnite"), solde = somme("solde");
+      const parts = [indem > 0 ? `indemnité ${e0(indem)}` : "", solde > 0 ? `${s.simulation.compensatrice && s.simulation.congesPayes ? "préavis et congés" : s.simulation.compensatrice ? "préavis" : "congés"} ${e0(solde)}` : ""].filter(Boolean);
+      const finContrat = parts.length ? `<tr><td>Versé à la fin du contrat, avant impôt<br><span class="petit">${parts.join(" · ")}</span></td><td>${e0(indem + solde)}</td></tr>` : "";
       // Épargne épuisée : on affiche la date et le manque à financer, jamais un solde négatif (13/12/2026).
       if (kc.epuisement) {
         const manque = kc.auDepart != null ? kc.auDepart : kc.final;
-        hc = `<table style="margin-top:8px"><tr class="retenu"><td>Épargne épuisée</td><td><b class="rouge">${moisAn(kc.epuisement)}</b></td></tr>`
+        hc = `<table style="margin-top:8px">${finContrat}<tr class="retenu"><td>Épargne épuisée</td><td><b class="rouge">${moisAn(kc.epuisement)}</b></td></tr>`
           + (manque < 0 ? `<tr><td>Manque à financer ${kc.auDepart != null ? "d'ici la retraite" : "sur la période"}</td><td class="rouge">${e0(-manque)}</td></tr>` : "")
           + (kc.auDepart != null && kc.final < kc.auDepart ? `<tr><td>Manque après le départ en retraite, sur ${num("horizon") ?? 5} ans</td><td class="rouge">${e0(kc.auDepart < 0 ? kc.auDepart - kc.final : -kc.final)}</td></tr>` : "")
           + `</table>`;
       } else {
-        hc = `<table style="margin-top:8px"><tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td>${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td>${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td>${e0(kc.final)}</td></tr>`
+        hc = `<table style="margin-top:8px">${finContrat}<tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td>${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td>${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td>${e0(kc.final)}</td></tr>`
           + `<tr><td>Épargne épuisée</td><td>jamais</td></tr></table>`;
       }
     }

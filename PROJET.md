@@ -346,6 +346,17 @@ Limites relevées (non corrigées) :
 7. Version payante, si les fausses portes montrent un intérêt (fin de l'anonymat, statut, CGV, paiement).
 - Indépendants et professions libérales : écartés pour l'instant (13/12) — l'indemnité, le préavis et les conventions ne s'appliquent pas ; ATI ≈ 600-800 €/mois 6 mois sous conditions strictes ; retraite des libéraux : 10 sections CNAVPL + CNBF, coût élevé. À reconsidérer si la demande apparaît sur contact@ ; option légère : page d'information sans calcul. Polypensionnés salariés : à envisager plus tard.
 
+## Lisibilité des montants (14/12/2026, midi, branche `affichage-impot-aide`, d'après une revue externe)
+- Décisions du propriétaire : oui aux points 1 (libellés impôt), 2 (détail des congés), 3 et 4 (seulement quand ils s'appliquent), 7 (taux constant, discret), 9 (France Travail, seulement quand il s'applique), 10 (« ? » à toucher), 11 (lien vers le relevé, discret). Non : inflation (pas de mention), aide sur le champ épargne, explication de la décote, calendrier après 2028. Consigne : le site doit rester simple.
+- Montants : avec un taux d'impôt (saisi ou estimé), chômage et retraite affichés après impôt en premier (« par mois, après impôt »), le chômage rappelle le montant avant impôt en une ligne ; sans taux : « avant impôt ». Total du chômage après impôt, période par période. La bulle de « après impôt » dit que le taux reste constant dans la simulation.
+- Départ : préavis payé et congés avec « ≈ X € net avant impôt » (hypothèse netSurBrut 77 %, exportée `NET_SUR_BRUT_ESTIME`) ; congés : « N jours × salaire mensuel ÷ 21,67 jours ouvrés » (CDD : 10 % des salaires et de l'indemnité de fin de contrat).
+- Épargne : ligne « Versé à la fin du contrat, avant impôt » (indemnité, préavis, congés : seuls les montants non nuls ; ligne absente s'il n'y a rien) ; sous-titre d'épuisement avec l'âge (« À 58 ans et 4 mois, 68 mois avant votre retraite »), si la date de naissance est connue.
+- « Sans revenu avant la retraite » : bulle France Travail (inscription pour valider les trimestres, 1 an, 5 ans dès 55 ans avec 20 ans de cotisation après un chômage indemnisé), seulement s'il y a des mois sans revenu et une retraite.
+- Termes expliqués : pointillé remplacé par une icône « ? » ; bulle ouverte au toucher (second toucher ou toucher ailleurs : fermée), au survol sur ordinateur seulement, au clavier ; décalée vers la gauche près du bord droit (débordait de l'écran).
+- Retraite en estimation rapide : lien « Importer votre relevé de carrière, plus précis › » sous la pastille « Fiabilité faible ».
+- Vérifié : 291 tests ; captures iPhone 390×844 (Chromium) d'un profil fictif, aucune erreur. Pas encore vérifié sur iPad ni Mac.
+- Connu : sur iPhone, l'icône « ? » d'« Allocation chômage » passe à la ligne dans le tableau.
+
 ## Reprise de la prochaine séance (état au 14/12/2026, 0 h 40)
 - Publié (14/12, vers 0 h 15, workflow réussi, 291 tests) : référencement lot 1, icône, page 404, vidéo v7, affiche histogramme. Vérifié en ligne : titre, robots.txt, sitemap.xml, partage.jpg, favicon, 404 (statut 404), vidéo 68,6 s.
 - À faire, référencement : Search Console guidée (propriétaire : TXT dans la zone OVH, soumission du sitemap) ; option Bing Webmaster Tools ; mesure PageSpeed Insights en ligne ; puis lot 2 (une page par convention, attention aux pages trop semblables) et lot 3 (pages thématiques : chômage des seniors, âge de départ, montant de la retraite…), à orienter avec les requêtes de Search Console.
