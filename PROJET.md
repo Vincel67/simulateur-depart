@@ -346,6 +346,13 @@ Limites relevées (non corrigées) :
 7. Version payante, si les fausses portes montrent un intérêt (fin de l'anonymat, statut, CGV, paiement).
 - Indépendants et professions libérales : écartés pour l'instant (13/12) — l'indemnité, le préavis et les conventions ne s'appliquent pas ; ATI ≈ 600-800 €/mois 6 mois sous conditions strictes ; retraite des libéraux : 10 sections CNAVPL + CNBF, coût élevé. À reconsidérer si la demande apparaît sur contact@ ; option légère : page d'information sans calcul. Polypensionnés salariés : à envisager plus tard.
 
+## Curseur de date dans le panneau budget (14/12/2026, 12 h 30, branche `curseur-panneau`, fusionnée et publiée avec l'accord du propriétaire)
+- Demande du propriétaire : voir directement l'effet d'un départ plus tardif. Décision : déplacer le curseur (pas de doublon) de l'étape Départ vers le panneau budget, sous les graphes, avant « Mon rapport complet ». La pastille « Date testée » reste au-dessus du résultat de l'étape Départ.
+- Libellé « Et si vous partiez à une autre date ? » ; date selon le motif (Notification, Démission, Rupture, Fin du contrat le …).
+- Ordinateurs peu hauts (≤ 920 px) : version compacte (une ligne date + « ↺ revenir », question lue seulement par les lecteurs d'écran, bornes masquées) ; minimums des graphes abaissés (escalier 125 → 110 px, épargne 100 → 90 px).
+- Mesuré (profil fictif, épargne épuisée) : 1440 × 900 tout tient ; 1280 × 760, le curseur est visible sans défiler, « Mon rapport complet » et « utile ? » dépassent de 78 px (20 px avant). iPhone 390 × 844 et iPad 820 × 1180 : version complète, aucune erreur.
+- Connu, préexistant : sur le graphe d'épargne, « Épuisée en … » peut chevaucher le libellé « retraite ».
+
 ## Lisibilité des montants (14/12/2026, midi, branche `affichage-impot-aide`, fusionnée et publiée à 12 h 19 avec l'accord du propriétaire ; d'après une revue externe)
 - Décisions du propriétaire : oui aux points 1 (libellés impôt), 2 (détail des congés), 3 et 4 (seulement quand ils s'appliquent), 7 (taux constant, discret), 9 (France Travail, seulement quand il s'applique), 10 (« ? » à toucher), 11 (lien vers le relevé, discret). Non : inflation (pas de mention), aide sur le champ épargne, explication de la décote, calendrier après 2028. Consigne : le site doit rester simple.
 - Montants : avec un taux d'impôt (saisi ou estimé), chômage et retraite affichés après impôt en premier (« par mois, après impôt »), le chômage rappelle le montant avant impôt en une ligne ; sans taux : « avant impôt ». Total du chômage après impôt, période par période. La bulle de « après impôt » dit que le taux reste constant dans la simulation.

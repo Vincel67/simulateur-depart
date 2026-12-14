@@ -151,11 +151,14 @@
   .carte-budget .petit { color: var(--brume-2); }
   .carte-budget .rouge { color: var(--erreur-nuit); }
   /* Curseur de date, dans « Votre départ » (fond blanc) */
-  .curseur { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--trait-clair); }
-  .curseur label { font-weight: 500; }
-  .curseur .date { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .curseur input[type=range] { accent-color: var(--marine); }
-  .curseur .bornes { display: flex; justify-content: space-between; align-items: center; color: var(--doux); font-size: 12px; margin-top: -4px; }
+  .curseur { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nuit-trait); }
+  .curseur .ligne-curseur { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+  .curseur label { font-weight: 600; font-size: 14.5px; color: var(--pale); }
+  .curseur .date { font-size: 15px; font-weight: 650; color: #fff; font-variant-numeric: tabular-nums; }
+  .curseur input[type=range] { width: 100%; margin: 8px 0 4px; accent-color: var(--ciel); }
+  .curseur .bornes { display: flex; justify-content: space-between; align-items: center; color: var(--brume-2); font-size: 12px; }
+  .curseur .lien { color: var(--ciel); }
+  .curseur #essaiInfo { flex-basis: 100%; margin-top: 2px; }
   .mini-titre { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--pale); }
   .pied-carte { margin-top: 18px; }
   /* Fausses portes : services envisagés, pour mesurer l'intérêt avant de les construire */
@@ -361,6 +364,15 @@
     .porte { padding: 8px 14px; font-size: 14px; }
     .pied-carte { padding-top: 8px; }
     .avis { margin-top: 6px; }
+    /* Curseur compact : une ligne (date testée + revenir), le curseur ; la question reste lue par les lecteurs d'écran. */
+    .curseur { margin-top: 8px; padding-top: 6px; }
+    .curseur label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .curseur .ligne-curseur { flex-wrap: nowrap; }
+    .curseur .date { font-size: 13.5px; }
+    .curseur #essaiInfo { flex-basis: auto; margin: 0; }
+    .curseur #essaiRef { display: none; }
+    .curseur input[type=range] { margin: 2px 0 0; }
+    .curseur .bornes-dates { display: none; }
   }
   details.tp { border: 1px solid var(--trait, #d6dbe4); border-radius: 12px; padding: 12px 14px; }
   details.tp summary { cursor: pointer; font-weight: 600; }
@@ -508,6 +520,13 @@
           <svg id="graphCapital" role="img" aria-label="Épargne mois par mois" hidden style="width:100%;height:150px;display:block"></svg>
           <div id="resultatCapital"></div>
         </div>
+        <!-- Curseur de date, sous les graphes pour voir l'effet directement (14/12/2026, déplacé de l'étape Départ). -->
+        <div class="curseur" id="bandeauBas" hidden>
+          <div class="ligne-curseur"><label for="curseurDate">Et si vous partiez à une autre date&nbsp;?</label><span class="date" id="curseurLibelle"></span>
+            <div id="essaiInfo" class="bornes" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir">↺ revenir</button></div></div>
+          <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de départ testée, en mois à partir d'aujourd'hui">
+          <div class="bornes bornes-dates"><span>aujourd'hui</span><span>dans 4 ans</span></div>
+        </div>
         <!-- Emplacement réservé aux futures offres (tests d'intention) -->
         <div id="offres" hidden>
           <button type="button" class="porte" data-porte="rapport">Mon rapport complet (PDF)<span>Toutes vos simulations, à imprimer ou à partager</span></button>
@@ -618,13 +637,6 @@
       <div id="porteNegocier" hidden>
         <button type="button" class="porte claire" data-porte="negocier">Combien négocier&nbsp;?<span>La somme à obtenir pour que votre épargne tienne jusqu'à la retraite</span></button>
       </div>
-        <div class="curseur" id="bandeauBas" hidden>
-          <label for="curseurDate">Tester une autre date de notification</label>
-          <div class="date" id="curseurLibelle"></div>
-          <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de notification, en mois à partir d'aujourd'hui">
-          <div class="bornes"><span>aujourd'hui</span><span>dans 4 ans</span></div>
-          <div id="essaiInfo" class="bornes" style="margin-top:8px" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir">↺ revenir</button></div>
-        </div>
     </section>
 
     <!-- 3. Chômage -->
@@ -1447,9 +1459,15 @@
     $("kpis").innerHTML = k;
     const ecart = moisEntre(aujourdHui, notif);
     $("curseurDate").value = Math.max(0, Math.min(48, ecart));
-    $("curseurLibelle").textContent = dateLongue(notif);
+    $("curseurLibelle").textContent = libCurseur(notif);
     $("essaiInfo").hidden = !dateEssai;
     $("essaiRef").textContent = dateEssai ? `Votre date : ${dateLongue($("notification").value)}` : "";
+  }
+  // Date du curseur selon le motif : notification, démission, rupture conventionnelle ou fin de CDD.
+  function libCurseur(iso) {
+    const m = $("motif").value;
+    const pre = /^cdd-/.test(m) ? "Fin du contrat le" : m === "rupture-conventionnelle" ? "Rupture le" : m === "demission" ? "Démission le" : "Notification le";
+    return `${pre} ${dateLongue(iso)}`;
   }
   const moisEntre = (a, b) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
   function dateDuCurseur(n) {
@@ -1461,7 +1479,7 @@
   let minuteurCurseur = null, dateEssai = null;
   $("curseurDate").addEventListener("input", () => {
     const iso = dateDuCurseur(Number($("curseurDate").value));
-    $("curseurLibelle").textContent = dateLongue(iso);
+    $("curseurLibelle").textContent = libCurseur(iso);
     dateEssai = iso === $("notification").value ? null : iso;
     clearTimeout(minuteurCurseur); minuteurCurseur = setTimeout(calculer, 120);
   });
@@ -1529,7 +1547,8 @@
       const fixe = carte ? carte.scrollHeight - hauteur(esc) - hauteur(cap) : 600;
       const reste = window.innerHeight - 104 - fixe;
       // Minimums lisibles ; un peu plus bas sur les écrans peu hauts (≤ 920 px, 14/12/2026) pour que tout tienne sans défiler.
-      const bas = window.innerHeight <= 920, minEsc = bas ? 125 : 150, minCap = bas ? 100 : 110;
+      // Abaissés le 14/12/2026 (125 → 110, 100 → 90) pour laisser la place au curseur de date.
+      const bas = window.innerHeight <= 920, minEsc = bas ? 110 : 150, minCap = bas ? 90 : 110;
       hEscalier = Math.round(Math.max(minEsc, Math.min(200, avecEpargne ? reste * .55 : reste)));
       hCapital = Math.round(Math.max(minCap, Math.min(160, reste * .45)));
     }
