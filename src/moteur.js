@@ -824,3 +824,6 @@ export function comparerDates(e, f = {}) {
   }
   return resultat;
 }
+
+// Profils fictifs des pages thématiques (préremplissage du simulateur par ?exemple=<code>).
+export { EXEMPLES, entreeExemple } from "./exemples.js";

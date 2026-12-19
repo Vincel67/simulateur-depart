@@ -1935,6 +1935,24 @@
   adapterMotif(); adapterRetraite(); majAnnuel(); majNet(); calculer();
   // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
   if (/^#s[A-Z]/.test(location.hash)) { choisirObjectif("parcours", false); history.replaceState(null, "", location.pathname); }
+  // Arrivée depuis une page thématique (?exemple=<code>, 19/12/2026) : étude complète préremplie avec le profil fictif
+  // de la page (src/exemples.js), pour que le visiteur remplace les valeurs par les siennes. Arrivée comptée
+  // (exemple-<code>) une fois la mesure chargée ; aucune saisie envoyée.
+  (() => {
+    const code = new URLSearchParams(location.search).get("exemple");
+    const ex = code && Moteur.EXEMPLES[code];
+    if (!ex) return;
+    const s = ex.saisie;
+    $("typeContrat").value = s.typeContrat; remplirMotifs();
+    for (const id of ["naissance", "entree", "idcc", "salaire", "motif", "notification", "ageDebut", "enfants", "epargne", "depenses"]) $(id).value = s[id];
+    adapterMotif(); majAnnuel(); majNet();
+    choisirModeRetraite(s.modeRetraite, false);
+    choisirObjectif("parcours", false);
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => $("sContrat").scrollIntoView({ behavior: "smooth" }), 60);
+    const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`exemple-${code}`) : n && setTimeout(() => compte(n - 1), 500);
+    compte(20);
+  })();
 </script>
 </body>
 </html>
