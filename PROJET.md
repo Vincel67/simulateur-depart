@@ -443,7 +443,7 @@ Limites relevées (non corrigées) :
 - Pour mémoire, avant les maquettes il fallait obtenir : ce qui gêne dans le design actuel, 2 ou 3 sites de référence, l'impression voulue (institutionnel, moderne chaleureux, conseiller haut de gamme). Puis 2 ou 3 directions visuelles en maquettes, inclure le graphe (lisibilité iPhone, différé nommé).
 - Économie : une conversation par point du planning ; captures d'écran seulement pour les changements d'interface.
 
-## Référencement, lot 3 : première page thématique (19/12/2026, branche `page-rupture-55`, non publiée)
+## Référencement, lot 3 : première page thématique (19/12/2026, branche `page-rupture-55`, publiée le 19/12 avec l'accord du propriétaire ; accessible seulement depuis la FAQ et le sitemap, rien sur l'accueil (décision du propriétaire))
 - Décision du propriétaire (19/12) : capter du trafic ; lot 3 (pages thématiques) avant le lot 2 (pages par convention, risque de pages trop semblables).
 - Page site/rupture-conventionnelle-apres-55-ans.html : nouvelle règle du 01/09/2026 (20,5 mois dès 55 ans, prolongation au cas par cas ; vérifié le 19/12 : Unédic, France Travail, service-public), exemple chiffré d'un profil fictif (né en 09/1968, 3 500 € brut, fin le 31/03/2027, 60 000 € d'épargne, 2 300 € de dépenses) jusqu'à la retraite, leviers, bouton « Refaire ce calcul avec vos chiffres » ; titre, description, canonique, Open Graph, données Article, GoatCounter (pages vues).
 - Profil unique dans src/exemples.js (exporté par le moteur) : le simulateur se préremplit avec /?exemple=rupture-55 (étude complète, retraite en estimation rapide), arrivée comptée `exemple-rupture-55`, adresse nettoyée.
