@@ -568,8 +568,9 @@ Limites relevées (non corrigées) :
 - Fausse porte « Sauvegarder ma simulation » ajoutée dans la carte de résultats (parcours complet), au-dessus du rapport PDF : message honnête (rien n'est effacé), aucun prix annoncé, inscription sur la liste Brevo « à prévenir ». Clics comptés dans GoatCounter : `porte-sauver`, `email-sauver`.
 - Publié sur main le 20/12/2026.
 
-### 20/12/2026 – Mode outil et lot 2 « bandeau de résultat » (branche `outil-lot2`, non publiée)
+### 20/12/2026 – Mode outil et lot 2 « bandeau de résultat » (branche `outil-lot2`, publiée le 20/12 à 13 h 20 avec l'accord du propriétaire)
 - Décision du propriétaire (13 h 10) : masquer l'accueil une fois le simulateur lancé, livré avec le lot 2.
 - Mode outil : classe `body.outil` (accueil masqué), `body.accueil-seul` cache le simulateur. Accueil et outil = deux états d'historique de la même adresse : retour navigateur → accueil, saisie conservée ; « suivant » ou nouveau clic → outil. Nom du site en mode outil : retour à l'accueil sans recharger. Liens internes `#s…` : défilement sans entrée d'historique. Arrivées `?exemple=`, `?convention=`, `#sSection` : directement dans l'outil, un retour mène à l'accueil. Compteur GoatCounter `retour-accueil`.
 - Lot 2 : la barre collée (téléphone) affiche le verdict : pastille + « Épargne : tient, même après la retraite » / « s'épuise après la retraite » / « tient, de justesse » / « épuisée en <mois an> », « Voir › », frise fine pleine largeur dessous.
 - Vérifié (Playwright, 390 × 844 et 1440 × 900) : entrée, lien interne, retour, suivant, nom du site, double retour (sortie du site), arrivée exemple puis retour, arrivée par ancre ; aucune erreur de page. 308 tests.
+- À faire : essai du propriétaire sur iPhone (Safari : bouton retour, geste de balayage).
