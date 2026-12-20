@@ -585,3 +585,7 @@ Limites relevées (non corrigées) :
 - Écarté : frise « sans montants » dès l'étape 1 (le moteur exige le salaire ; pas de modification du moteur pour ça).
 - Fausses portes : nouveau clic ou « Fermer » referme la réponse (défaut signalé par le propriétaire).
 - Vérifié (Playwright) : parcours complet, objectifs indemnité / chômage / retraite, arrivées `?exemple=` et `?convention=`, ordinateur ; aucune erreur. 308 tests.
+- Ajustements avant publication (20/12, 13 h 40, accord du propriétaire) : « Années sans travail » déplacé dans la section retraite (0 par défaut) ; sous le verdict, tant que la retraite est en estimation rapide : « Retraite estimée à partir de votre âge au premier emploi. Importer votre relevé pour un résultat fiable › ».
+- Note de Claude (20/12) : 12/20 avant le lot 1, 14/20 après le lot 3 (jugement, pas une mesure). Restent : confiance (éditeur anonyme, aucun avis), aucun test utilisateur réel.
+- Publié sur main le 20/12/2026 vers 13 h 50 avec l'accord du propriétaire. À refaire : vidéo de démonstration et captures Facebook (ancien ordre des étapes).
+- Méthode convenue (20/12) : Claude vérifie toujours par captures, mais ne les envoie que lorsqu'un choix visuel est à trancher.

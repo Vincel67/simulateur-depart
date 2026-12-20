@@ -114,6 +114,8 @@
   #sBudget[data-verdict="rouge"] #titreBudget::before { background: var(--erreur-nuit); }
   #sBudget[data-verdict=""] #titreBudget::before { display: none; }
   #sousTitre { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: var(--pale); }
+  #noteEstimation { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--brume-2); }
+  #noteEstimation a { color: var(--ciel); }
   .phrase { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--brume); }
   .phrase b { color: var(--pale); font-weight: 600; }
   section.bloc .phrase { color: var(--doux); font-size: 15.5px; }
@@ -538,6 +540,7 @@
         <p class="surtitre" id="surtitre">Votre budget jusqu'à la retraite</p>
         <h2 id="titreBudget"></h2>
         <p id="sousTitre" hidden></p>
+        <p id="noteEstimation" hidden>Retraite estimée à partir de votre âge au premier emploi. <a href="#sRetraite">Importer votre relevé pour un résultat fiable ›</a></p>
         <div class="kpis" id="kpis"></div>
         <div class="frise" id="frise">
           <svg id="escalier" role="img" aria-label="Vos revenus mensuels, phase par phase, et vos dépenses" style="width:100%;height:200px;display:block"></svg>
@@ -607,7 +610,6 @@
       <div id="champsCommun" hidden class="grille deux" style="margin-top:22px">
         <p class="sous-bloc" style="grid-column:1/-1">Pour estimer votre retraite</p>
         <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Avant 21 ans, un départ anticipé est possible.</span></label>
-        <label id="ligAnneesSans">Années sans travail depuis (études exclues) <input type="number" id="anneesSans" min="0" inputmode="numeric" value="0"></label>
         <label>Nombre d'enfants <input type="number" id="enfants" min="0" max="15" inputmode="numeric" value="0"></label>
         <label id="ligBenef" hidden>Trimestres pour enfants
           <select id="benef"><option value="tous">Je les ai tous (en général la mère)</option><option value="partiel">Partagés avec l'autre parent</option><option value="non">L'autre parent les a tous</option></select></label>
@@ -733,6 +735,9 @@
         <p class="petit" id="samCalcule" hidden style="grid-column:1/-1;margin:0"></p>
         <label id="ligSam"><span id="libSam">Moyenne de vos 25 meilleures années de salaire (€), facultatif</span> <input type="number" id="sam" min="0" step="any" inputmode="decimal"><span class="petit" id="aideSam">Ne figure pas sur le relevé. Laissez vide : elle est estimée.</span></label>
         <label id="ligTrimCot"><span><span class="def" tabindex="0" data-def="Trimestres où vous avez réellement travaillé et cotisé, sans chômage ni maladie. Ils comptent pour un départ anticipé « carrière longue ».">Trimestres travaillés</span></span> <input type="number" id="trimCot" min="0" inputmode="numeric"><span class="petit">Sans chômage ni maladie. Ne sert que pour un départ anticipé (carrière longue).</span></label>
+      </div>
+      <div class="grille deux" style="margin-top:22px">
+        <label id="ligAnneesSans"><span>Années sans travail depuis (études exclues) <span class="petit">· 0 si vous avez toujours travaillé</span></span><input type="number" id="anneesSans" min="0" inputmode="numeric" value="0"></label>
       </div>
       <div id="resultatRetraite"></div>
 
@@ -1459,6 +1464,7 @@
 
   // ---------- Résumé ----------
   function afficherSynthese(r, s) {
+    $("noteEstimation").hidden = true;
     const c = r.chomage, i = r.indemnite, f = s && s.statut === "resultat" ? s.frise : null, d = s && s.depart;
     const notif = dateEssai || $("notification").value, o = optionsFrise();
     const avantImpot = !f || f.chiffres.avantImpot;
@@ -1521,6 +1527,8 @@
     }
     $("titreBudget").innerHTML = titre;
     $("sousTitre").textContent = sous; $("sousTitre").hidden = !sous;
+    // Verdict fondé sur une retraite estimée (pas de relevé) : on le dit, avec le moyen de le fiabiliser (20/12/2026).
+    $("noteEstimation").hidden = !(k0 && d && d.pension && modeRetraite === "rapide");
     // Lignes de chiffres : la pastille de couleur renvoie au bloc du graphe.
     const kpi = (titre, val, sous, ph) => `<div class="kpi">${ph ? `<i class="ph-${ph}"></i>` : `<i class="sans-pastille"></i>`}<div><small>${titre}</small><em>${sous}</em></div><strong>${val}</strong></div>`;
     let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}le ${court(r.finContrat)}` : "non due");
@@ -1791,6 +1799,7 @@
   // Tableau de bord vide : phrase d'invitation et graphe fantôme.
   function budgetVide(message) {
     derniereFrise = null; phaseChoisie = null;
+    $("noteEstimation").hidden = true;
     $("blocEpargne").hidden = true; $("bandeauBas").hidden = true; $("suite").hidden = true; $("suiteBas").hidden = true;
     $("frise").hidden = !["parcours", "chomage"].includes(objectif); $("phrase").hidden = true;
     $("titreBudget").textContent = "Votre budget apparaîtra ici.";
