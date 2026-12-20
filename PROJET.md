@@ -657,6 +657,7 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Fausses portes (négocier, sauvegarder, rapport PDF) et lien newsletter regroupés dans un seul bloc replié « Aller plus loin » sous le curseur de date (`#plusLoin`, compteur `ouvre-plus-loin`). Limite : les clics sur les fausses portes vont baisser (une étape de plus) ; comparer avant/après le 20/12 dans GoatCounter avec prudence.
 - « Ce résultat vous a-t-il été utile ? » en une ligne ; en pas à pas, déplacé tout en bas de l'écran du résultat, après « Comprendre le calcul » (`#avisBas`) ; inchangé dans la carte sur ordinateur.
 - Congés : champ sorti du bloc replié de l'étape 1, placé dans la saisie manuelle de l'étape 2 sous le salaire, vide par défaut (vide = 0, toujours signalé sous le résultat avec « Préciser › », qui ouvre désormais la saisie manuelle), aide « ligne CP, Congés N-1 ou Solde congés ». Toujours rempli par le bulletin quand il est lu. Bloc replié de l'étape 1 renommé « Préavis et somme négociée ».
+- Essai du propriétaire sur iPad (20/12, 23 h 22) : validé. iPhone à confirmer.
 - Vérifié (Playwright 390 × 844 et 1440 × 900) : page du résultat 2 470 px sur téléphone (profil licenciement-60), bloc ouvert, « Préciser » amène au champ, aucune erreur. 318 tests.
 
 ### Feuille de route discutée le 20/12/2026, 23 h (décisions du propriétaire)
