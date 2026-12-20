@@ -489,3 +489,10 @@ Limites relevées (non corrigées) :
 - Vérification annoncée sur la page et dans la FAQ : toutes les deux semaines.
 - Brevo / lettre mensuelle : reprise le 20/12 vers 9 h. Formulaire Brevo « Site – lettre mensuelle » (copie de « Site – inscription »), liste « Site – lettre mensuelle », double confirmation avec le modèle par défaut (à vérifier au test : objet, expéditeur, réponse à contact@), redirection après confirmation vers nouvelles-regles.html. Formulaire du site activé, renvoi ajouté dans la FAQ.
 - Positionnement « fin de carrière » partout (20/12/2026, décision du propriétaire) : image de partage (partage.jpg, bandeau « SIMULATEUR DE FIN DE CARRIÈRE », reste identique), description des données structurées de l'accueil, README, titre de nouveau.html. Les emplois normaux de « fin de contrat » (date de fin de contrat…) restent. Facebook garde l'ancienne image en cache : à rafraîchir avec le débogueur de partage de Meta.
+
+## À faire plus tard : délivrabilité de la lettre (noté le 20/12/2026 à la demande du propriétaire, pas encore fait)
+- Test d'inscription réel réussi (20/12, 9 h) mais email de confirmation arrivé en spam (envoi de contact@ vers contact@ chez OVH).
+- DNS vérifié : DKIM Brevo OK (brevo1/brevo2), DMARC p=none OK, SPF « v=spf1 include:mx.ovh.com -all » sans Brevo.
+- 1. Chez OVH, modifier (ne pas dupliquer) le TXT SPF : « v=spf1 include:mx.ovh.com include:spf.brevo.com -all » (spf.brevo.com vérifié).
+- 2. Marquer l'email « non spam » dans la boîte OVH.
+- 3. Après correction : test mail-tester.com (inscrire l'adresse de test via le formulaire du site), puis test avec une adresse Gmail. Corriger le modèle d'email si la note le demande.
