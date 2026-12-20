@@ -673,3 +673,12 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Titre : « Votre épargne tient jusqu'en <mois an>, un an après votre chômage / contrat » (au lieu de « sur la période affichée »). Sous le titre : « Votre retraite (2044, dans N ans) est trop loin pour être projetée : vos futurs emplois changeront le calcul. »
 - Graphe en escalier : repère « Retraite en 2044 → » au bord droit. Tuile « Retraite / mois » : montant estimé, « en 2044, à 64 ans, hors futurs emplois » (au lieu de « à estimer plus bas »).
 - Vérifié (Playwright 390 et 1440 px, profil licenciement-60 né en 1980) ; aucune erreur ; 318 tests.
+
+### 20/12/2026, 23 h 45 – Adoption et emails : proposition en attente (point prévu le 21/12)
+- Objectif du propriétaire : augmenter les visites et récupérer des emails ; il hésite entre adoption et monétisation, envisageait une inscription pour retrouver sa simulation et être prévenu des changements.
+- Recommandation de Claude (non décidée) : pas de compte avec mot de passe (confidentialité affichée, serveur, RGPD, frein à l'adoption). À la place :
+  1. Sauvegarde sur l'appareil (« Reprendre ma simulation du … ») + lien personnel pour changer d'appareil, sans serveur (≈ 45 min). Revient sur la décision du 20/12 à 12 h 47 (« sauvegarde locale gratuite : NON ») : à trancher.
+  2. Alerte personnelle sous le verdict, « Être prévenu si une règle change votre résultat » : email + 3 critères affichés en clair (année de naissance, type de rupture, année de fin), double confirmation ; part du propriétaire dans Brevo (3 attributs, formulaire ou liste « Alertes », ≈ 15-30 min). Phrase de confidentialité à passer à « Vos montants ne quittent pas votre appareil » ; point RGPD (responsable du traitement) plus pressant.
+  3. 2 ou 3 pages de référencement (ex. âge de départ né en 1966, chômage après 57 ans, simulateur rupture conventionnelle).
+  4. Plus tard, selon les inscriptions : guide PDF (« 10 points à vérifier avant de signer une rupture conventionnelle après 55 ans ») envoyé par Brevo.
+- Côté propriétaire : réponses régulières dans les groupes Facebook retraite avec liens vers la page qui répond à la question. Écartés pour l'instant : compte avec mot de passe, démarchage des CSE.
