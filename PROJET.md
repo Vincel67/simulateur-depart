@@ -496,3 +496,8 @@ Limites relevées (non corrigées) :
 - 1. Chez OVH, modifier (ne pas dupliquer) le TXT SPF : « v=spf1 include:mx.ovh.com include:spf.brevo.com -all » (spf.brevo.com vérifié).
 - 2. Marquer l'email « non spam » dans la boîte OVH.
 - 3. Après correction : test mail-tester.com (inscrire l'adresse de test via le formulaire du site), puis test avec une adresse Gmail. Corriger le modèle d'email si la note le demande.
+
+## Lettre : accès depuis l'accueil et sous les résultats (20/12/2026, 9 h 15, décision du propriétaire)
+- Pied de page de l'accueil : « Recevoir par email » à droite de « Nouvelles règles », vers nouvelles-regles.html#lettre (événement `lien-lettre`).
+- Sous les résultats (après « utile ? ») : « Ces montants dépendent de règles qui changent souvent. » + lien « Être prévenu par email quand une règle change › » qui ouvre le formulaire lettre au clic (événement `lettre-ouverte`, puis `email-lettre` à l'envoi). `window.LETTRE` dans index.html (même adresse Brevo que nouvelles-regles.html) ; `formulaireEmail("lettre")` envoie vers `data-action`. Aucune mention de réforme dans ce texte (règle de la loi en vigueur).
+- Rappel : délivrabilité à corriger (SPF), voir la section « À faire plus tard ».

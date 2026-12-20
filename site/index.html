@@ -385,6 +385,10 @@
   .avis > span { flex-basis: 100%; }
   @media (min-width: 1000px) { .avis > span { flex-basis: auto; } .avis { margin-top: 10px; } }
   .avis p { margin: 0; }
+  .lettre-res { margin-top: 12px; font-size: 14px; opacity: .9; }
+  .lettre-res > span { display: block; }
+  .lettre-res > button { font: inherit; font-size: 14px; color: inherit; background: none; border: 0; padding: 6px 0; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .lettre-res .porte-reponse { color: inherit; font-size: 13px; }
   .avis a { text-decoration: underline; }
   form.collecte { display: grid; gap: 10px; margin-top: 12px; }
   form.collecte label.consent { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
@@ -535,6 +539,10 @@
         <div class="avis" id="avis" hidden>
           <span>Ce résultat vous a-t-il été utile&nbsp;?</span>
           <button type="button" data-avis="oui">Oui</button><button type="button" data-avis="non">Non</button>
+        </div>
+        <div class="lettre-res" id="lettreRes" hidden>
+          <span>Ces montants dépendent de règles qui changent souvent.</span>
+          <button type="button" id="lettreBouton">Être prévenu par email quand une règle change ›</button>
         </div>
         </div>
       </div>
@@ -730,7 +738,7 @@
 </div>
 
 <footer>
-  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Nouvelles règles</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
+  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Nouvelles règles</a><a href="nouvelles-regles.html#lettre" data-compter="lien-lettre">Recevoir par email</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
   <div class="ligne">
     <span class="une-ligne">Confidentialité totale · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>
@@ -763,6 +771,9 @@
     responsable: "l'éditeur du site",
     contact: "contact@maitrisersondepart.fr",
   };
+  // Lettre mensuelle (20/12/2026) : formulaire Brevo distinct « Site – lettre mensuelle » (liste du même nom, double
+  // confirmation), proposé sous les résultats. Même formulaire que sur nouvelles-regles.html. Vide = masqué.
+  window.LETTRE = { action: "https://36d844f1.sibforms.com/serve/MUIFADC2GhMQXQunzdLfUhC4syB7wVbOKFTWDCdnNB0cGbWJeVdfqDxsfXvgrq-h9CYj7YYgicwnlW4_CQS0eirWA1Tb5-BFWwGtTDTTlWrW2hQO7hsDGzDsp8pQDThGFhCbHLZ0-anW0-E0QckY_Rqkfb1l58g-LzQ1STb9fiDpEKOdY4qRvhMSIDFJ0xFVPXn4G4CW9sls9Ex1qA==" };
   if (window.MESURE.code) {
     const sc = document.createElement("script");
     sc.async = true; sc.src = "https://gc.zgo.at/count.js";
@@ -1171,12 +1182,13 @@
       afficherSuite();
       if (!resultatCompte[objectif]) { resultatCompte[objectif] = true; compter(`resultat-${objectif}`); }
       $("avis").hidden = false;
+      if (window.LETTRE && window.LETTRE.action) $("lettreRes").hidden = false;
       $("offres").hidden = objectif !== "parcours";
       $("porteNegocier").hidden = objectif !== "parcours";
     } else budgetVide(!ok ? "Commencez par votre contrat : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
       : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
-    if (!resultat) $("avis").hidden = true;
+    if (!resultat) { $("avis").hidden = true; $("lettreRes").hidden = true; }
     majManques(r);
     majBarre(resultat);
     majReperes(resultat);
@@ -1851,14 +1863,18 @@
   // l'adresse saisie volontairement, envoyée à Brevo après consentement explicite (case non cochée par défaut).
   function formulaireEmail(porte) {
     const c = window.COLLECTE || {};
-    if (!c.action) return "";
-    return `<form class="collecte" data-porte-form="${porte}" novalidate>
-      <label>Votre adresse email, pour être prévenu de la sortie <input type="email" name="EMAIL" autocomplete="email" required></label>
-      <label class="consent"><input type="checkbox" name="OPT_IN" value="1"> J'accepte de recevoir un email à la sortie du rapport et des informations sur Maîtriser son départ. Désinscription en un clic.</label>
+    const lettre = porte === "lettre";
+    const action = lettre ? (window.LETTRE || {}).action : c.action;
+    if (!action) return "";
+    return `<form class="collecte" data-porte-form="${porte}" data-action="${esc(action)}" novalidate>
+      <label>${lettre ? "Votre adresse email" : "Votre adresse email, pour être prévenu de la sortie"} <input type="email" name="EMAIL" autocomplete="email" required></label>
+      <label class="consent"><input type="checkbox" name="OPT_IN" value="1"> ${lettre
+        ? "J'accepte de recevoir la lettre mensuelle de Maîtriser son départ sur les changements de règles (indemnités, chômage, retraite). Désinscription en un clic dans chaque lettre."
+        : "J'accepte de recevoir un email à la sortie du rapport et des informations sur Maîtriser son départ. Désinscription en un clic."}</label>
       <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <input type="hidden" name="locale" value="fr">
       <button type="submit" class="cta petit-cta">Me prévenir</button>
-      <p class="petit">Votre adresse est confiée à Brevo, notre prestataire d'envoi établi en France, et sert uniquement à ces messages. Un email de confirmation vous sera envoyé. Vous pouvez demander à tout moment l'accès ou la suppression${c.contact ? ` : ${esc(c.contact)}` : ""}. Responsable du traitement : ${esc(c.responsable || "l'éditeur du site")}.</p>
+      <p class="petit">Votre adresse est confiée à Brevo, notre prestataire d'envoi établi en France, et sert uniquement à ${lettre ? "cette lettre" : "ces messages"}. Un email de confirmation vous sera envoyé. Vous pouvez demander à tout moment l'accès ou la suppression${c.contact ? ` : ${esc(c.contact)}` : ""}. Responsable du traitement : ${esc(c.responsable || "l'éditeur du site")}.</p>
       <p class="petit collecte-etat" aria-live="polite"></p>
     </form>`;
   }
@@ -1873,7 +1889,7 @@
     try {
       // Brevo ne connaît pas OPT_IN : le consentement est vérifié ici, puis retiré de l'envoi.
       const donnees = new FormData(f); donnees.delete("OPT_IN");
-      await fetch(window.COLLECTE.action, { method: "POST", mode: "no-cors", body: donnees });
+      await fetch(f.dataset.action || window.COLLECTE.action, { method: "POST", mode: "no-cors", body: donnees });
       compter(`email-${f.dataset.porteForm}`);
       f.innerHTML = `<p class="petit">Merci. Un email de confirmation vient de vous être envoyé : cliquez sur le lien qu'il contient pour valider votre inscription. Vous ne le voyez pas d'ici quelques minutes ? Regardez dans vos courriers indésirables.</p>`;
     } catch (e) { etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; }
@@ -1883,6 +1899,12 @@
     compter(`porte-${b.dataset.porte}`);
     if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("porte-reponse")) b.insertAdjacentHTML("afterend", `<div class="porte-reponse"><p>${PORTES[b.dataset.porte]}</p>${formulaireEmail(b.dataset.porte)}</div>`);
   }));
+  // Lettre sous les résultats : le formulaire s'ouvre au clic (aucune case email imposée à la lecture des résultats).
+  if ($("lettreBouton")) $("lettreBouton").addEventListener("click", () => {
+    compter("lettre-ouverte");
+    $("lettreBouton").insertAdjacentHTML("afterend", `<div class="porte-reponse">${formulaireEmail("lettre")}</div>`);
+    $("lettreBouton").remove();
+  });
   // « Nous écrire » : adresse assemblée au clic, absente en clair de la page (robots collecteurs d'adresses).
   document.querySelectorAll("[data-ecrire]").forEach((a) => { a.href = "mailto:" + ["contact", "maitrisersondepart.fr"].join("@"); });
   // Clics sur les liens d'aide du pied de page, comptés dans GoatCounter (aucune donnée personnelle).
