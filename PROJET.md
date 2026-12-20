@@ -493,7 +493,7 @@ Limites relevées (non corrigées) :
 ## À faire plus tard : délivrabilité de la lettre (noté le 20/12/2026 à la demande du propriétaire, pas encore fait)
 - Test d'inscription réel réussi (20/12, 9 h) mais email de confirmation arrivé en spam (envoi de contact@ vers contact@ chez OVH).
 - DNS vérifié : DKIM Brevo OK (brevo1/brevo2), DMARC p=none OK, SPF « v=spf1 include:mx.ovh.com -all » sans Brevo.
-- 1. Chez OVH, modifier (ne pas dupliquer) le TXT SPF : « v=spf1 include:mx.ovh.com include:spf.brevo.com -all » (spf.brevo.com vérifié).
+- 1. FAIT le 20/12/2026 à 9 h 22 (assistant SPF d’OVH) : « v=spf1 include:mx.ovh.com include:spf.brevo.com -all », un seul enregistrement SPF, publié (vérifié via Google et Cloudflare DNS à 9 h 24).
 - 2. Marquer l'email « non spam » dans la boîte OVH.
 - 3. Après correction : test mail-tester.com (inscrire l'adresse de test via le formulaire du site), puis test avec une adresse Gmail. Corriger le modèle d'email si la note le demande.
 
