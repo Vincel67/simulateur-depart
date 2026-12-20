@@ -550,3 +550,8 @@ Limites relevées (non corrigées) :
 - site/indemnite-legale-ou-conventionnelle.html : règles légales (service-public F987 vérifiée le 20/11/2026), barème légal 3 000 €, 6 conventions à 20 ans (profil des pages par convention).
 - Tests (302) : chiffres des 3 pages = moteur / paramètres. Sitemap, FAQ (2 réponses) et page rupture-55 (« À lire aussi ») reliés. Captures 390 px vérifiées (débordement du tableau des durées corrigé).
 - À faire après publication : Search Console, demande d'indexation des 3 adresses.
+
+## UX : chantier à ouvrir (noté le 20/12/2026 à la demande du propriétaire, priorité affirmée, pas encore commencé)
+- Point de départ : avis externe (ChatGPT, 7,5/10, « parcours riche mais intimidant »). Déjà en place : révélation progressive, barre de repères, « À compléter », résumé 3 chiffres, « Au plus bas, il vous reste X € », curseur de date.
+- Pistes à trier par un audit du parcours réel (captures iPhone) : 1) dire pourquoi chaque information est demandée (sans revenir aux blocs « Comment est-ce calculé ? ») ; 2) après import bulletin/relevé, montrer ce qui a été lu et ce qui reste à vérifier ; 3) distinguer obligatoire / facultatif (épargne, dépenses…) ; 4) marge de sécurité plus visible (code couleur : l'épargne tient ou non jusqu'à la retraite).
+- Réserve : s'inspirer de la clarté de Wiseplan (outil pour investisseurs), pas de sa densité d'indicateurs.
