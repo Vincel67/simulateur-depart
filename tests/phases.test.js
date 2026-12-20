@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { construireFrise } from "../src/trajectoire.js";
-import { phasesBudget, moisSansRevenu, apresImpot, pointBas, joursParType } from "../src/phases.js";
+import { phasesBudget, moisSansRevenu, apresImpot, indemniteApresImpot, pointBas, joursParType } from "../src/phases.js";
 
 // Même cas que tests/trajectoire.test.js : fin de contrat le 30/06/2027, chômage du 01/08/2027 au 31/07/2028, retraite le 01/01/2035.
 const r = {
@@ -57,4 +57,11 @@ test("PASS daté : 2026 → 48 060 € ; 2027 → 48 900 € ; années suivantes
   assert.equal(passAnnee("2027"), 48900);
   assert.equal(passAnnee(2030), 48900);
   assert.equal(passAnnee(2020), 48060);
+});
+
+test("Indemnité après impôt : exonérée (aucune part imposable) inchangée ; 30 000 € net dont 5 000 € imposables à 10 % = 29 500 €", () => {
+  assert.equal(indemniteApresImpot({ net: 20000, imposable: 0 }, { tauxImpot: 0.1 }), 20000);
+  assert.equal(indemniteApresImpot({ net: 30000, imposable: 5000 }, { tauxImpot: 0.1 }), 29500);
+  assert.equal(indemniteApresImpot({ net: 30000, imposable: 5000 }, {}), 30000);
+  assert.equal(indemniteApresImpot(null, { tauxImpot: 0.1 }), 0);
 });

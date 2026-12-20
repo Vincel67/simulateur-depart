@@ -126,6 +126,17 @@
   .kpi > i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
   .kpi > i.sans-pastille { width: 10px; background: none; }
   .note-kpis { margin: 4px 2px 0; font-size: 12.5px; color: var(--brume-2); }
+  /* Choix avant / après impôt (20/12/2026) */
+  .choix-impot { display: inline-flex; align-self: flex-start; width: max-content; margin: 16px 0 0; padding: 3px; border: 1px solid #2c4a78; border-radius: 999px; }
+  .choix-impot button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--pale); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .choix-impot button[aria-checked="true"] { background: #fff; color: var(--marine); }
+  #panneauImpot { margin: 10px 0 2px; font-size: 14px; color: var(--pale); }
+  #panneauImpot p { margin: 0; }
+  #panneauImpot .lien { color: var(--ciel); }
+  #saisieTaux { display: grid; gap: 8px; }
+  #saisieTaux label { color: var(--pale); font-size: 14px; }
+  #saisieTaux input[type="number"] { max-width: 140px; margin-top: 4px; }
+  #saisieTaux .petit { color: var(--brume-2); }
   a.kpi:hover { text-decoration: none; background: #1d3c6d; }
   .kpi small { display: block; color: var(--pale); font-size: 15px; }
   .kpi em { display: block; font-style: normal; color: var(--brume-2); font-size: 12.5px; line-height: 1.3; }
@@ -764,6 +775,17 @@
         <p id="sousTitre" hidden></p>
         <p id="noteHypotheses" hidden>Calcul fait avec 0 jour de congés restants. <button type="button" class="lien" id="preciserConges">Préciser ›</button></p>
         <p id="noteEstimation" hidden>Retraite estimée à partir de votre âge au premier emploi. <a href="#sRetraite">Importer votre relevé pour un résultat fiable ›</a></p>
+        <div class="choix-impot" role="radiogroup" aria-label="Montants affichés">
+          <button type="button" role="radio" aria-checked="true" data-impot="avant">Avant impôt</button>
+          <button type="button" role="radio" aria-checked="false" data-impot="apres">Après impôt</button>
+        </div>
+        <div id="panneauImpot" hidden>
+          <p id="tauxRepris" hidden>Taux de prélèvement de <b id="tauxReprisVal"></b> repris de votre fiche de paie. <button type="button" class="lien" id="modifierTaux">Modifier</button></p>
+          <div id="saisieTaux">
+            <label>Votre taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal"><span class="petit">Sur votre fiche de paie, ligne « Impôt sur le revenu prélevé à la source ».</span></label>
+            <label class="case"><input type="checkbox" id="estimerPas"> <span>Je ne le connais pas : l'estimer<br><span class="petit">Grille officielle « personne seule » : surestime l'impôt d'un couple ou d'un parent.</span></span></label>
+          </div>
+        </div>
         <div class="kpis" id="kpis"></div>
         <div class="frise" id="frise">
           <svg id="escalier" role="img" aria-label="Vos revenus mensuels, phase par phase, et vos dépenses" style="width:100%;height:200px;display:block"></svg>
@@ -989,10 +1011,8 @@
       </div>
       <div id="chiffres" style="margin-top:12px"></div>
       <details>
-        <summary>Affiner : impôt, salaire net, rendement</summary>
+        <summary>Affiner : dépenses à la retraite, rendement, indemnité</summary>
         <div class="grille deux">
-          <label>Taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal"><span class="petit">Sur votre fiche de paie ou impots.gouv.fr. Vide : montants avant impôt.</span></label>
-          <label class="case"><input type="checkbox" id="estimerPas"> <span>Je ne le connais pas : l'estimer<br><span class="petit">Grille officielle « personne seule » : surestime l'impôt d'un couple ou d'un parent.</span></span></label>
           <label>Dépenses à la retraite, par mois (€) <input type="number" id="depensesRet" min="0" step="any" inputmode="decimal"><span class="petit">Si elles diffèrent d'aujourd'hui.</span></label>
           <label>Rendement espéré de l'épargne (% par an) <input type="number" id="rendement" step="0.1" inputmode="decimal" value="0"><span class="petit">Hypothèse sans garantie.</span></label>
           <label class="case"><input type="checkbox" id="lisser"> <span>Utiliser l'indemnité pour couvrir les mois sans revenu</span></label>
@@ -1330,6 +1350,7 @@
       if (v.salaireAnnuel) { $("annuel").value = v.salaireAnnuel; $("ligAnnuel").hidden = false; lus.push(`salaire sur 12 mois ${e0(v.salaireAnnuel)}`); }
       if (v.netMensuel) { $("salNet").value = v.netMensuel; $("ligNet").hidden = false; lus.push(`net avant impôt ${e0(v.netMensuel)}`); }
       mettre("tauxPas", v.tauxPas, `taux de prélèvement ${String(v.tauxPas).replace(".", ",")} %`);
+      tauxDuBulletin = v.tauxPas ?? null; editionTaux = false; majPanneauImpot();
       mettre("conges", v.joursConges, `${String(v.joursConges).replace(".", ",")} jours de congés et de CET`);
       const mois = b.periode?.fin ? moisAn(b.periode.fin) : "";
       etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
@@ -1466,24 +1487,46 @@
     return e;
   }
   function optionsFrise() {
-    const pas = num("tauxPas");
+    // Impôt seulement si l'utilisateur a choisi « Après impôt » (20/12/2026).
+    const apresImp = modeImpot === "apres", pas = apresImp ? num("tauxPas") : null;
     const ageSel = ageChoisi || undefined;
     return {
       aujourdHui, age: ageSel, horizonAnnees: num("horizon") ?? 5, salaireNetMensuel: num("salNet"),
-      tauxImpot: pas == null ? undefined : pas / 100, estimerTaux: $("estimerPas").checked && pas == null,
+      tauxImpot: pas == null ? undefined : pas / 100, estimerTaux: apresImp && $("estimerPas").checked && pas == null,
       lisser: { actif: $("lisser").checked, montant: num("lisserMontant") },
       // Sans les dépenses, « l'épargne tient » ne voudrait rien dire ; champ épargne vide : pas encore renseignée (0 saisi : vraie épargne nulle). Pas de calcul d'épargne dans ces cas (13/12/2026).
       capital: num("depenses") && $("epargne").value !== "" ? { epargne: num("epargne") || 0, depenses: num("depenses") || 0, depensesRetraite: num("depensesRet"), rendement: (num("rendement") || 0) / 100 } : null,
     };
   }
 
+  // Choix explicite avant / après impôt (20/12/2026) : avant impôt par défaut ; après impôt, taux repris de la fiche de
+  // paie (dit comme tel) ou demandé sur place, avec l'estimation par la grille du taux neutre en second choix.
+  let modeImpot = "avant", tauxDuBulletin = null, editionTaux = false;
+  function majPanneauImpot() {
+    document.querySelectorAll(".choix-impot button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.impot === modeImpot)));
+    $("panneauImpot").hidden = modeImpot !== "apres";
+    const repris = tauxDuBulletin != null && num("tauxPas") === tauxDuBulletin && !editionTaux;
+    $("tauxRepris").hidden = !repris;
+    $("saisieTaux").hidden = repris;
+    $("estimerPas").closest("label").hidden = num("tauxPas") != null;
+    if (repris) $("tauxReprisVal").textContent = `${String(tauxDuBulletin).replace(".", ",")} %`;
+  }
+  document.querySelectorAll(".choix-impot button").forEach((b) => b.addEventListener("click", () => {
+    if (modeImpot === b.dataset.impot) return;
+    modeImpot = b.dataset.impot; majPanneauImpot(); calculer();
+    compter(`impot-${modeImpot}`);
+    if (modeImpot === "apres" && !$("saisieTaux").hidden && num("tauxPas") == null && !$("estimerPas").checked) $("tauxPas").focus({ preventScroll: true });
+  }));
+  $("tauxPas").addEventListener("input", majPanneauImpot);
+  $("modifierTaux").addEventListener("click", () => { editionTaux = true; majPanneauImpot(); $("tauxPas").focus(); });
+  majPanneauImpot();
   // Impôt : mêmes montants partout. Taux saisi ou grille estimée → montants après impôt en premier (14/12/2026).
   function impotActif() { const o = optionsFrise(); return o.tauxImpot != null || o.estimerTaux; }
   const apres = (x) => Moteur.apresImpot(x, optionsFrise());
   function defImpot(txt) {
     const taux = num("tauxPas");
     const base = taux != null ? `Après prélèvement à la source de ${String(taux).replace(".", ",")} %.` : "Après impôt estimé avec la grille du taux neutre.";
-    return `<span class="def" tabindex="0" data-def="${base} Le simulateur garde ce taux sur toute la période ; en réalité, il est ajusté chaque année selon vos revenus.">${txt}</span>`;
+    return `<span class="def" tabindex="0" data-def="${base} Le simulateur garde ce taux sur toute la période ; en réalité, il baisse en général avec vos revenus au chômage et à la retraite.">${txt}</span>`;
   }
 
   // ---------- Alertes ----------
@@ -1760,7 +1803,8 @@
     const J = f ? Moteur.joursParType(phases(s)) : {}, sans = J.sans || 0, differe = J.differe || 0;
     const mot = r.motif === "rupture-conventionnelle" ? "Avec une rupture au" : r.motif === "demission" ? "Avec une démission remise le" : "Avec une notification le";
     let ph = `${mot} <b>${dateLongue(notif)}</b>, votre contrat prend fin le <b>${dateLongue(r.finContrat)}</b>.`;
-    const montantIndemnite = r.indemniteNette ? r.indemniteNette.net : (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
+    // Après impôt : seule la part imposable de l'indemnité (au-delà des plafonds d'exonération) est taxée.
+    const montantIndemnite = r.indemniteNette ? (avantImpot ? r.indemniteNette.net : Moteur.indemniteApresImpot(r.indemniteNette, optionsFrise())) : (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
     if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, d'environ" : "une indemnité d'environ"} <b>${e0(montantIndemnite)} net</b>`;
     const finChomage = c && c.statut === "indemnise" ? (d && d.depart <= c.fin ? new Date(Date.parse(d.depart) - 864e5).toISOString().slice(0, 10) : c.fin) : null;
     if (finChomage) ph += `${montantIndemnite ? ", puis" : " Vous percevez"}${differe ? `, après un délai de ${duree(differe)} sans allocation,` : ""} environ <b>${e0(net(c.periodes[0].mensuelNet))} par mois</b> de chômage jusqu'au <b>${dateLongue(finChomage)}</b>.`;
@@ -1870,7 +1914,11 @@
       $("sousTitre").hidden = !$("sousTitre").textContent;
     }
     const taux = num("tauxPas");
-    k += `<p class="note-kpis">${avantImpot ? "Montants nets, avant impôt sur le revenu." : taux != null ? `Montants ${defImpot("après impôt")} (prélèvement à la source de ${String(taux).replace(".", ",")}&nbsp;%).` : "Montants nets, après impôt estimé (grille du taux neutre)."}</p>`;
+    // Ce qui est retenu, en une ligne : cotisations, CSG-CRDS, impôt ; indemnité exonérée dans la limite légale ou conventionnelle.
+    const exo = "L'indemnité n'est soumise ni à l'impôt ni à la CSG-CRDS dans la limite légale ou conventionnelle.";
+    k += `<p class="note-kpis">${avantImpot
+      ? (modeImpot === "apres" ? "Indiquez votre taux pour voir les montants après impôt. " : "") + `Montants nets de cotisations et de CSG-CRDS, avant impôt sur le revenu. ${exo}`
+      : `Montants nets de cotisations, de CSG-CRDS et d'impôt ${taux != null ? `au taux de ${String(taux).replace(".", ",")}&nbsp;%` : "estimé (grille du taux neutre)"}. ${exo} Taux actuel gardé sur toute la période : au chômage et à la retraite, l'impôt réel sera probablement plus bas.`}</p>`;
     $("kpis").innerHTML = k;
     const ecart = moisEntre(aujourdHui, notif);
     $("curseurDate").value = Math.max(0, Math.min(48, ecart));

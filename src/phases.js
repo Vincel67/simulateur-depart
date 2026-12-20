@@ -56,6 +56,18 @@ export function apresImpot(montant, o = {}) {
   return Math.round(montant * (1 - taux) * 100) / 100;
 }
 
+/**
+ * Indemnité de rupture après impôt : seule sa part imposable (au-delà des plafonds d'exonération, voir
+ * src/fiscal-rupture.js) supporte le prélèvement à la source ; dans la limite légale ou conventionnelle, elle n'est
+ * soumise ni à l'impôt ni à la CSG-CRDS (impots.gouv.fr, indemnités de rupture ; vérifié le 20/12/2026).
+ * Taux saisi, sinon grille du taux neutre appliquée à la part imposable, sinon pas d'impôt (même règle que apresImpot).
+ */
+export function indemniteApresImpot(nette, o = {}) {
+  if (!nette) return 0;
+  const imposable = nette.imposable || 0;
+  return Math.round((nette.net - (imposable - apresImpot(imposable, o))) * 100) / 100;
+}
+
 /** Point bas de l'épargne : montant le plus faible en fin de mois et premier mois où il est atteint. */
 export function pointBas(frise) {
   let bas = null;

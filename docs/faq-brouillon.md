@@ -74,8 +74,8 @@ compensatrice de congés payés reste due.
 
 ### Mon indemnité sera-t-elle imposée ?
 L'indemnité légale ou conventionnelle de licenciement est exonérée d'impôt. Au-delà, une partie peut être imposable
-et soumise à cotisations selon des plafonds. Le simulateur donne l'indemnité en brut et en net ; le net après impôt
-utilise votre taux de prélèvement à la source si vous le renseignez, sinon une estimation (grille du taux neutre).
+et soumise à cotisations selon des plafonds. Le simulateur affiche par défaut des montants nets de cotisations et de CSG-CRDS, avant impôt sur le revenu. Avec « Après impôt », au-dessus des résultats, il reprend le taux de prélèvement à la source de votre fiche de paie ou vous le demande,
+et n'impose que la part imposable de l'indemnité.
 
 ### Puis-je négocier plus que le minimum ?
 Oui, en rupture conventionnelle comme en transaction. Vous pouvez saisir une somme négociée en plus : le simulateur
