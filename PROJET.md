@@ -574,3 +574,5 @@ Limites relevées (non corrigées) :
 - Lot 2 : la barre collée (téléphone) affiche le verdict : pastille + « Épargne : tient, même après la retraite » / « s'épuise après la retraite » / « tient, de justesse » / « épuisée en <mois an> », « Voir › », frise fine pleine largeur dessous.
 - Vérifié (Playwright, 390 × 844 et 1440 × 900) : entrée, lien interne, retour, suivant, nom du site, double retour (sortie du site), arrivée exemple puis retour, arrivée par ancre ; aucune erreur de page. 308 tests.
 - À faire : essai du propriétaire sur iPhone (Safari : bouton retour, geste de balayage).
+- Essai iPhone du propriétaire (20/12, 13 h 25) : tout fonctionne.
+- Défaut signalé, à corriger dans la prochaine version : une fois une fausse porte ouverte (« Sauvegarder », « rapport », « Combien négocier ? »), on ne peut pas refermer le formulaire sans saisir d'adresse. Prévoir un bouton « Fermer » (et un nouveau clic sur la porte qui referme).
