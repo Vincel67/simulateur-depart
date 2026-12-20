@@ -56,8 +56,6 @@
   .marque { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; color: #fff; }
   .marque:hover { text-decoration: none; }
   .badge { font-size: 11px; font-weight: 600; color: var(--ciel); border: 1px solid #2c4a78; border-radius: 99px; padding: 2px 8px; letter-spacing: .02em; }
-  .accueil { max-width: 760px; margin: 0 auto; padding: 64px 24px 56px; text-align: center; }
-  .accueil h1 { margin: 0; font-size: clamp(38px, 9.5vw, 60px); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; }
   .accroche { margin: 16px auto 0; max-width: 440px; font-size: 17px; line-height: 1.4; color: var(--brume); }
   .actions { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 28px; }
   .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 30px; border-radius: 999px; background: #fff; color: var(--nuit); font: inherit; font-weight: 600; font-size: 16px; border: 0; cursor: pointer; transition: transform .15s, background .15s; }
@@ -313,8 +311,7 @@
   footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 40px; }
   footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; white-space: nowrap; }
   footer .liens-pied a:hover { text-decoration: underline; }
-  @media (max-width: 560px) { footer .liens-pied { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 10px 32px; padding-left: 12px; padding-right: 12px; } footer .liens-pied a, body.accueil-seul footer .liens-pied a { font-size: 15px; } }
-  body.accueil-seul footer .liens-pied a { color: var(--ciel); }
+  @media (max-width: 560px) { footer .liens-pied { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 10px 32px; padding-left: 12px; padding-right: 12px; } footer .liens-pied a { font-size: 15px; } }
   footer .ligne { text-align: center; }
   footer .une-ligne { white-space: nowrap; }
   footer .detail { text-align: left; margin-left: auto; margin-right: auto; white-space: normal; }
@@ -427,66 +424,120 @@
      du navigateur ou le nom du site, sans perdre la saisie. À l'accueil, le simulateur est caché. */
   body.outil #accueil { display: none; }
   body.accueil-seul #parcours { display: none; }
-  body.accueil-seul { background: var(--nuit); }
-  body.accueil-seul { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; }
-  body.accueil-seul .nuit-haut { flex: 1 0 auto; display: flex; flex-direction: column; }
-  body.accueil-seul .page { width: 100%; box-sizing: border-box; }
-  body.accueil-seul .nuit-haut > .haut { width: 100%; box-sizing: border-box; }
-  body.accueil-seul .accueil { width: 100%; box-sizing: border-box; }
-  body.accueil-seul .accueil { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 40px; }
+  /* Accueil institutionnel (20/12/2026, décision du propriétaire) : fond clair, bandeau de mise à jour, ce que l'étude
+     prend en compte avec ses sources, vidéo de démonstration en vignette (cadre de téléphone sur ordinateur).
+     Le simulateur garde son haut bleu nuit (mode outil). */
+  body.accueil-seul { background: #fff; }
+  body.accueil-seul .nuit-haut { background: #fff; color: var(--encre); }
+  body.accueil-seul .nuit-haut > header.haut { display: none; }
   body.accueil-seul .page { padding-top: 0; padding-bottom: 0; min-height: 0; }
-  body.accueil-seul footer { margin-top: 0; border-top-color: rgba(255,255,255,.08); }
-  /* Accueil à l'échelle de la hauteur d'écran : sur grand écran (iPad, ordinateur), titre, texte, boutons et écarts
-     grandissent avec la hauteur au lieu de laisser un grand vide en haut et en bas ; iPhone inchangé (13/12/2026). */
-  body.accueil-seul .accueil h1 { font-size: clamp(38px, min(9.5vw, 7vh), 72px); }
-  body.accueil-seul .accroche { margin-top: clamp(16px, 3vh, 40px); font-size: clamp(17px, 1.9vh, 22px); max-width: clamp(440px, 50vh, 580px); }
-  body.accueil-seul .actions { margin-top: clamp(28px, 5vh, 64px); gap: clamp(10px, 1.4vh, 18px); }
-  body.accueil-seul .cta { min-height: clamp(50px, 5.4vh, 64px); font-size: clamp(16px, 1.7vh, 20px); padding: 0 clamp(30px, 3.6vh, 44px); }
-  body.accueil-seul .ou { margin-top: clamp(22px, 3vh, 40px); font-size: clamp(14px, 1.4vh, 17px); }
-  body.accueil-seul .limitees { gap: clamp(8px, 1vh, 12px); }
-  body.accueil-seul .limitees button { min-height: clamp(44px, 4.6vh, 56px); font-size: clamp(15px, 1.5vh, 18px); padding: 0 clamp(18px, 2vh, 26px); }
-  body.accueil-seul footer .liens-pied a { font-size: clamp(15.5px, 1.5vh, 18px); }
-  body.accueil-seul footer .liens-pied { padding-top: clamp(18px, 2vh, 26px); }
-  /* Grand écran en hauteur (iPad en portrait) : encore plus d'air entre les blocs. */
-  @media (min-width: 700px) and (min-height: 1000px) {
-    body.accueil-seul .accueil h1 { font-size: clamp(56px, 8.8vw, 76px); }
-    body.accueil-seul .accroche { margin-top: 3vh; font-size: 23px; max-width: 600px; }
-    body.accueil-seul .actions { margin-top: 3.5vh; }
-    body.accueil-seul .ou { margin-top: 2.5vh; }
+  body.accueil-seul footer { margin-top: 0; background: var(--voile); }
+  .inst { --inst-texte: #3d4757; --inst-doux: #5b6676; --inst-trait: #e1e6ee; color: var(--encre); }
+  .inst a { color: var(--lien); }
+  .inst-bandeau { background: var(--marine); color: var(--pale); font-size: 12.5px; }
+  .inst-bandeau div, .inst-tete, .inst-corps { max-width: 1180px; margin: 0 auto; box-sizing: border-box; }
+  .inst-bandeau div { padding: 6px 20px; display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+  .inst-tete { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px; }
+  .inst-entete { border-bottom: 1px solid var(--inst-trait); }
+  .inst-marque { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15.5px; color: var(--marine) !important; text-decoration: none; }
+  .inst-nav { display: none; gap: 28px; font-size: 15px; font-weight: 500; }
+  .inst-nav a, .inst-menu a { text-decoration: none; }
+  .inst-menu { position: relative; border: 0; margin: 0; }
+  .inst-menu > summary::after, details[open].inst-menu > summary::after { content: none; }
+  .inst-menu summary { list-style: none; min-height: 0; width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .inst-menu summary::-webkit-details-marker { display: none; }
+  .inst-menu nav { position: absolute; right: -8px; top: 46px; z-index: 30; min-width: 220px; background: #fff; border: 1px solid var(--inst-trait); border-radius: 12px; box-shadow: 0 12px 30px rgba(11,37,69,.12); padding: 6px; display: flex; flex-direction: column; }
+  .inst-menu nav a, .inst-menu nav button { display: block; text-align: left; padding: 12px 14px; border-radius: 8px; font: inherit; font-size: 15px; color: var(--marine); background: none; border: 0; cursor: pointer; }
+  .inst-menu nav a:hover, .inst-menu nav button:hover { background: var(--voile); }
+  .inst-corps { padding: 18px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
+  .inst-hero { display: flex; flex-direction: column; gap: 14px; }
+  .inst h1 { margin: 0; font-size: clamp(27px, 7vw, 54px); line-height: 1.1; font-weight: 800; letter-spacing: -.028em; color: var(--marine); }
+  .inst-accroche { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--inst-texte); max-width: 620px; }
+  .inst-cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; border-radius: 10px; border: 0; background: var(--marine); color: #fff; font: inherit; font-size: 16.5px; font-weight: 600; cursor: pointer; }
+  .inst-cta:hover { background: #12345e; }
+  .inst-retraite { margin: -4px 0 0; font-size: 14px; text-align: center; }
+  .inst-retraite button { background: none; border: 0; padding: 4px; font: inherit; color: var(--lien); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .inst-etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12.5px; color: var(--inst-texte); }
+  .inst-etapes li { display: flex; flex-direction: column; gap: 5px; }
+  .inst-etapes li::before { content: ""; height: 3px; border-radius: 2px; background: var(--lien); }
+  .inst-etapes b { color: var(--marine); }
+  .inst-video { display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .inst-video .vignette { position: relative; flex: none; width: 40px; height: 64px; border-radius: 7px; overflow: hidden; border: 1px solid var(--trait); background: var(--nuit); }
+  .inst-video .vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .inst-video .vignette::after { content: ""; position: absolute; inset: 0; background: rgba(7,24,47,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M1 1 L11 7 L1 13 Z' fill='white'/%3E%3C/svg%3E") center no-repeat; }
+  .inst-video b { display: block; font-size: 14.5px; font-weight: 600; color: var(--marine); }
+  .inst-video span.sous { display: block; font-size: 13.5px; color: var(--inst-doux); }
+  .inst-video:hover b { text-decoration: underline; }
+  .inst-cadre { display: none; }
+  .inst h2.surtitre { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--inst-doux); }
+  .inst-domaines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .inst-domaine { border: 1px solid var(--inst-trait); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; }
+  .inst-domaine h3 { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 14.5px; color: var(--marine); }
+  .inst-domaine p { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--inst-texte); }
+  .inst-domaine p.src { font-size: 11.5px; color: var(--inst-doux); }
+  .inst-garanties { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .inst-garanties li { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; line-height: 1.3; color: var(--inst-texte); }
+  .inst-garanties li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M2.5 7.5 L5.5 10.5 L11.5 3.5' fill='none' stroke='%231f7a4d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
+  .inst-garanties a { color: inherit; }
+  .inst-section { margin-top: 14px; }
+  .inst-section > h2 { margin: 0 0 4px; font-size: 21px; color: var(--marine); }
+  .inst-regles { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 40px; }
+  .inst-regles section { padding: 16px 0; border-top: 1px solid var(--inst-trait); }
+  .inst-regles h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-size: 17px; color: var(--marine); }
+  .inst-regles ul { list-style: none; margin: 0; padding: 0; }
+  .inst-regles li { padding: 7px 0; border-top: 1px solid #eef1f5; font-size: 14px; line-height: 1.4; color: var(--inst-texte); }
+  .inst-regles li:first-child { border-top: 0; }
+  .inst-regles p.src { margin: 8px 0 0; font-size: 12.5px; color: var(--inst-doux); }
+  .inst-exemple { background: var(--nuit); color: #fff; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .inst-exemple .etiquette { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ciel); }
+  .inst-exemple .verdict { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700; }
+  .inst-exemple .verdict::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ffc46b; margin-right: 8px; vertical-align: 3px; }
+  .inst-exemple .orange { color: #ffc46b; }
+  .inst-exemple .chiffres { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pale); }
+  .inst-actu a.entree { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid var(--inst-trait); text-decoration: none; }
+  .inst-actu a.entree:last-of-type { border-bottom: 1px solid var(--inst-trait); }
+  .inst-actu .quand { font-size: 12.5px; color: var(--inst-doux); }
+  .inst-actu .titre { font-size: 15.5px; font-weight: 600; color: var(--marine); }
+  .inst-actu .tout { display: inline-block; margin-top: 10px; font-size: 14.5px; font-weight: 600; }
+  .inst-fin { margin: 18px 0 28px; }
+  footer .independant { max-width: 760px; margin: 10px auto 0; padding: 0 20px 20px; font-size: 12.5px; line-height: 1.5; color: var(--doux); text-align: center; }
+  /* Ordinateur : navigation visible, ouverture en deux colonnes avec la vidéo dans un cadre de téléphone. */
+  @media (min-width: 1000px) {
+    .inst-bandeau div { padding: 7px 40px; }
+    .inst-tete { padding: 14px 40px; }
+    .inst-nav { display: flex; }
+    .inst-menu { display: none; }
+    .inst-corps { padding: 44px 40px 8px; gap: 34px; }
+    .inst-ouverture { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 72px; align-items: center; }
+    .inst-hero { gap: 22px; }
+    .inst-accroche { font-size: 19px; line-height: 1.5; }
+    .inst-actions { display: flex; align-items: center; gap: 24px; }
+    .inst-cta { width: auto; padding: 0 30px; min-height: 56px; font-size: 17px; }
+    .inst-retraite { margin: 0; text-align: left; }
+    .inst-etapes { max-width: 520px; font-size: 13.5px; }
+    .inst-hero .inst-video { display: none; }
+    .inst-cadre { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; }
+    .inst-cadre button { position: relative; display: block; width: 200px; height: 400px; padding: 8px; border: 0; border-radius: 30px; background: var(--encre); box-shadow: 0 24px 50px rgba(11,37,69,.22); cursor: pointer; }
+    .inst-cadre img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; display: block; }
+    .inst-cadre button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255,255,255,.93) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='20'%3E%3Cpath d='M3 1 L17 10 L3 19 Z' fill='%230b2545'/%3E%3C/svg%3E") 55% 50% no-repeat; transition: transform .15s; }
+    .inst-cadre button:hover::after { transform: scale(1.06); }
+    .inst-cadre figcaption { font-size: 13.5px; color: var(--inst-doux); }
+    .inst-domaines { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .inst-domaine { padding: 16px 18px; gap: 6px; }
+    .inst-domaine h3 { font-size: 16px; }
+    .inst-domaine p { font-size: 14px; }
+    .inst-domaine p.src { font-size: 12.5px; }
+    .inst-garanties { display: flex; gap: 40px; padding-top: 16px; border-top: 1px solid var(--inst-trait); }
+    .inst-garanties li { font-size: 14px; }
+    .inst-regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inst-bas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+    .inst-fin .inst-cta { width: auto; }
   }
-  /* Vidéo de démonstration : jamais lancée seule ; lecture dans une fenêtre par-dessus la page, fermée par la croix,
-     Échap, un toucher à côté ou la fin. Accès (20/12/2026, option B) : une carte compacte sous les trois boutons, sur
-     tous les écrans ; sur ordinateur, le graphe « Sans revenu » en simple illustration à droite, sans bouton lecture. */
-  .carte-demo { display: flex; align-items: center; gap: 14px; margin-top: clamp(22px, 3vh, 32px); padding: 10px 18px 10px 10px; border: 1px solid #2c4a78; border-radius: 16px; background: rgba(255,255,255,.04); color: #fff; text-align: left; cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
-  .carte-demo:hover, .carte-demo:focus-visible { border-color: var(--ciel); background: rgba(143,193,255,.08); }
-  .carte-demo .mini { position: relative; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: #0b2140; }
-  .carte-demo .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: .75; }
-  .carte-demo .mini::before { content: ""; position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.95); }
-  .carte-demo .mini::after { content: ""; position: absolute; left: 25px; top: 21px; border-style: solid; border-width: 7px 0 7px 10px; border-color: transparent transparent transparent var(--nuit); }
-  .carte-demo .titre { display: block; font-size: 15.5px; font-weight: 600; }
-  .carte-demo .sous { display: block; margin-top: 1px; font-size: 13.5px; color: #a9b8cc; }
-  .apercu { display: none; }
   .demo-fenetre { position: fixed; inset: 0; z-index: 100; background: rgba(4, 12, 26, .94); display: flex; align-items: center; justify-content: center; }
   .demo-fenetre[hidden] { display: none; }
   .demo-fenetre video { max-height: 88vh; max-height: 88svh; max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
   .demo-fermer { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
   .demo-fermer:hover { background: rgba(255,255,255,.25); }
-  /* Tablette en portrait : vignette sous les boutons, écarts resserrés pour tenir sur un écran. */
-  @media (min-width: 700px) {
-  }
-  /* Ordinateur et tablette en paysage : deux colonnes, texte à gauche, vignette à droite. */
-  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-    .accueil { max-width: 1180px; display: grid; grid-template-columns: 1fr auto; column-gap: 72px; align-items: center; text-align: left; }
-    body.accueil-seul .accueil { display: grid; align-content: center; }
-    .accueil .accroche { margin-left: 0; }
-    .accueil .actions { align-items: flex-start; }
-    .accueil .limitees { justify-content: flex-start; }
-    .apercu { display: block; margin: 0; height: min(60vh, 560px); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; border: 1px solid #2c4a78; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
-    .apercu img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  }
-  body.accueil-seul footer .ligne { color: #8a9bb5; }
-  body.accueil-seul footer summary { color: var(--ciel); }
-  body.accueil-seul footer details[open] summary { color: #fff; }
 </style>
 </head>
 <body class="accueil-seul">
@@ -498,25 +549,67 @@
     </a>
   </header>
 
-  <section class="accueil" id="accueil">
-    <div class="accueil-texte">
-    <h1>Pouvez-vous vous permettre de quitter votre emploi&nbsp;?</h1>
-    <p class="accroche">Licenciement, rupture conventionnelle ou démission&nbsp;: estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient.</p>
-    <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
-      <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
-      <p class="ou">Ou seulement&nbsp;:</p>
-      <div class="limitees">
-        <button type="button" data-objectif="indemnite">Mon indemnité de départ</button>
-        <button type="button" data-objectif="chomage">Mon allocation chômage</button>
-        <button type="button" data-objectif="retraite">Ma retraite</button>
+  <!-- Accueil institutionnel (20/12/2026) : masqué en mode outil (body.outil). -->
+  <section class="accueil inst" id="accueil">
+    <div class="inst-bandeau"><div><span>Règles vérifiées le <span id="dateBandeau">12 décembre 2026</span></span><span>Site indépendant</span></div></div>
+    <div class="inst-entete"><div class="inst-tete">
+      <a href="./" class="inst-marque"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#1d4e89" stroke-width="1.6"/><path d="M5 12.5 L9 8.5 L11.5 11 L15 6.5" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Maîtriser son départ</a>
+      <nav class="inst-nav" aria-label="Navigation principale"><button type="button" class="lien" data-objectif="parcours" style="padding:0;font-size:15px">Simulateur</button><a href="a-propos.html">Sources et méthode</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Actualité juridique</a><a href="faq.html" data-compter="lien-faq">FAQ</a></nav>
+      <details class="inst-menu"><summary aria-label="Menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="#0b2545" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+        <nav aria-label="Menu"><button type="button" data-objectif="parcours">Simulateur</button><a href="a-propos.html">Sources et méthode</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Actualité juridique</a><a href="faq.html" data-compter="lien-faq">FAQ</a></nav>
+      </details>
+    </div></div>
+    <div class="inst-corps">
+      <div class="inst-ouverture">
+        <div class="inst-hero">
+          <h1>Pouvez-vous vous permettre de quitter votre emploi&nbsp;?</h1>
+          <p class="inst-accroche">Indemnité, chômage, retraite et épargne, calculés selon les règles en vigueur et votre situation, mois par mois jusqu'à la retraite.</p>
+          <div class="inst-actions">
+            <button type="button" class="inst-cta" data-objectif="parcours">Commencer l'étude<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9 1l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <p class="inst-retraite">Seulement votre retraite&nbsp;? <button type="button" data-objectif="retraite">Importez votre relevé</button></p>
+          </div>
+          <ol class="inst-etapes" aria-label="Les 3 étapes"><li><span><b>1.</b> Votre départ</span></li><li><span><b>2.</b> Votre salaire</span></li><li><span><b>3.</b> Votre budget</span></li></ol>
+          <button type="button" class="inst-video" data-demo aria-label="Comment ça marche : démonstration du parcours en vidéo, 1 minute"><span class="vignette"><img src="video/demo-affiche.jpg" alt="" width="40" height="64" loading="lazy"></span><span><b>Comment ça marche</b><span class="sous">Démonstration du parcours · 1 min</span></span></button>
+        </div>
+        <figure class="inst-cadre"><button type="button" data-demo aria-label="Voir la démonstration du parcours, 1 minute"><img src="video/demo-affiche.jpg" alt="" width="184" height="384" loading="lazy"></button><figcaption>Démonstration du parcours · 1 min</figcaption></figure>
       </div>
-      <button type="button" class="carte-demo" data-demo aria-label="Voir comment ça marche : démonstration en vidéo, 1 minute">
-        <span class="mini" aria-hidden="true"><img src="video/demo-affiche.jpg" alt="" width="56" height="100" loading="lazy"></span>
-        <span><span class="titre">Voir comment ça marche</span><span class="sous">Démonstration en vidéo · 1 min</span></span>
-      </button>
+      <section aria-labelledby="titrePrisEnCompte">
+        <h2 class="surtitre" id="titrePrisEnCompte">Ce que l'étude prend en compte</h2>
+        <div class="inst-domaines">
+          <div class="inst-domaine"><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14v9H3z M3 9h14" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linejoin="round"/></svg>Indemnité</h3><p>Légale ou conventionnelle, la plus favorable</p><p class="src">Source : Code du travail</p></div>
+          <div class="inst-domaine"><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9M8 15V5M13 15V8M18 15V3" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round"/></svg>Chômage</h3><p>Allocation, délais, CSP, durée selon l'âge</p><p class="src">Source : Règlement d'assurance chômage</p></div>
+          <div class="inst-domaine"><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#1d4e89" stroke-width="1.6"/><path d="M10 6v4l3 2" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linecap="round"/></svg>Retraite</h3><p>Âge, trimestres, carrière longue, Agirc-Arrco</p><p class="src">Source : Sécurité sociale, Agirc-Arrco</p></div>
+          <div class="inst-domaine"><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 L8 9 L11 12 L17 5" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Budget</h3><p>Votre épargne, mois par mois, jusqu'à la retraite et au-delà</p><p class="src">Source : vos propres chiffres</p></div>
+        </div>
+      </section>
+      <ul class="inst-garanties"><li>Sources officielles citées</li><li>Calcul fait sur votre appareil</li><li><a href="a-propos.html">Méthode publiée</a></li></ul>
+      <section class="inst-section" aria-labelledby="titreRegles">
+        <h2 id="titreRegles">Le détail des règles appliquées</h2>
+        <div class="inst-regles">
+          <section><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14v9H3z M3 9h14" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linejoin="round"/></svg>Indemnité de départ</h3><ul><li>Légale ou conventionnelle : la plus favorable est retenue</li><li>47 conventions collectives, recherche par nom ou numéro</li><li>Préavis, congés restants, somme négociée</li><li>Licenciement, rupture conventionnelle, démission, fin de CDD</li></ul><p class="src">Source : Code du travail, conventions collectives</p></section>
+          <section><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9M8 15V5M13 15V8M18 15V3" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round"/></svg>Chômage</h3><ul><li>Montant de l'allocation à partir de votre salaire</li><li>Délai d'attente et décalage dû aux congés et à l'indemnité</li><li>CSP, dégressivité, durée selon l'âge</li></ul><p class="src">Source : Règlement d'assurance chômage</p></section>
+          <section><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#1d4e89" stroke-width="1.6"/><path d="M10 6v4l3 2" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linecap="round"/></svg>Retraite</h3><ul><li>Âge légal, trimestres, carrière longue, enfants</li><li>Régime général et Agirc-Arrco</li><li>Import de votre relevé de carrière pour plus de précision</li></ul><p class="src">Source : Code de la sécurité sociale, Agirc-Arrco</p></section>
+          <section><h3><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 L8 9 L11 12 L17 5" fill="none" stroke="#1d4e89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Votre budget</h3><ul><li>Revenus mois par mois, jusqu'à la retraite</li><li>Épargne : jusqu'à quand elle tient, au-delà de la retraite</li><li>Comparaison de plusieurs dates de départ</li></ul><p class="src">Source : vos propres chiffres</p></section>
+        </div>
+      </section>
+      <div class="inst-bas">
+        <section class="inst-section" aria-labelledby="titreExemple">
+          <h2 id="titreExemple">Le résultat ressemble à ceci</h2>
+          <div class="inst-exemple" role="note" aria-label="Exemple de résultat, profil fictif">
+            <p class="etiquette">Exemple · profil fictif, 60 ans, licenciement</p>
+            <p class="verdict">L'épargne tient jusqu'à la retraite, <span class="orange">pas au-delà.</span></p>
+            <p class="chiffres">Indemnité 21&nbsp;956&nbsp;€ · chômage 1&nbsp;728&nbsp;€ par mois pendant 27&nbsp;mois · retraite 1&nbsp;664&nbsp;€ par mois.</p>
+          </div>
+          <div class="inst-fin"><button type="button" class="inst-cta" data-objectif="parcours">Commencer mon étude<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9 1l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        </section>
+        <section class="inst-section inst-actu" aria-labelledby="titreActu">
+          <h2 id="titreActu">Actualité juridique</h2>
+          <a class="entree" href="nouvelles-regles.html#indemnites-2027" data-actu><span class="quand">Adopté par le Parlement · en attente de publication</span><span class="titre">Indemnités de rupture : exonérations réduites par le budget 2027</span></a>
+          <a class="entree" href="nouvelles-regles.html#chomage-rupture-conventionnelle" data-actu><span class="quand">En vigueur depuis le 1<sup>er</sup>&nbsp;septembre 2026</span><span class="titre">Chômage après une rupture conventionnelle : une durée plus courte</span></a>
+          <a class="tout" href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Toute l'actualité juridique ›</a>
+        </section>
+      </div>
     </div>
-    </div>
-    <figure class="apercu" aria-hidden="true"><img src="video/apercu-graphe.jpg" alt="" width="720" height="1280" loading="lazy"></figure>
   </section>
 </div>
 
@@ -786,6 +879,7 @@
       </div>
     </details></span>
   </div>
+  <p class="independant">Maîtriser son départ est un site indépendant, non officiel. Les résultats sont des estimations fondées sur les règles en vigueur&nbsp;; ils ne remplacent pas l'avis de France Travail, de votre caisse de retraite ou d'un professionnel.</p>
 </footer>
 
 <div class="demo-fenetre" id="demo" role="dialog" aria-modal="true" aria-label="Démonstration en vidéo" hidden>
@@ -857,6 +951,7 @@
 
   // ---------- Initialisation ----------
   $("dateParam").textContent = dateLongue(Moteur.DATE_PARAMETRES);
+  $("dateBandeau").textContent = dateLongue(Moteur.DATE_PARAMETRES);
   // Liste des conventions, filtrée par la barre de recherche (une seule correspondance : elle est choisie).
   const AIDE_IDCC = $("aideIdcc").textContent;
   const optionConvention = (c) => new Option(`${c.nom} (n° ${c.idcc})`, c.idcc);
@@ -920,6 +1015,7 @@
     }
     document.body.classList.remove("accueil-seul");
     document.body.classList.add("outil");
+    document.querySelectorAll(".inst-menu").forEach((m) => { m.open = false; });
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
@@ -1527,6 +1623,13 @@
       const age = mA != null && mA >= 0 ? `À ${ageTexte({ age: Math.floor(mA / 12), ageMois: mA % 12 })}, ` : "";
       sous = avant ? `${age}${avant} mois avant votre retraite.` : d && d.depart ? `${age}après votre départ en retraite.` : age ? `${age.slice(0, -2)}.` : "";
       if (sous) sous = sous[0].toUpperCase() + sous.slice(1);
+    } else if (d && d.pension && objectif === "parcours") {
+      // Sans épargne ni dépenses, ce n'est pas encore le verdict : on le dit (signalé par le propriétaire le 20/12/2026,
+      // le titre « N mois sans revenu » se lisait comme la réponse finale).
+      const apres = r.chomage && r.chomage.statut === "indemnise" ? "la fin du chômage" : "la fin du contrat";
+      titre = sans ? `Avant votre épargne&nbsp;: ${duree(sans)} sans revenu entre ${apres} et la retraite.` : "Avant votre épargne&nbsp;: pas de période sans revenu avant la retraite.";
+      sous = "Indiquez votre épargne et vos dépenses (étape 3) pour savoir si vous pouvez tenir."
+        + (differe ? ` S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : "");
     } else if (d && d.pension) {
       titre = sans ? `${duree(sans)} sans revenu avant la retraite.` : "Pas de période sans revenu avant la retraite.";
       sous = differe ? `S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : objectif === "parcours" ? "Indiquez votre épargne : vous saurez si elle tient." : "";
@@ -1850,6 +1953,7 @@
       : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
       : !f.depart ? "Retraite à estimer"
       : k ? `Épargne : <b>elle tient</b>`
+      : objectif === "parcours" ? "Budget : <b>étape 3 à remplir</b>"
       : `<b>${duree(Moteur.joursParType(phases(derniereFrise)).sans || 0)}</b> sans revenu avant la retraite`;
   }
   $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
