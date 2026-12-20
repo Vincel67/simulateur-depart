@@ -525,5 +525,5 @@ Limites relevées (non corrigées) :
 
 ## 20/12/2026 – Lettre mensuelle de décembre préparée (tâche programmée)
 - Brouillon de la première lettre dans `docs/lettres/2026-12.md` (branche `lettre-2026-12`), tiré de nouvelles-regles.html : budget 2027 et indemnités, CSP, chômage après rupture conventionnelle, carrière longue. Liens `?ref=lettre-2026-12`.
-- Statut : préparée, en attente de validation du propriétaire (non envoyée).
+- Statut : préparée, validée par le propriétaire le 20/12/2026 ; envoi par le propriétaire depuis Brevo.
 - À vérifier pour la page Actualité juridique : la presse (NosParlementaires 15/12, La Clé Publique 19/12) annonce une application aux indemnités versées en 2026, seuil 48 060 €, et une saisine du Conseil constitutionnel ; non repris dans la lettre faute de texte officiel publié.
