@@ -590,7 +590,7 @@ Limites relevées (non corrigées) :
 - Publié sur main le 20/12/2026 vers 13 h 50 avec l'accord du propriétaire. À refaire : vidéo de démonstration et captures Facebook (ancien ordre des étapes).
 - Méthode convenue (20/12) : Claude vérifie toujours par captures, mais ne les envoie que lorsqu'un choix visuel est à trancher.
 
-### 20/12/2026 – Lot 4 « doublons » (branche `lot4-doublons`)
+### 20/12/2026 – Lot 4 « doublons » (branche `lot4-doublons`, publiée le 20/12 vers 14 h 05 avec l'accord du propriétaire)
 - Décision du propriétaire (13 h 53) : faire le lot 4 avant tout test utilisateur, de façon très critique ; version prudente (rien de replié en plus).
 - Supprimé : la phrase de synthèse de « Vos chiffres en détail » (redisait le tableau de bord ; dates disponibles dans Chômage, Retraite et le résultat du départ) ; le tableau du chômage quand il n'a qu'une période (remplacé par « Soit environ X € au total ») ; la ligne « Versé à la fin du contrat » quand elle ne contient que l'indemnité ; les lignes « Épargne épuisée » du détail (déjà dans le titre et le graphe) ; la consigne « Choisissez une méthode » une fois la méthode choisie ; « Touchez un âge » quand il n'y a qu'un âge.
 - Corrigé : renvois périmés aux anciennes étapes (« étape 4 », « étape 5 », « Étape 5 » dans le HTML).
