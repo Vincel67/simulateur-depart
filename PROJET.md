@@ -522,3 +522,8 @@ Limites relevées (non corrigées) :
 - Éditeur inchangé (anonyme). Décision ouverte du propriétaire : identité du responsable du traitement (RGPD) vs anonymat (clause Merck) ; risque accru si le site devient payant.
 - Engagements à tenir dans Brevo : supprimer chaque mois les contacts non confirmés ; purger les inactifs à 3 ans ; désactiver le suivi des ouvertures (recommandation CNIL pixels du 14/04/2026, délibération 2026-042) ou recueillir un consentement séparé.
 - À faire hors dépôt : fiche de registre du traitement (une page, conservée par le propriétaire).
+
+## 20/12/2026 (9 h 55) – Newsletter : une lettre par mois, systématique (décision du propriétaire)
+- Remplace « au plus une par mois, seulement quand une règle change » : une lettre chaque mois. Textes du site alignés (Actualité juridique, FAQ, mentions légales).
+- Seuil de 50 abonnés abandonné : première lettre (n° 1, décembre 2026) envoyée tout de suite, en test. Brouillon archivé : docs/lettres/2026-12.md.
+- Tâche programmée trig_01NenB4TxfxqNfw6aboqXK1w « Newsletter mensuelle – brouillon à valider » : le 5 de chaque mois à 8 h 47 (Paris), prochaine le 05/01/2027. Elle rédige la lettre à partir de la page Actualité juridique, l'archive par pull request, la propose à Vincent avec « Tu es OK pour l'envoyer ? ». Envoi par Vincent dans Brevo (pas d'accès de Claude à Brevo).

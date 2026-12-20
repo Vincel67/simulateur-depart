@@ -34,7 +34,7 @@ La date de dernière vérification des paramètres est indiquée en bas de page.
 ### Le simulateur suit-il les changements de règles ?
 Oui. Il applique la loi en vigueur, vérifiée toutes les deux semaines, et intègre un changement dès sa publication au Journal
 officiel, à sa date d'effet. Les changements récents ou annoncés, avec leur état exact, sont expliqués sur la page
-[Actualité juridique](nouvelles-regles.html). Vous pouvez aussi recevoir la newsletter, au plus une
+[Actualité juridique](nouvelles-regles.html). Vous pouvez aussi recevoir la newsletter, une
 fois par mois, en vous inscrivant en bas de cette page.
 
 ### Combien de conventions collectives sont prises en compte ?
