@@ -294,6 +294,7 @@
   footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 40px; }
   footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; white-space: nowrap; }
   footer .liens-pied a:hover { text-decoration: underline; }
+  @media (max-width: 420px) { footer .liens-pied { gap: 8px 18px; padding-left: 12px; padding-right: 12px; } footer .liens-pied a, body.accueil-seul footer .liens-pied a { font-size: 14.5px; } }
   body.accueil-seul footer .liens-pied a { color: var(--ciel); }
   footer .ligne { text-align: center; }
   footer .une-ligne { white-space: nowrap; }
@@ -418,19 +419,19 @@
     body.accueil-seul .accroche { margin-top: 3vh; font-size: 23px; max-width: 600px; }
     body.accueil-seul .actions { margin-top: 3.5vh; }
     body.accueil-seul .ou { margin-top: 2.5vh; }
-    body.accueil-seul .demo-vignette .demo-image { height: 22vh; }
   }
-  /* Vidéo de démonstration (13/12/2026) : jamais lancée seule ; bouton sur téléphone, vignette sur tablette et
-     ordinateur ; lecture dans une fenêtre par-dessus la page, fermée par la croix, Échap, un toucher à côté ou la fin. */
-  .demo-pilule { margin-top: 2px; min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--ciel); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-  .demo-pilule span { font-size: 12px; margin-right: 4px; }
-  .demo-vignette { display: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--ciel); }
-  .demo-image { position: relative; display: block; height: 100%; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; border: 1px solid #2c4a78; box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: transform .15s, border-color .15s; }
-  .demo-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .demo-vignette:hover .demo-image { transform: scale(1.02); border-color: var(--ciel); }
-  .demo-lecture { position: absolute; left: 50%; bottom: 4%; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
-  .demo-lecture::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent var(--nuit); }
-  .demo-legende { display: block; margin-top: 12px; font-size: 15px; font-weight: 600; }
+  /* Vidéo de démonstration : jamais lancée seule ; lecture dans une fenêtre par-dessus la page, fermée par la croix,
+     Échap, un toucher à côté ou la fin. Accès (20/12/2026, option B) : une carte compacte sous les trois boutons, sur
+     tous les écrans ; sur ordinateur, le graphe « Sans revenu » en simple illustration à droite, sans bouton lecture. */
+  .carte-demo { display: flex; align-items: center; gap: 14px; margin-top: clamp(22px, 3vh, 32px); padding: 10px 18px 10px 10px; border: 1px solid #2c4a78; border-radius: 16px; background: rgba(255,255,255,.04); color: #fff; text-align: left; cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
+  .carte-demo:hover, .carte-demo:focus-visible { border-color: var(--ciel); background: rgba(143,193,255,.08); }
+  .carte-demo .mini { position: relative; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: #0b2140; }
+  .carte-demo .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: .75; }
+  .carte-demo .mini::before { content: ""; position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.95); }
+  .carte-demo .mini::after { content: ""; position: absolute; left: 25px; top: 21px; border-style: solid; border-width: 7px 0 7px 10px; border-color: transparent transparent transparent var(--nuit); }
+  .carte-demo .titre { display: block; font-size: 15.5px; font-weight: 600; }
+  .carte-demo .sous { display: block; margin-top: 1px; font-size: 13.5px; color: #a9b8cc; }
+  .apercu { display: none; }
   .demo-fenetre { position: fixed; inset: 0; z-index: 100; background: rgba(4, 12, 26, .94); display: flex; align-items: center; justify-content: center; }
   .demo-fenetre[hidden] { display: none; }
   .demo-fenetre video { max-height: 88vh; max-height: 88svh; max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
@@ -438,9 +439,6 @@
   .demo-fermer:hover { background: rgba(255,255,255,.25); }
   /* Tablette en portrait : vignette sous les boutons, écarts resserrés pour tenir sur un écran. */
   @media (min-width: 700px) {
-    .demo-pilule { display: none; }
-    .demo-vignette { display: flex; flex-direction: column; align-items: center; margin: clamp(20px, 3vh, 36px) auto 0; }
-    .demo-vignette .demo-image { height: clamp(200px, 24vh, 300px); }
   }
   /* Ordinateur et tablette en paysage : deux colonnes, texte à gauche, vignette à droite. */
   @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
@@ -449,8 +447,8 @@
     .accueil .accroche { margin-left: 0; }
     .accueil .actions { align-items: flex-start; }
     .accueil .limitees { justify-content: flex-start; }
-    .demo-vignette { margin: 0; }
-    .demo-vignette .demo-image { height: min(60vh, 560px); }
+    .apercu { display: block; margin: 0; height: min(60vh, 560px); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; border: 1px solid #2c4a78; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+    .apercu img { display: block; width: 100%; height: 100%; object-fit: cover; }
   }
   body.accueil-seul footer .ligne { color: #8a9bb5; }
   body.accueil-seul footer summary { color: var(--ciel); }
@@ -472,19 +470,19 @@
     <p class="accroche">Licenciement, rupture conventionnelle ou démission&nbsp;: estimez votre indemnité, votre chômage et votre retraite, et voyez jusqu'à quand votre épargne tient.</p>
     <div class="actions" role="group" aria-label="Que souhaitez-vous savoir ?">
       <button type="button" class="cta" data-objectif="parcours">Faire l'étude complète</button>
-      <button type="button" class="demo-pilule" data-demo><span aria-hidden="true">▶</span> Voir la démo · 1 min</button>
       <p class="ou">Ou seulement&nbsp;:</p>
       <div class="limitees">
         <button type="button" data-objectif="indemnite">Mon indemnité de départ</button>
         <button type="button" data-objectif="chomage">Mon allocation chômage</button>
         <button type="button" data-objectif="retraite">Ma retraite</button>
       </div>
+      <button type="button" class="carte-demo" data-demo aria-label="Voir comment ça marche : démonstration en vidéo, 1 minute">
+        <span class="mini" aria-hidden="true"><img src="video/demo-affiche.jpg" alt="" width="56" height="100" loading="lazy"></span>
+        <span><span class="titre">Voir comment ça marche</span><span class="sous">Démonstration en vidéo · 1 min</span></span>
+      </button>
     </div>
     </div>
-    <button type="button" class="demo-vignette" data-demo aria-label="Voir la démonstration en vidéo, 1 minute">
-      <span class="demo-image"><img src="video/demo-affiche.jpg" alt="" width="540" height="960"><span class="demo-lecture" aria-hidden="true"></span></span>
-      <span class="demo-legende">Voir la démo · 1 min</span>
-    </button>
+    <figure class="apercu" aria-hidden="true"><img src="video/apercu-graphe.jpg" alt="" width="720" height="1280" loading="lazy"></figure>
   </section>
 </div>
 
@@ -732,7 +730,7 @@
 </div>
 
 <footer>
-  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
+  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="ce-qui-change.html" data-compter="lien-ce-qui-change">Ce qui change</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
   <div class="ligne">
     <span class="une-ligne">Confidentialité totale · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>

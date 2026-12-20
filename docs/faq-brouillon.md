@@ -31,6 +31,11 @@ montants avant toute décision.
 - Impôt et cotisations sur les indemnités : impots.gouv.fr, Urssaf.
 La date de dernière vérification des paramètres est indiquée en bas de page.
 
+### Le simulateur suit-il les changements de règles ?
+Oui. Il applique la loi en vigueur, vérifiée chaque mois, et intègre un changement dès sa publication au Journal
+officiel, à sa date d'effet. Les changements récents ou annoncés, avec leur état exact, sont expliqués sur la page
+[Ce qui change](ce-qui-change.html).
+
 ### Combien de conventions collectives sont prises en compte ?
 47, parmi les plus répandues. Toutes ont été passées en revue, et la plupart contrôlées à la main sur des cas types, à
 partir du texte de la convention. Si la vôtre n'y figure pas, le calcul applique le Code du travail : c'est un minimum, votre convention
@@ -103,8 +108,8 @@ après une rupture conventionnelle individuelle.
 
 ### Et le CSP ?
 En licenciement économique, le contrat de sécurisation professionnelle verse 75 % de l'ancien salaire journalier
-pendant 12 mois, sans délai. Il est prolongé jusqu'au 31 décembre 2026 ; sa reconduction pour 2027 n'est pas encore
-publiée.
+pendant 12 mois, sans délai. Il est en vigueur jusqu'au 31 décembre 2026 ; sa prolongation est en cours (voir
+[Ce qui change](ce-qui-change.html#csp)).
 
 ### Et si je démissionne ?
 Une démission n'ouvre en principe pas droit au chômage, sauf démission dite légitime, projet de reconversion validé,
