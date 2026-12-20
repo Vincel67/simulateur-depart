@@ -581,7 +581,23 @@
   body.pas-a-pas:not(.ecran-resultat) #sBudget, body.pas-a-pas:not(.ecran-resultat) #suiteBas { display: none !important; }
   body.pas-a-pas.ecran-resultat section.bloc.etape-saisie { display: none !important; }
   body.pas-a-pas #miniBudget { display: none !important; }
-  body.pas-a-pas .colonne-saisie { padding-bottom: 96px; }
+  /* Place sous le bouton fixe : .colonne-saisie est en display: contents sur téléphone, son padding ne compte pas ;
+     l'espace est donc porté par l'écran en cours (défaut signalé par le propriétaire le 20/12/2026, 18 h 26). */
+  body.pas-a-pas:not(.ecran-resultat) section.bloc.courante { padding-bottom: 140px !important; }
+  /* Itération « plus aéré » (maquettes de Grok) : titre de l'étape dans le bandeau marine, plus d'espace, champs plus hauts. */
+  body.pas-a-pas:not(.ecran-resultat) section.bloc.courante { padding-top: 0 !important; }
+  body.pas-a-pas section.bloc.courante > .etape { margin: 0 calc(50% - 50vw); padding: 14px max(20px, calc(50vw - 360px)) 0; background: var(--marine); color: var(--ciel); letter-spacing: .02em; text-transform: none; font-size: 14px; }
+  body.pas-a-pas section.bloc.courante > h2 { margin: 0 calc(50% - 50vw) 0; padding: 4px max(20px, calc(50vw - 360px)) 26px; background: var(--marine); color: #fff; font-size: 34px; }
+  body.pas-a-pas section.bloc.courante > .intro { margin-top: 22px; font-size: 16px; line-height: 1.5; }
+  body.pas-a-pas section.bloc.courante .grille { gap: 30px 20px; }
+  body.pas-a-pas section.bloc.courante > .grille:first-of-type, body.pas-a-pas section.bloc.courante > .grille.deux:first-of-type { margin-top: 28px !important; }
+  body.pas-a-pas .bloc input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=radio]), body.pas-a-pas .bloc select { min-height: 56px; font-size: 17px; }
+  body.pas-a-pas .bloc label { gap: 9px; font-size: 16px; }
+  body.pas-a-pas .imports { gap: 12px; margin-top: 24px; }
+  body.pas-a-pas .import { min-height: 72px; padding: 14px 16px; border-radius: 14px; }
+  body.pas-a-pas .import .ico { width: 40px; height: 40px; background: #eaf1fb; }
+  body.pas-a-pas .lien-discret { margin-top: 14px; }
+  body.pas-a-pas .haut-collant.colle { border-bottom: 0; }
   body.pas-a-pas.ecran-resultat .colonne-saisie { padding-bottom: 24px; }
   body.pas-a-pas.ecran-resultat aside.colonne-budget { margin-top: 0; padding-top: 16px; }
   .barre-suite { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(246,248,251,0), #f6f8fb 26%); }
