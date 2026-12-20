@@ -611,6 +611,50 @@
   body.pas-a-pas.ecran-resultat section.bloc.repliable:not(.ouverte) > :not(.etape):not(h2):not(.replier) { display: none !important; }
   body.pas-a-pas.ecran-resultat .replier { display: inline-flex; align-items: center; min-height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--lien); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
   body.pas-a-pas.ecran-resultat #sRevenus { order: 3; }
+  /* En-tête compact du pas à pas (20/12/2026, 18 h 39) : une ligne « ‹ + nom du site », la frise en traits fins, puis le bandeau de l'étape. */
+  .ligne-pas { display: none; }
+  body.pas-a-pas .nuit-haut > header.haut { display: none; }
+  body.pas-a-pas .ligne-pas { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; max-width: 760px; margin: 0 auto; padding: 4px 8px 0; }
+  body.pas-a-pas .ligne-pas .retour-etape { margin: 0; width: 44px; height: 44px; justify-content: center; padding: 0; }
+  body.pas-a-pas .marque-pas { grid-column: 2; justify-self: center; display: flex; align-items: center; gap: 7px; color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  body.pas-a-pas nav.reperes { padding: 6px 20px 4px; }
+  body.pas-a-pas nav.reperes a { font-size: 0; min-height: 10px; gap: 0; }
+  body.pas-a-pas nav.reperes a::before { height: 3px; }
+  body.pas-a-pas section.bloc.courante > .etape { padding-top: 12px; }
+  /* Accueil épuré (20/12/2026, 18 h 39) : plus d'air, moins de cadres, mêmes boutons et champs que le simulateur. */
+  .inst-bandeau div { justify-content: center; }
+  @media (min-width: 1000px) { .inst-bandeau div { justify-content: flex-start; } }
+  .inst-corps { padding: 30px 22px 10px; gap: 22px; }
+  .inst-hero { gap: 18px; }
+  .inst h1 { font-size: clamp(32px, 8.6vw, 58px); line-height: 1.07; }
+  .inst-accroche { font-size: 16.5px; line-height: 1.55; }
+  .inst-cta { min-height: 56px; border-radius: 12px; }
+  .inst-etapes { margin-top: 4px; }
+  .inst h2.surtitre { margin-top: 10px; }
+  .inst-domaines { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 14px; }
+  .inst-domaine { border: 0; border-radius: 0; padding: 0 0 0 52px; position: relative; gap: 4px; }
+  .inst-domaine h3 { font-size: 16.5px; }
+  .inst-domaine h3 svg { position: absolute; left: 0; top: -6px; width: 40px; height: 40px; box-sizing: border-box; padding: 10px; border-radius: 50%; background: #eaf1fb; overflow: visible; }
+  .inst-domaine p { font-size: 14.5px; line-height: 1.45; }
+  .inst-domaine p.src { font-size: 12.5px; }
+  .inst-garanties { gap: 10px; padding-top: 6px; }
+  .inst-section { margin-top: 26px; }
+  .inst-section > h2 { font-size: 23px; margin-bottom: 8px; }
+  .inst-regles section { border-top: 0; padding: 14px 0 8px; }
+  .inst-regles li { border-top: 0; padding: 4px 0 4px 16px; position: relative; font-size: 14.5px; }
+  .inst-regles li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: var(--lien); }
+  .inst-exemple { border-radius: 18px; padding: 22px 20px; }
+  .inst-actu a.entree { border-top: 0; padding: 10px 0; }
+  .inst-actu a.entree:last-of-type { border-bottom: 0; }
+  .inst-fin { margin: 20px 0 30px; }
+  @media (min-width: 1000px) {
+    .inst-corps { padding: 56px 40px 16px; gap: 40px; }
+    .inst-domaines { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+    .inst-domaine { padding: 52px 0 0; }
+    .inst-domaine h3 svg { top: 0; }
+    .inst-domaine h3 { font-size: 17px; }
+    .inst-garanties { border-top: 0; padding-top: 0; }
+  }
 </style>
 </head>
 <body class="accueil-seul">
@@ -624,7 +668,7 @@
 
   <!-- Accueil institutionnel (20/12/2026) : masqué en mode outil (body.outil). -->
   <section class="accueil inst" id="accueil">
-    <div class="inst-bandeau"><div><span>Règles vérifiées le <span id="dateBandeau">12 décembre 2026</span></span><span>Site indépendant</span></div></div>
+    <div class="inst-bandeau"><div><span>Règles vérifiées le <span id="dateBandeau">12 décembre 2026</span></span></div></div>
     <div class="inst-entete"><div class="inst-tete">
       <a href="./" class="inst-marque"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#1d4e89" stroke-width="1.6"/><path d="M5 12.5 L9 8.5 L11.5 11 L15 6.5" fill="none" stroke="#1d4e89" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Maîtriser son départ</a>
       <nav class="inst-nav" aria-label="Navigation principale"><button type="button" class="lien" data-objectif="parcours" style="padding:0;font-size:15px">Simulateur</button><a href="a-propos.html">Sources et méthode</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Actualité juridique</a><a href="faq.html" data-compter="lien-faq">FAQ</a></nav>
@@ -689,7 +733,7 @@
 <div class="page">
   <div id="parcours">
     <div class="haut-collant" id="hautCollant" hidden>
-      <button type="button" class="retour-etape" id="retourEtape" hidden>‹ Retour</button>
+      <div class="ligne-pas"><button type="button" class="retour-etape" id="retourEtape" aria-label="Étape précédente" hidden><svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2 L2 9 L9 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="./" class="marque marque-pas"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#8fc1ff" stroke-width="1.6"/><path d="M5 12.5 L9 8.5 L11.5 11 L15 6.5" fill="none" stroke="#8fc1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Maîtriser son départ</a><span class="cale"></span></div>
       <nav class="reperes" id="reperes" aria-label="Étapes">
         <a href="#sDepart" data-s="sDepart">Départ</a>
         <a href="#sContrat" data-s="sContrat">Carrière</a>
@@ -1137,10 +1181,10 @@
     else afficherAccueil();
   });
   // Nom du site, en mode outil : retour à l'accueil sans recharger la page (la saisie est conservée).
-  document.querySelector("header.haut .marque").addEventListener("click", (ev) => {
+  document.querySelectorAll("header.haut .marque, .marque-pas").forEach((m) => m.addEventListener("click", (ev) => {
     if (!document.body.classList.contains("outil")) return;
     ev.preventDefault(); revenirAccueil();
-  });
+  }));
   // Liens internes (#sContrat…) : défilement seul, sans entrée d'historique (le retour doit mener à l'accueil).
   // En pas à pas, un lien vers une étape y amène ; vers une section du résultat, il l'ouvre.
   document.addEventListener("click", (ev) => {
@@ -2317,7 +2361,7 @@
     $("barreSuite").hidden = !actif || res;
     $("continuer").textContent = etape === liste.length - 1 ? "Voir mon résultat" : "Continuer";
     $("retourEtape").hidden = !actif || etape === 0;
-    $("retourEtape").textContent = res ? "‹ Modifier mes informations" : "‹ Retour";
+    $("retourEtape").setAttribute("aria-label", res ? "Modifier mes informations" : "Étape précédente");
   }
   function allerEtape(i, mode = "pousser") {
     const avant = etape;
