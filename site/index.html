@@ -659,6 +659,13 @@
     .inst-domaine p { font-size: 14.5px; }
     .inst-garanties { border-top: 0; padding-top: 0; }
   }
+  /* Aperçu après l'étape 1 et « Votre départ » dans « Comprendre le calcul » (20/12/2026, 19 h 22). */
+  .apercu-depart { margin: 18px 0 4px; padding: 14px 16px; border-radius: 12px; background: #eaf1fb; color: var(--marine); font-size: 14.5px; line-height: 1.5; }
+  .apercu-depart p { margin: 0; }
+  .apercu-depart p + p { margin-top: 6px; }
+  .apercu-depart .doux { color: #44546a; font-size: 13.5px; }
+  body.pas-a-pas section.bloc.courante > .apercu-depart { margin-top: 22px; }
+  body:not(.ecran-resultat) #sResumeDepart { display: none !important; }
 </style>
 </head>
 <body class="accueil-seul">
@@ -846,6 +853,7 @@
     <section class="bloc" id="sContrat" hidden>
       <p class="etape">Étape 2</p>
       <h2>Votre carrière</h2>
+      <div class="apercu-depart" id="apercuDepart" hidden></div>
       <p class="intro">Le plus simple&nbsp;: vos documents. Ils restent sur votre appareil.</p>
       <div class="imports" id="imports">
         <label class="import" for="fichierBulletin"><span class="ico" aria-hidden="true">⇪</span><span><b>Bulletin de salaire</b><span>Date d'entrée, convention, salaire</span></span></label>
@@ -914,6 +922,11 @@
     </section>
 
     <p class="titre-comprendre" id="titreComprendre">Comprendre le calcul</p>
+    <section class="bloc" id="sResumeDepart" hidden>
+      <p class="etape">Résultat</p>
+      <h2>Votre départ</h2>
+      <div id="resultatDepartCopie"></div>
+    </section>
     <!-- Résultat : chômage -->
     <section class="bloc" id="sChomage" hidden>
       <p class="etape">Après le contrat</p>
@@ -1491,7 +1504,7 @@
   function calculer() {
     if (!objectif) return;
     montrer("sDepart", true);
-    majSaisie(); majTypeContrat();
+    majSaisie(); majTypeContrat(); majApercu();
     montrer("sContrat", departComplet() || contratComplet());
     majAnnuel();
     const ok = contratComplet();
@@ -1508,6 +1521,7 @@
     else if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
     else $("questions").innerHTML = reponses.length ? `<div class="petit" style="margin-top:14px">Vos réponses sur la convention :</div>${listeReponses()}` : "";
     for (const s of ["sChomage", "sRetraite", "sEpargne", "sRevenus"]) montrer(s, resultat);
+    $("sResumeDepart").hidden = !resultat;
     $("sBudget").hidden = false;
     if (resultat) {
       $("sBudget").classList.remove("vide");
@@ -1632,6 +1646,8 @@
     if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
     h += alertes(r.notes);
     $("resultatDepart").innerHTML = h;
+    // Copie pour « Comprendre le calcul » en pas à pas (l'étape 2 est masquée sur l'écran du résultat).
+    $("resultatDepartCopie").innerHTML = h.replace("<h3>Résultat</h3>", "");
   }
 
   function afficherChomage(r) {
@@ -2345,6 +2361,23 @@
       ? `<p>Merci&nbsp;! Si un proche prépare son départ, ce simulateur peut l'aider.</p>`
       : `<p>Merci. Dites-nous ce qui manque ou ce qui vous a surpris&nbsp;: <a data-ecrire style="color:inherit" href="mailto:${["contact", "maitrisersondepart.fr"].join("@")}">nous écrire</a>.</p>`;
   }));
+  // Aperçu honnête après l'étape 1 (moteur : apercuDepart, cas de référence dans tests/apercu.test.js).
+  function majApercu() {
+    const a = Moteur.apercuDepart({ naissance: $("naissance").value, notification: $("notification").value, motif: $("motif").value });
+    const montrerA = !!a && departComplet() && !contratComplet() && $("typeContrat").value !== "cdd";
+    $("apercuDepart").hidden = !montrerA;
+    if (!montrerA) return;
+    const mois = (m) => String(m).replace(".", ",") + " mois";
+    const lignes = [];
+    if (a.retraite && avecRetraite()) lignes.push(`<p><b>Âge légal de départ en retraite&nbsp;:</b> ${ageTexte({ age: a.retraite.age, ageMois: a.retraite.ageMois })}, en ${moisAn(a.retraite.date)}. Plus tôt possible si vous avez commencé jeune.</p>`);
+    if (objectif && SECTIONS[objectif].includes("sChomage")) lignes.push(a.chomageJoursMax == null
+      ? `<p><b>Chômage&nbsp;:</b> en principe aucun après une démission, sauf démission reconnue légitime.</p>`
+      : `<p><b>Chômage&nbsp;:</b> ${mois(a.chomageMoisMax)} au plus ${$("motif").value === "rupture-conventionnelle" ? "après une rupture conventionnelle" : "à votre âge"}, selon le temps travaillé.</p>`);
+    if (!lignes.length) { $("apercuDepart").hidden = true; return; }
+    lignes.push(`<p class="doux">Les montants s'affichent avec votre carrière.</p>`);
+    $("apercuDepart").innerHTML = lignes.join("");
+  }
+
   // ---------- Pas à pas (téléphone et tablette en portrait, refonte du 20/12/2026) ----------
   // Une étape de saisie par écran, un bouton « Continuer », puis l'écran du résultat. Chaque écran est une entrée
   // d'historique : le bouton retour du navigateur revient à l'étape précédente. Sur ordinateur, rien ne change.
@@ -2421,7 +2454,7 @@
     if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.textContent = ouvrir ? "Masquer le détail" : "Afficher le détail ›"; }
     if (ouvrir) compter(`ouvre-${sec.id}`);
   }
-  for (const id of ["sChomage", "sRetraite", "sRevenus"]) {
+  for (const id of ["sResumeDepart", "sChomage", "sRetraite", "sRevenus"]) {
     const sec = $(id), h = sec.querySelector("h2");
     h.insertAdjacentHTML("afterend", `<button type="button" class="replier" aria-expanded="false">Afficher le détail ›</button>`);
     sec.querySelector(".replier").addEventListener("click", () => ouvrirSection(sec, !sec.classList.contains("ouverte")));

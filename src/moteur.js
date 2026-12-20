@@ -21,6 +21,7 @@ export { MOTIFS_CDD, TYPES_CDD };
 
 export { DATE_PARAMETRES };
 export { lireReleve } from "./releve.js";
+export { apercuDepart } from "./apercu.js";
 import { lireReleve as lire, revenusParAnnee, trimestresCotisesEstimes } from "./releve.js";
 import { RETRAITE as PARAM_RETRAITE } from "./parametres.js";
 
