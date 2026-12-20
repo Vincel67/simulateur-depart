@@ -461,3 +461,9 @@ Limites relevées (non corrigées) :
 - Liens : depuis la FAQ (« Combien de conventions… ? », données structurées régénérées) ; rien sur l'accueil (décision du 19/12).
 - Vérifié : 298 tests ; captures iPhone 390 px (Syntec, chimie, index) et 1440 px ; préremplissage et filtre testés ; aucune erreur console. Mobile : tableau défilant avec mention « Faites glisser… » au-delà de 2 catégories.
 - Après publication : soumettre le sitemap à nouveau dans Search Console, demander l'indexation de l'index et de 3-4 pages fortes (Syntec, métallurgie, HCR, banque). Suivre dans Search Console les requêtes par page ; ajuster titres et contenus après 4 à 8 semaines.
+
+## Page Facebook « Maîtriser son départ » (20/12/2026, nuit)
+- Page reprise et mise à jour par le propriétaire : photo de profil (logo), couverture (contenu remonté pour laisser la place à la photo de profil sur mobile), bio de 95 caractères, lien du site avec `?ref=facebook` (à suivre dans GoatCounter). Pas de description longue dans les pages Facebook actuelles : texte de présentation mis dans la publication épinglée.
+- Vidéo de démo publiée en Reel et en vidéo épinglée ; version Facebook avec 1,2 s de miniature (graphe « Sans revenu » + « Pouvez-vous vous permettre de partir ? ») en tête, faute de choix de miniature dans l'appli. Fichiers de travail hors dépôt.
+- Anonymat : aucune adresse postale, pas d'horaires, pas de partage depuis le profil personnel, réponses en tant que page.
+- Suite prévue : point 2 du plan de promotion (réponses utiles dans les forums et groupes, liens vers les pages par convention).
