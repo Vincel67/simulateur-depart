@@ -687,7 +687,7 @@
 
     <!-- 3. Budget -->
     <section class="bloc" id="sEpargne" hidden>
-      <p class="etape">Étape 5</p>
+      <p class="etape">Étape 3</p>
       <h2>Votre budget</h2>
       <p class="intro">Pour savoir jusqu'à quand elle tient.</p>
       <div class="grille deux" style="margin-top:22px">
@@ -716,7 +716,7 @@
     <section class="bloc" id="sRetraite" hidden>
       <p class="etape">Plus tard</p>
       <h2>Votre retraite</h2>
-      <p class="intro">Choisissez une méthode, une seule suffit.</p>
+      <p class="intro" id="introRetraite">Choisissez une méthode, une seule suffit.</p>
       <div class="tuiles" id="modesRetraite" style="margin-top:16px">
         <button type="button" class="tuile" data-mode="pdf"><span class="ico">⇪</span><span><b>Importer mon relevé de carrière (PDF)</b><span>Le plus précis. Rien à saisir. Le fichier reste sur votre appareil.</span></span></button>
         <button type="button" class="tuile" data-mode="releve"><span class="ico">✎</span><span><b>Saisir les chiffres de mon relevé</b><span>Trimestres et points Agirc-Arrco.</span></span></button>
@@ -1027,12 +1027,14 @@
     // Une fois la méthode choisie, les autres disparaissent : on ne croit pas devoir remplir les trois.
     document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.classList.toggle("actif", t.dataset.mode === m); t.hidden = !!m && t.dataset.mode !== m; });
     $("changerMode").hidden = !m;
+    $("introRetraite").hidden = !!m; // méthode choisie : la consigne n'a plus lieu d'être (lot 4)
     adapterRetraite();
     if (recalculer) calculer();
   }
   document.querySelectorAll("#modesRetraite .tuile").forEach((t) => t.addEventListener("click", () => choisirModeRetraite(t.dataset.mode)));
   $("changerMode").addEventListener("click", () => {
     document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.hidden = false; });
+    $("introRetraite").hidden = false;
     $("changerMode").hidden = true;
   });
   function adapterRetraite() {
@@ -1385,6 +1387,12 @@
     h += c.periodes.some((p) => p.cumul)
       ? `<p class="petit">Environ ${Math.round(c.duree / 30.42)} mois de droits, utilisés du ${dateLongue(c.debut)} au ${dateLongue(c.fin)} grâce au cumul avec le nouveau salaire.</p>`
       : `<p class="petit">Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}, soit environ ${Math.round(c.duree / 30.42)} mois.</p>`;
+    const simple = c.periodes.length === 1 && !c.periodes[0].cumul && !c.reliquatJours;
+    if (simple) {
+      const total1 = imp ? m(p0.mensuelNet) * c.totalNet / p0.mensuelNet : c.totalNet;
+      $("resultatChomage").innerHTML = h + `<p class="petit">Soit environ ${e0(total1)} au total${imp ? ", après impôt" : ""}.</p>` + alertes(c.notes);
+      return;
+    }
     h += `<table><tr><td class="petit">Période</td><td class="petit">Par mois, ${imp ? "après" : "avant"} impôt</td></tr>`;
     // Libellés en clair (13/12/2026, réduction du jargon) ; les sigles restent en définition au survol.
     const defChomage = (n) => n === "ARE" ? `<span class="def" tabindex="0" data-def="Allocation d'aide au retour à l'emploi (ARE), versée par France Travail.">Allocation chômage</span>`
@@ -1420,7 +1428,8 @@
     let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3>`;
     // Estimation rapide : lien direct vers l'import du relevé, plus précis (14/12/2026).
     if (t.fiabilite === "faible" && modeRetraite === "rapide") h += `<p class="petit" style="margin:-4px 0 8px"><button type="button" class="lien" id="versReleve" style="padding:0;color:var(--vif)">Importer votre relevé de carrière, plus précis ›</button></p>`;
-    h += `<p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p><table><tr><td class="petit">Départ</td><td class="petit">Par mois, ${imp ? defImpot("après impôt") : "avant impôt"}</td></tr>`;
+    // Consigne utile seulement s'il y a un choix à faire (lot 4).
+    h += `${lignes.length > 1 ? `<p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p>` : ""}<table><tr><td class="petit">Départ</td><td class="petit">Par mois, ${imp ? defImpot("après impôt") : "avant impôt"}</td></tr>`;
     for (const x of lignes) {
       const titre = x.libelle === `${x.age} ans` ? ageTexte(x) : `${x.libelle} · ${ageTexte(x)}`;
       const sel = departRetenu(t), choisi = sel && x.depart === sel.depart;
@@ -1535,7 +1544,7 @@
     k += c && c.statut === "indemnise" ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
     k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
     // Études limitées : le tableau de bord ne montre que ce qui a été demandé.
-    $("phrase").hidden = objectif !== "parcours";
+    $("phrase").hidden = true; // lot 4 (20/12/2026) : elle redisait le tableau de bord ; les dates sont dans Chômage et Retraite
     if (objectif === "indemnite") {
       const p = r.preavis;
       $("titreBudget").innerHTML = montantIndemnite ? `Environ ${e0(montantIndemnite)} net d'indemnité.` : "Pas d'indemnité de départ.";
@@ -1839,12 +1848,20 @@
         : `Épargne : <b>tient, même après la retraite</b>`)
       : k && k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>`
       : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
-      : !f.depart ? "Retraite à estimer : étape 4"
+      : !f.depart ? "Retraite à estimer"
       : k ? `Épargne : <b>elle tient</b>`
       : `<b>${duree(Moteur.joursParType(phases(derniereFrise)).sans || 0)}</b> sans revenu avant la retraite`;
   }
   $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
   new IntersectionObserver(([e]) => { budgetVisible = e.isIntersecting; majBarre(!!derniereFrise); }, { threshold: 0.02 }).observe($("sBudget"));
+  // Sections de résultat réellement vues (lot 4, 20/12/2026) : une fois par visite et par section, résultat affiché,
+  // pour savoir si le détail est consulté avant de le replier ou non. Aucune donnée personnelle.
+  const vues = new Set();
+  const obsVues = new IntersectionObserver((es) => es.forEach((e) => {
+    const nom = { sChomage: "chomage", sRetraite: "retraite", sRevenus: "detail" }[e.target.id];
+    if (e.isIntersecting && derniereFrise && objectif === "parcours" && !vues.has(nom)) { vues.add(nom); compter(`vue-${nom}`); }
+  }), { threshold: 0.3 });
+  for (const id of ["sChomage", "sRetraite", "sRevenus"]) obsVues.observe($(id));
   // Graphe des revenus mois par mois, empilés par nature.
   function graphCapital(s) {
     const f = s.frise, svg = $("graphCapital"); svg.toggleAttribute("hidden", !f.capital); if (!f.capital) return;
@@ -1895,21 +1912,22 @@
       const somme = (cle) => f.mois.reduce((t, l) => t + (l[cle] || 0), 0);
       const indem = somme("indemnite"), solde = somme("solde");
       const parts = [indem > 0 ? `indemnité ${e0(indem)}` : "", solde > 0 ? `${s.simulation.compensatrice && s.simulation.congesPayes ? "préavis et congés" : s.simulation.compensatrice ? "préavis" : "congés"} ${e0(solde)}` : ""].filter(Boolean);
-      const finContrat = parts.length ? `<tr><td>Versé à la fin du contrat, avant impôt<br><span class="petit">${parts.join(" · ")}</span></td><td>${e0(indem + solde)}</td></tr>` : "";
+      // Sans préavis ni congés payés à la fin, cette ligne répète l'indemnité du tableau de bord : on l'omet (lot 4).
+      const finContrat = solde > 0 ? `<tr><td>Versé à la fin du contrat, avant impôt<br><span class="petit">${parts.join(" · ")}</span></td><td>${e0(indem + solde)}</td></tr>` : "";
       // Épargne épuisée : on affiche la date et le manque à financer, jamais un solde négatif (13/12/2026).
       if (kc.epuisement) {
         const manque = kc.auDepart != null ? kc.auDepart : kc.final;
-        hc = `<table style="margin-top:8px">${finContrat}<tr class="retenu"><td>Épargne épuisée</td><td><b class="rouge">${moisAn(kc.epuisement)}</b></td></tr>`
+        hc = `<table style="margin-top:8px">${finContrat}`
           + (manque < 0 ? `<tr><td>Manque à financer ${kc.auDepart != null ? "d'ici la retraite" : "sur la période"}</td><td class="rouge">${e0(-manque)}</td></tr>` : "")
           + (kc.auDepart != null && kc.final < kc.auDepart ? `<tr><td>Manque après le départ en retraite, sur ${num("horizon") ?? 5} ans</td><td class="rouge">${e0(kc.auDepart < 0 ? kc.auDepart - kc.final : -kc.final)}</td></tr>` : "")
           + `</table>`;
       } else {
         hc = `<table style="margin-top:8px">${finContrat}<tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td>${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td>${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td>${e0(kc.final)}</td></tr>`
-          + (V && V.epuisementProjete ? `<tr><td>Épargne épuisée, au rythme de la retraite</td><td><b class="${V.niveau === "orange" ? "orange" : ""}">vers ${moisAn(V.epuisementProjete)}</b></td></tr>` : `<tr><td>Épargne épuisée</td><td>pas sur la période affichée</td></tr>`) + `</table>`;
+          + (V && V.epuisementProjete ? `<tr><td>Épargne épuisée, au rythme de la retraite</td><td><b class="${V.niveau === "orange" ? "orange" : ""}">vers ${moisAn(V.epuisementProjete)}</b></td></tr>` : "") + `</table>`;
       }
     }
     $("chiffres").innerHTML = h + hc;
-    const invite = num("depenses") ? "Indiquez votre épargne (étape 5) ›" : "Ajoutez vos dépenses pour voir si votre épargne tient ›";
+    const invite = num("depenses") ? "Indiquez votre épargne ›" : "Ajoutez vos dépenses pour voir si votre épargne tient ›";
     $("resultatCapital").innerHTML = kc ? "" : `<button type="button" class="lien" style="color:var(--ciel);padding:0" onclick="document.getElementById('sEpargne').scrollIntoView({behavior:'smooth'})">${invite}</button>`;
   }
   function tableAnnees(f) {

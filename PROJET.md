@@ -589,3 +589,10 @@ Limites relevées (non corrigées) :
 - Note de Claude (20/12) : 12/20 avant le lot 1, 14/20 après le lot 3 (jugement, pas une mesure). Restent : confiance (éditeur anonyme, aucun avis), aucun test utilisateur réel.
 - Publié sur main le 20/12/2026 vers 13 h 50 avec l'accord du propriétaire. À refaire : vidéo de démonstration et captures Facebook (ancien ordre des étapes).
 - Méthode convenue (20/12) : Claude vérifie toujours par captures, mais ne les envoie que lorsqu'un choix visuel est à trancher.
+
+### 20/12/2026 – Lot 4 « doublons » (branche `lot4-doublons`)
+- Décision du propriétaire (13 h 53) : faire le lot 4 avant tout test utilisateur, de façon très critique ; version prudente (rien de replié en plus).
+- Supprimé : la phrase de synthèse de « Vos chiffres en détail » (redisait le tableau de bord ; dates disponibles dans Chômage, Retraite et le résultat du départ) ; le tableau du chômage quand il n'a qu'une période (remplacé par « Soit environ X € au total ») ; la ligne « Versé à la fin du contrat » quand elle ne contient que l'indemnité ; les lignes « Épargne épuisée » du détail (déjà dans le titre et le graphe) ; la consigne « Choisissez une méthode » une fois la méthode choisie ; « Touchez un âge » quand il n'y a qu'un âge.
+- Corrigé : renvois périmés aux anciennes étapes (« étape 4 », « étape 5 », « Étape 5 » dans le HTML).
+- Compteurs GoatCounter : `vue-chomage`, `vue-retraite`, `vue-detail` (une fois par visite, parcours complet, résultat affiché).
+- Page remplie sur téléphone (profil licenciement-60) : 7 899 px → 7 352 px environ (−7 %).
