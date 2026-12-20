@@ -1953,6 +1953,18 @@
     const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`exemple-${code}`) : n && setTimeout(() => compte(n - 1), 500);
     compte(20);
   })();
+  // Arrivée depuis une page de convention (?convention=<IDCC>, 20/12/2026) : convention présélectionnée, étude de
+  // l'indemnité ouverte ; le visiteur saisit ses propres chiffres. Arrivée comptée (convention-<IDCC>), rien d'autre.
+  (() => {
+    const idcc = new URLSearchParams(location.search).get("convention");
+    if (!idcc || !Moteur.CONVENTIONS.some((c) => String(c.idcc) === idcc)) return;
+    $("idccRecherche").value = ""; listerConventions(); $("idcc").value = idcc; reponses = [];
+    choisirObjectif("indemnite", false);
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => $("sContrat").scrollIntoView({ behavior: "smooth" }), 60);
+    const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`convention-${idcc}`) : n && setTimeout(() => compte(n - 1), 500);
+    compte(20);
+  })();
 </script>
 </body>
 </html>

@@ -309,6 +309,7 @@ function preavis(Classe, modeles, e) {
     conventionnel: det.agreementResult?.value,
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
+    references: r.references ?? [],
   };
 }
 
@@ -436,6 +437,9 @@ function indemniteDepart(Classe, modeles, e) {
     conventionnel: det.agreementResult?.value,
     retenu: det.chosenResult === "AGREEMENT" ? "conventionnel" : det.chosenResult === "SAME" ? "identique" : "legal",
     auto: d.auto,
+    // Formule et articles de référence donnés par la bibliothèque officielle (pages par convention, 20/12/2026).
+    formule: r.formula ?? null,
+    references: r.references ?? [],
   };
   return chimieCadres(plafondsOmis(res, e), e);
 }

@@ -34,7 +34,8 @@ La date de dernière vérification des paramètres est indiquée en bas de page.
 ### Combien de conventions collectives sont prises en compte ?
 47, parmi les plus répandues. Toutes ont été passées en revue, et la plupart contrôlées à la main sur des cas types, à
 partir du texte de la convention. Si la vôtre n'y figure pas, le calcul applique le Code du travail : c'est un minimum, votre convention
-peut prévoir davantage.
+peut prévoir davantage. Barème et exemples pour chacune : [indemnité de licenciement par convention
+collective](indemnite-licenciement-convention-collective.html).
 
 ### Mes données sont-elles envoyées quelque part ?
 Non. Tout est calculé dans votre navigateur. Vos saisies et vos fichiers (bulletin de salaire, relevé de carrière) ne
