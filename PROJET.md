@@ -522,3 +522,8 @@ Limites relevées (non corrigées) :
 - Éditeur inchangé (anonyme). Décision ouverte du propriétaire : identité du responsable du traitement (RGPD) vs anonymat (clause Merck) ; risque accru si le site devient payant.
 - Engagements à tenir dans Brevo : supprimer chaque mois les contacts non confirmés ; purger les inactifs à 3 ans ; désactiver le suivi des ouvertures (recommandation CNIL pixels du 14/04/2026, délibération 2026-042) ou recueillir un consentement séparé.
 - À faire hors dépôt : fiche de registre du traitement (une page, conservée par le propriétaire).
+
+## 20/12/2026 – Lettre mensuelle de décembre préparée (tâche programmée)
+- Brouillon de la première lettre dans `docs/lettres/2026-12.md` (branche `lettre-2026-12`), tiré de nouvelles-regles.html : budget 2027 et indemnités, CSP, chômage après rupture conventionnelle, carrière longue. Liens `?ref=lettre-2026-12`.
+- Statut : préparée, en attente de validation du propriétaire (non envoyée).
+- À vérifier pour la page Actualité juridique : la presse (NosParlementaires 15/12, La Clé Publique 19/12) annonce une application aux indemnités versées en 2026, seuil 48 060 €, et une saisine du Conseil constitutionnel ; non repris dans la lettre faute de texte officiel publié.
