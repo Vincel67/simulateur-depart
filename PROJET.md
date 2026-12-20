@@ -564,4 +564,6 @@ Limites relevées (non corrigées) :
 - Synthèse : pastille de couleur, titres « …et au-delà » / « …pas au-delà » / « de justesse ». Au-delà de 24 mois, la marge est donnée en années.
 - Détail : « Épargne épuisée, au rythme de la retraite : vers <mois an> » au lieu de « jamais ».
 - 6 tests (tests/verdict.test.js), 308 au total.
-- À décider : seuils ; porte « Sauvegarder » (fake door) proposée par le propriétaire.
+- Seuils 6 mois / 90 ans validés par le propriétaire le 20/12.
+- Fausse porte « Sauvegarder ma simulation » ajoutée dans la carte de résultats (parcours complet), au-dessus du rapport PDF : message honnête (rien n'est effacé), aucun prix annoncé, inscription sur la liste Brevo « à prévenir ». Clics comptés dans GoatCounter : `porte-sauver`, `email-sauver`.
+- Publié sur main le 20/12/2026.
