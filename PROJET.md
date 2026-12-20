@@ -651,3 +651,18 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Moteur : `indemniteApresImpot` (src/phases.js) : seule la part imposable de l'indemnité est taxée ; 1 test. FAQ (« Mon indemnité sera-t-elle imposée ? ») mise à jour dans faq.html et docs/faq-brouillon.md. 318 tests.
 - Vérifié (Playwright 390 × 844 et 1440 × 900) : bascule, saisie, retour, taux repris d'un bulletin fictif, « Modifier » ; aucune erreur.
 - À voir : le sélecteur reste visible quand il n'y a pas encore de montants.
+
+### 20/12/2026, 23 h 15 – Allègement de l'écran de résultat et congés en évidence (publié directement, accord du propriétaire)
+- Retour de Tony (testeur, capture du 20/12 à 20 h 47, version pas à pas) : écran de résultat trop chargé, « empilement » sous les graphes. Décision du propriétaire : garder les deux graphes (revenus, épargne : c'est la promesse) et retirer le bruit, pas la profondeur.
+- Fausses portes (négocier, sauvegarder, rapport PDF) et lien newsletter regroupés dans un seul bloc replié « Aller plus loin » sous le curseur de date (`#plusLoin`, compteur `ouvre-plus-loin`). Limite : les clics sur les fausses portes vont baisser (une étape de plus) ; comparer avant/après le 20/12 dans GoatCounter avec prudence.
+- « Ce résultat vous a-t-il été utile ? » en une ligne ; en pas à pas, déplacé tout en bas de l'écran du résultat, après « Comprendre le calcul » (`#avisBas`) ; inchangé dans la carte sur ordinateur.
+- Congés : champ sorti du bloc replié de l'étape 1, placé dans la saisie manuelle de l'étape 2 sous le salaire, vide par défaut (vide = 0, toujours signalé sous le résultat avec « Préciser › », qui ouvre désormais la saisie manuelle), aide « ligne CP, Congés N-1 ou Solde congés ». Toujours rempli par le bulletin quand il est lu. Bloc replié de l'étape 1 renommé « Préavis et somme négociée ».
+- Vérifié (Playwright 390 × 844 et 1440 × 900) : page du résultat 2 470 px sur téléphone (profil licenciement-60), bloc ouvert, « Préciser » amène au champ, aucune erreur. 318 tests.
+
+### Feuille de route discutée le 20/12/2026, 23 h (décisions du propriétaire)
+- Priorité : adoption, pas monétisation. Monétisation (apport d'affaires) après volume ; « dossier suivi » (idée de Tony : simulation gardée sur l'appareil, « 1 règle a changé, votre résultat passe de X à Y ») rangé dans la phase monétisation.
+- Conformité (pixel Brevo dans les mentions légales, responsable du traitement) : reportée, à reprendre.
+- Référencement : gardé ouvert (indexation des 3 dernières pages thématiques à confirmer dans Search Console).
+- Tests utilisateurs : en cours chez le propriétaire.
+- Inflation en option : n'existe pas dans le code (le propriétaire pensait l'avoir) ; à confirmer : faire ou abandonner.
+- Ensuite : paramètres 2027 (janvier), vidéo courte 20-30 s pour les réseaux (une idée par image, retour de Tony).

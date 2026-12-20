@@ -189,7 +189,16 @@
   .mini-titre { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--pale); }
   .pied-carte { margin-top: 18px; }
   /* Fausses portes : services envisagés, pour mesurer l'intérêt avant de les construire */
-  #offres { margin-top: 14px; }
+  #offres { margin-top: 12px; }
+  .plus-loin { margin-top: 18px; border-top: 1px solid var(--nuit-trait, #24406b); padding-top: 4px; }
+  .plus-loin > summary { list-style: none; cursor: pointer; display: grid; gap: 2px; padding: 10px 24px 6px 0; position: relative; font-size: 15px; font-weight: 600; color: #fff; }
+  .plus-loin > summary::-webkit-details-marker { display: none; }
+  .plus-loin > summary::after { content: "›"; position: absolute; right: 4px; top: 10px; font-size: 20px; color: var(--ciel); transition: transform .2s; }
+  .plus-loin[open] > summary::after { transform: rotate(90deg); }
+  .plus-loin > summary span { font-size: 12.5px; font-weight: 400; color: var(--brume-2); }
+  .avis-bas:empty { display: none; }
+  .avis-bas { order: 4; }
+  .avis-bas .avis { margin: 18px 0 0; color: var(--doux); }
   #offres .porte ~ .porte, #offres #porteNegocier + .porte { margin-top: 8px; }
   .porte { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 14px; border: 1px dashed #3d5680; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .porte span { font-size: 12.5px; font-weight: 400; color: var(--brume-2); }
@@ -430,7 +439,8 @@
   /* Question « utile ? » : compte anonyme (GoatCounter), aucune donnée personnelle, aucun texte libre. */
   .avis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; font-size: 14px; color: inherit; opacity: .9; }
   .avis button { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 6px 16px; min-height: 36px; cursor: pointer; }
-  .avis > span { flex-basis: 100%; }
+  .avis > span { flex-basis: auto; }
+  .avis button { padding: 4px 14px; min-height: 32px; }
   @media (min-width: 1000px) { .avis > span { flex-basis: auto; } .avis { margin-top: 10px; } }
   .avis p { margin: 0; }
   .lettre-res { margin-top: 12px; font-size: 14px; opacity: .9; }
@@ -805,7 +815,10 @@
           <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de départ testée, en mois à partir d'aujourd'hui">
           <div class="bornes bornes-dates"><span>aujourd'hui</span><span>dans 4 ans</span></div>
         </div>
-        <!-- Emplacement réservé aux futures offres (tests d'intention) -->
+        <!-- Allègement du 20/12/2026 (retour de testeur : écran de résultat trop chargé) : fausses portes et newsletter
+             regroupées dans un seul bloc replié, sous les graphes. -->
+        <details class="plus-loin" id="plusLoin" hidden>
+          <summary>Aller plus loin<span>Négocier, sauvegarder, rapport PDF, alertes par email</span></summary>
         <div id="offres" hidden>
           <div id="porteNegocier" hidden>
             <button type="button" class="porte" data-porte="negocier">Combien négocier&nbsp;?<span>La somme à obtenir pour que votre épargne tienne jusqu'à la retraite</span></button>
@@ -813,16 +826,17 @@
           <button type="button" class="porte" data-porte="sauver">Sauvegarder ma simulation<span>La retrouver plus tard sans tout ressaisir</span></button>
           <button type="button" class="porte" data-porte="rapport">Mon rapport complet (PDF)<span>Toutes vos simulations, à imprimer ou à partager</span></button>
         </div>
+        <div class="lettre-res" id="lettreRes" hidden>
+          <span>Ces montants dépendent de règles qui changent souvent.</span>
+          <button type="button" id="lettreBouton">Être prévenu par email quand une règle change ›</button>
+        </div>
+        </details>
         <div class="pied-carte">
         <button type="button" class="manque" id="manque" hidden></button>
         <div class="suite" id="suite" hidden></div>
         <div class="avis" id="avis" hidden>
           <span>Ce résultat vous a-t-il été utile&nbsp;?</span>
           <button type="button" data-avis="oui">Oui</button><button type="button" data-avis="non">Non</button>
-        </div>
-        <div class="lettre-res" id="lettreRes" hidden>
-          <span>Ces montants dépendent de règles qui changent souvent.</span>
-          <button type="button" id="lettreBouton">Être prévenu par email quand une règle change ›</button>
         </div>
         </div>
       </div>
@@ -856,15 +870,13 @@
           <span class="petit" id="aideNotif">Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.</span></label>
       </div>
       <details>
-        <summary id="titreOptionsDepart">Préavis, congés et somme négociée</summary>
+        <summary id="titreOptionsDepart">Préavis et somme négociée</summary>
         <div class="grille">
           <label>Préavis
             <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
           <label id="ligAnterieur" hidden>Mois travaillés chez d'autres employeurs dans les 2 dernières années (3 ans à partir de 55 ans)
             <input type="number" id="moisAnterieur" min="0" max="36" inputmode="numeric"><span class="petit">Ils comptent pour ouvrir vos droits au chômage.</span></label>
           <label id="ligDateDepart" hidden>Date de départ convenue <input type="date" id="dateDepart"><span class="petit">Vide : le jour de la notification.</span></label>
-          <label>Jours de congés et de CET restants au départ <input type="number" id="conges" min="0" step="any" inputmode="decimal" value="0">
-            <span class="petit">Ils retardent le début du chômage.</span></label>
           <label><span>Somme négociée en plus du minimum (€) <span class="petit">· facultatif</span></span><input type="number" id="supplement" min="0" step="any" inputmode="decimal" value="0">
             <span class="petit">Au-delà du minimum légal. Elle retarde le début du chômage.</span></label>
         </div>
@@ -908,6 +920,11 @@
           <button type="button" class="lien" id="modifierNet">Modifier</button></div>
         <label id="ligNet" hidden>Salaire net mensuel avant impôt (€) <input type="number" id="salNet" min="0" step="any" inputmode="decimal">
           <span class="petit">Le « net à payer avant impôt » de votre fiche de paie. Effacez pour revenir à l'estimation.</span></label>
+        <!-- Congés sortis du bloc replié de l'étape 1 (20/12/2026, audit) : à 0 par défaut, le délai avant le chômage
+             était sous-estimé. Vide = 0 jour, signalé sous le résultat. Rempli par le bulletin quand il est lu. -->
+        <label id="ligConges">Jours de congés restants au départ (congés payés et CET)
+          <input type="number" id="conges" min="0" step="any" inputmode="decimal" placeholder="Par exemple 12">
+          <span class="petit">Sur votre fiche de paie : ligne « CP », « Congés N-1 » ou « Solde congés ». Ils sont payés et retardent le début du chômage.</span></label>
         <details class="tp" id="blocTp">
           <summary>Temps partiel, actuel ou passé, dans cette entreprise</summary>
           <p class="petit">Indemnité au prorata du temps travaillé (Code du travail, L3123-5) ; allocation chômage ajustée. Le salaire mensuel à saisir est votre salaire réel actuel. Un congé parental à temps partiel ou un mi-temps thérapeutique se compte comme du temps plein.</p>
@@ -1023,6 +1040,7 @@
       <details><summary>Année par année</summary><div id="tableAnnees" class="tableau-defile"></div></details>
     </section>
     <div class="suite suite-bas" id="suiteBas" hidden></div>
+    <div class="avis-bas" id="avisBas"></div>
     </div>
     </div>
     <!-- Pas à pas sur téléphone (refonte du 20/12/2026) : un seul bouton par étape. -->
@@ -1146,7 +1164,7 @@
     $("blocCdd").hidden = !cdd;
     $("blocCddDepart").hidden = !cdd;
     $("dispense").closest("label").hidden = cdd;
-    $("titreOptionsDepart").textContent = cdd ? "Congés et somme négociée" : "Préavis, congés et somme négociée";
+    $("titreOptionsDepart").textContent = cdd ? "Somme négociée" : "Préavis et somme négociée";
     if (typeof adapterMotif === "function") adapterMotif();
   }
   for (const t of Moteur.TYPES_CDD) $("cddType").add(new Option(t.libelle, t.code));
@@ -1402,7 +1420,7 @@
   // Saisie manuelle repliée tant qu'aucun document n'est lu ni aucune valeur saisie.
   let saisieChoisie = false;
   function majSaisie() {
-    const ouverte = saisieChoisie || !!($("entree").value || $("salaire").value || $("idcc").value || $("ageDebut").value || $("etatBulletin").textContent.trim());
+    const ouverte = saisieChoisie || !!($("entree").value || $("salaire").value || $("idcc").value || $("ageDebut").value || $("conges").value || $("etatBulletin").textContent.trim());
     $("saisieManuelle").hidden = !ouverte;
     $("saisirMoiMeme").closest("p").hidden = ouverte;
     $("saisirMoiMeme").setAttribute("aria-expanded", String(ouverte));
@@ -1581,11 +1599,12 @@
       $("avis").hidden = false;
       if (window.LETTRE && window.LETTRE.action) $("lettreRes").hidden = false;
       $("offres").hidden = objectif !== "parcours";
+      $("plusLoin").hidden = $("offres").hidden && $("lettreRes").hidden;
       $("porteNegocier").hidden = objectif !== "parcours";
     } else budgetVide(!ok ? (departComplet() ? "Les montants apparaîtront avec votre carrière (étape 2)." : "Commencez par votre départ : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite.")
       : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
-    if (!resultat) { $("avis").hidden = true; $("lettreRes").hidden = true; }
+    if (!resultat) { $("avis").hidden = true; $("lettreRes").hidden = true; $("plusLoin").hidden = true; }
     majManques(r);
     majBarre(resultat);
     majReperes(resultat);
@@ -1789,7 +1808,7 @@
 
   // ---------- Résumé ----------
   $("preciserConges").addEventListener("click", () => {
-    const det = $("conges").closest("details"); if (det) det.open = true;
+    saisieChoisie = true; majSaisie();
     allerVers($("conges")); setTimeout(() => $("conges").focus({ preventScroll: true }), 400);
   });
   function afficherSynthese(r, s) {
@@ -2389,6 +2408,7 @@
     rep.remove();
     if (porte) { porte.setAttribute("aria-expanded", "false"); porte.focus({ preventScroll: true }); }
   });
+  $("plusLoin").addEventListener("toggle", () => { if ($("plusLoin").open) compter("ouvre-plus-loin"); });
   // Lettre sous les résultats : le formulaire s'ouvre au clic (aucune case email imposée à la lecture des résultats).
   if ($("lettreBouton")) $("lettreBouton").addEventListener("click", () => {
     compter("lettre-ouverte");
@@ -2438,6 +2458,9 @@
     const courant = objectif ? ecrans()[etape] : null, res = actif && courant === "resultat";
     document.body.classList.toggle("pas-a-pas", actif);
     document.body.classList.toggle("ecran-resultat", res);
+    // « utile ? » : en bas de l'écran du résultat (après « Comprendre le calcul ») en pas à pas, dans la carte ailleurs.
+    const avis = $("avis"), cible = res ? $("avisBas") : document.querySelector(".pied-carte");
+    if (avis.parentNode !== cible) cible.appendChild(avis);
     document.querySelectorAll("section.bloc").forEach((sec) => {
       sec.classList.toggle("etape-saisie", liste.includes(sec.id));
       sec.classList.toggle("courante", sec.id === courant);
