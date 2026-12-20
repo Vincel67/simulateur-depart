@@ -63,6 +63,27 @@ test('rouge : épargne épuisée sur la période affichée', () => {
   assert.equal(v.epuisement, f.frise.capital.epuisement);
 });
 
+test('rouge après la retraite : manque mensuel de la retraite, pas de somme « avant la retraite »', () => {
+  // Épuisée en août 2030, après le départ (sept. 2029) : le verdict donne le manque par mois (dépenses − retraite).
+  const { f, v } = cas(5000, 2300);
+  assert.equal(v.motif, 'apres-retraite');
+  assert.equal(v.manqueAvantRetraite, 0);
+  const der = f.frise.mois.at(-1);
+  assert.ok(der.debut >= f.depart.depart);
+  assert.equal(v.deficitRetraite, Math.round(2300 - der.regulier));
+  assert.ok(v.deficitRetraite > 500 && v.deficitRetraite < 800, `≈ 636 € attendus, ${v.deficitRetraite}`);
+});
+
+test('rouge avant la retraite : somme manquante = épargne au départ en retraite, en négatif', () => {
+  // Sans épargne et 3 000 € de dépenses, l'argent manque dès le chômage : à la main, le manque est l'opposé du
+  // capital au départ en retraite (somme des revenus − dépenses jusqu'au départ).
+  const { f, v } = cas(0, 3000);
+  assert.equal(v.niveau, 'rouge');
+  assert.equal(v.motif, 'avant-retraite');
+  assert.ok(f.frise.capital.auDepart < 0);
+  assert.equal(v.manqueAvantRetraite, -f.frise.capital.auDepart);
+});
+
 test('vert « baisse lente » : déficit faible, épuisement après 90 ans', () => {
   // Dépenses de retraite à peine au-dessus de la pension : l'épargne dure au-delà de 90 ans.
   const { f, v } = cas(150000, 1500, { depensesRetraite: 1700 });

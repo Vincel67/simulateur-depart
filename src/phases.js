@@ -91,14 +91,18 @@ export function verdictBudget(frise, o = {}) {
   const bas = (avant.length ? avant : mois).reduce((b, l) => (!b || l.capital < b.montant ? { montant: l.capital, mois: l.debut } : b), null);
   const margeMois = Math.floor(Math.max(0, bas.montant) / o.depenses);
   const base = { pointBas: bas, margeMois, deficitRetraite: 0, epuisement: null, epuisementProjete: null, agePrevu: null };
-  if (frise.capital.epuisement) {
-    return { ...base, niveau: "rouge", motif: o.depart && frise.capital.epuisement < o.depart ? "avant-retraite" : "apres-retraite", epuisement: frise.capital.epuisement, agePrevu: age(frise.capital.epuisement) };
-  }
   // Après le départ : flux mensuel du dernier mois de la frise (revenus réguliers − dépenses de retraite).
   const der = mois.at(-1);
   const enRetraite = o.depart && der.debut >= o.depart;
   const depRetraite = enRetraite && o.depensesRetraite ? o.depensesRetraite : o.depenses;
   const flux = enRetraite ? der.regulier - depRetraite : 0;
+  if (frise.capital.epuisement) {
+    // Rouge (20/12/2026) : ce qui manque, pour le dire dans le verdict. Avant la retraite : la somme à trouver pour
+    // tenir jusqu'au départ (épargne au départ négative) ; après : le manque mensuel de la retraite face aux dépenses.
+    const auDepart = frise.capital.auDepart;
+    const manqueAvantRetraite = o.depart && auDepart != null && auDepart < 0 ? -auDepart : 0;
+    return { ...base, niveau: "rouge", motif: o.depart && frise.capital.epuisement < o.depart ? "avant-retraite" : "apres-retraite", epuisement: frise.capital.epuisement, agePrevu: age(frise.capital.epuisement), manqueAvantRetraite, deficitRetraite: flux < 0 ? Math.round(-flux) : 0 };
+  }
   if (flux < 0) {
     const taux = Math.pow(1 + (o.rendement || 0), 1 / 12) - 1;
     let cap = der.capital, date = der.debut, projete = null;
