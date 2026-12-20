@@ -576,3 +576,12 @@ Limites relevées (non corrigées) :
 - À faire : essai du propriétaire sur iPhone (Safari : bouton retour, geste de balayage).
 - Essai iPhone du propriétaire (20/12, 13 h 25) : tout fonctionne.
 - Défaut signalé, à corriger dans la prochaine version : une fois une fausse porte ouverte (« Sauvegarder », « rapport », « Combien négocier ? »), on ne peut pas refermer le formulaire sans saisir d'adresse. Prévoir un bouton « Fermer » (et un nouveau clic sur la porte qui referme).
+
+### 20/12/2026 – Lot 3 « parcours en 3 étapes » (branche `parcours-3-etapes`, non publiée)
+- Décision du propriétaire (13 h 27) : lancer le lot 3.
+- Ordre : 1. Votre départ (type de contrat, CDD, naissance, motif, notification, âge au premier emploi, années sans travail, enfants ; préavis, congés et somme négociée repliés) ; 2. Votre salaire (bulletin, entrée, convention, salaire, temps partiel, puis questions de convention, résultat du départ et « Combien négocier ? ») ; 3. Votre budget (épargne, dépenses). Puis le tableau de bord (verdict), « Vos droits au chômage » (Résultat), « Votre retraite » (Pour plus de précision : relevé PDF ou détaillé), « Vos chiffres en détail ».
+- Retraite : l'étude complète part en estimation rapide (âge au premier emploi, saisi à l'étape 1) ; le relevé reste proposé en complément. Objectif « retraite » seul : inchangé (relevé PDF par défaut, étape 3).
+- Étape 2 dévoilée quand l'étape 1 est remplie ; barre d'étapes limitée aux étapes de saisie (« Étape x sur 3 »). Sur téléphone : étapes, puis verdict, puis chômage, retraite, détail.
+- Écarté : frise « sans montants » dès l'étape 1 (le moteur exige le salaire ; pas de modification du moteur pour ça).
+- Fausses portes : nouveau clic ou « Fermer » referme la réponse (défaut signalé par le propriétaire).
+- Vérifié (Playwright) : parcours complet, objectifs indemnité / chômage / retraite, arrivées `?exemple=` et `?convention=`, ordinateur ; aucune erreur. 308 tests.
