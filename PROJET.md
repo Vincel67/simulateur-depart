@@ -511,3 +511,8 @@ Limites relevées (non corrigées) :
 - Constat du propriétaire : après « J'accepte » + bouton, rien ne semblait se passer.
 - Correctifs (accueil et Actualité juridique) : message d'erreur en rouge, placé juste sous le bouton (avant : en petit gris sous les mentions légales, hors écran sur téléphone) ; bouton grisé « Envoi en cours… » pendant l'envoi ; confirmation « ✓ Inscription enregistrée. Dernière étape : cliquez sur le lien de l'email… » avec défilement jusqu'au message.
 - Corrigé au passage : paragraphe d'intro du bloc newsletter abîmé (« nbsp; » visible, phrase en double). Test ajouté : tests/html-propre.test.js.
+
+## 20/12/2026 (9 h 38) – Test mail-tester de l'email de confirmation Brevo
+- Note 9,2/10. Authentification SPF/DKIM/DMARC parfaite, serveur non listé, aucun lien brisé.
+- Pertes : SpamAssassin −0,3 ; « corps du message contient des erreurs » −0,5 (détails à relever dans le rapport).
+- Reste : marquer « non spam » chez OVH, test Gmail, retirer les contacts de test.
