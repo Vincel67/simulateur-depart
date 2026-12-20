@@ -90,8 +90,15 @@
   nav.reperes a.inactif { color: #4f6488; pointer-events: none; }
   #miniBudget { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 760px; margin: 0 auto; border: 0; border-top: 1px solid var(--nuit-bord); background: none; color: #fff; padding: 8px 20px 10px; font: inherit; font-size: 13px; line-height: 1.3; text-align: left; cursor: pointer; }
   #miniBudget[hidden] { display: none; }
-  #miniBudget .bande { flex: none; width: 42%; height: 12px; border-radius: 4px; gap: 1px; }
+  /* Bandeau de résultat (lot 2, 20/12/2026) : verdict sur une ligne, frise pleine largeur dessous. */
+  #miniBudget { flex-wrap: wrap; gap: 6px 10px; font-size: 14px; padding: 8px 20px 10px; }
+  #miniTexte { flex: 1 1 0; min-width: 0; }
+  #miniBudget .voir { flex: none; color: var(--ciel); font-size: 13px; font-weight: 600; }
+  #miniBudget .bande { flex: none; order: 3; width: 100%; height: 6px; border-radius: 3px; gap: 1px; }
   #miniBudget b { color: var(--ciel); font-weight: 600; }
+  #miniTexte .point { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  #miniTexte .point.vert { background: #4ade80; } #miniTexte .point.orange { background: #ffc46b; } #miniTexte .point.rouge { background: var(--erreur-nuit); }
+  #miniTexte .orange { color: #ffc46b; } #miniTexte .rouge { color: var(--erreur-nuit); }
 
   /* Tableau de bord : bande sombre sur téléphone, colonne fixe sur ordinateur */
   aside.colonne-budget { margin-inline: calc(50% - 50vw); padding: 8px max(16px, calc(50vw - 380px)) 40px; background: var(--nuit); color: #fff; }
@@ -411,6 +418,10 @@
   form.collecte input[type=email] { display: block; margin-top: 6px; background: #fff; color: var(--encre); border: 1px solid var(--trait); border-radius: 10px; padding: 0 12px; min-height: 48px; }
   form.collecte input[type=email]:focus { border-color: var(--marine); box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
   /* Accueil seul (aucune étude choisie) : un écran sombre homogène, pied de page compris, sans grand vide blanc. */
+  /* Mode outil (20/12/2026) : une fois l'objectif choisi, l'accueil disparaît ; on y revient par le bouton retour
+     du navigateur ou le nom du site, sans perdre la saisie. À l'accueil, le simulateur est caché. */
+  body.outil #accueil { display: none; }
+  body.accueil-seul #parcours { display: none; }
   body.accueil-seul { background: var(--nuit); }
   body.accueil-seul { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; }
   body.accueil-seul .nuit-haut { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -514,7 +525,7 @@
         <a href="#sRetraite" data-s="sRetraite">Retraite</a>
         <a href="#sEpargne" data-s="sEpargne">Épargne</a>
       </nav>
-      <button type="button" id="miniBudget" hidden aria-label="Revenir au budget"><span class="bande" id="miniBande" aria-hidden="true"></span><span id="miniTexte"></span></button>
+      <button type="button" id="miniBudget" hidden aria-label="Revenir au budget"><span id="miniTexte"></span><span class="voir" aria-hidden="true">Voir ›</span><span class="bande" id="miniBande" aria-hidden="true"></span></button>
     </div>
 
     <div class="mise-en-page">
@@ -880,22 +891,59 @@
   const SECTIONS = { indemnite: ["sBudget", "sContrat", "sDepart"], chomage: ["sBudget", "sContrat", "sDepart", "sChomage"],
     retraite: ["sBudget", "sContrat", "sDepart", "sRetraite"], parcours: ["sBudget", "sContrat", "sDepart", "sChomage", "sRetraite", "sEpargne", "sRevenus"] };
   let objectif = null;
-  function choisirObjectif(o, defiler = true) {
+  // Historique : l'accueil et l'outil sont deux états de la même adresse. Entrer dans l'outil ajoute une entrée,
+  // le bouton retour ramène à l'accueil (saisie conservée), « suivant » rouvre l'outil.
+  const ADRESSE = location.pathname;
+  function choisirObjectif(o, defiler = true, depuisHistorique = false) {
     if (o !== objectif) compter(`etude-${o}`);
     objectif = o;
+    if (!depuisHistorique && !document.body.classList.contains("outil")) {
+      history.replaceState({ vue: "accueil" }, "", ADRESSE);
+      history.pushState({ vue: "outil", objectif: o }, "", ADRESSE);
+    }
     document.body.classList.remove("accueil-seul");
+    document.body.classList.add("outil");
     $("hautCollant").hidden = false;
     $("surtitre").textContent = { parcours: "Votre budget jusqu'à la retraite", indemnite: "Votre indemnité de départ", chomage: "Votre allocation chômage", retraite: "Votre retraite" }[o];
     const libelles = { parcours: "Mon budget jusqu'à la retraite", indemnite: "Mon indemnité", chomage: "Mon chômage", retraite: "Ma retraite" };
     $("objectifChoisi").innerHTML = `Objectif : <b>${libelles[o]}</b> <button type="button" class="lien" id="changerObjectif">changer</button>`;
     $("objectifChoisi").hidden = true; // une seule entrée (« Faire le calcul ») : rien à rappeler
-    $("changerObjectif").onclick = () => $("accueil").scrollIntoView({ behavior: "smooth" });
+    $("changerObjectif").onclick = revenirAccueil;
     if (o === "retraite" && !modeRetraite) choisirModeRetraite("pdf", false);
     calculer();
     // Sur téléphone, le budget est en bas : sans résultat encore, on arrive sur la première étape.
-    const cible = window.innerWidth < 1000 && !(dernier && dernier.statut === "resultat") ? SECTIONS[o].find((id) => id !== "sBudget" && !$(id).hidden) || "sBudget" : "sBudget";
-    if (defiler) setTimeout(() => $(cible).scrollIntoView({ behavior: "smooth" }), 60);
+    // L'accueil masqué, l'outil commence en haut de la page ; sur téléphone avec un résultat déjà calculé, on va au budget (en bas).
+    const auBudget = window.innerWidth < 1000 && dernier && dernier.statut === "resultat";
+    if (defiler) { window.scrollTo(0, 0); if (auBudget) setTimeout(() => $("sBudget").scrollIntoView(), 60); }
   }
+  function afficherAccueil() {
+    if (!document.body.classList.contains("outil")) return;
+    compter("retour-accueil");
+    document.body.classList.remove("outil");
+    document.body.classList.add("accueil-seul");
+    $("hautCollant").hidden = true;
+    window.scrollTo(0, 0);
+  }
+  function revenirAccueil() {
+    if (history.state && history.state.vue === "outil") history.back();
+    else { afficherAccueil(); history.replaceState({ vue: "accueil" }, "", ADRESSE); }
+  }
+  window.addEventListener("popstate", (ev) => {
+    const e = ev.state;
+    if (e && e.vue === "outil") choisirObjectif(e.objectif || objectif || "parcours", true, true);
+    else afficherAccueil();
+  });
+  // Nom du site, en mode outil : retour à l'accueil sans recharger la page (la saisie est conservée).
+  document.querySelector("header.haut .marque").addEventListener("click", (ev) => {
+    if (!document.body.classList.contains("outil")) return;
+    ev.preventDefault(); revenirAccueil();
+  });
+  // Liens internes (#sContrat…) : défilement seul, sans entrée d'historique (le retour doit mener à l'accueil).
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href^="#s"]');
+    if (!a || !$(a.getAttribute("href").slice(1))) return;
+    ev.preventDefault(); $(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" });
+  });
   document.querySelectorAll("[data-objectif]").forEach((b) => b.addEventListener("click", () => choisirObjectif(b.dataset.objectif)));
   // Vidéo de démonstration : ouverte au clic seulement (preload="none" : rien n'est téléchargé avant), comptée dans GoatCounter.
   (() => {
@@ -1755,9 +1803,14 @@
     $("miniBande").innerHTML = avecBande ? phases(derniereFrise).map((p) => `<span class="ph-${p.type}" style="flex:${Moteur.joursEntre(p.du, p.au)} 1 0"></span>`).join("") : "";
     const k = f.capital, r = derniereFrise.simulation, c = r.chomage, d = derniereFrise.depart;
     const net = (x) => f.chiffres.avantImpot ? x : Moteur.apresImpot(x, optionsFrise());
+    let V = null;
     $("miniTexte").innerHTML = objectif === "indemnite" ? `Indemnité : <b>${e0(r.indemniteNette ? r.indemniteNette.net : 0)}</b> net`
       : objectif === "chomage" ? (c && c.statut === "indemnise" ? `Chômage : <b>${e0(net(c.periodes[0].mensuelNet))}</b> par mois` : "Pas d'allocation chômage")
       : objectif === "retraite" ? (d && d.pension ? `Retraite : <b>${e0(net(d.pension))}</b> par mois` : "Retraite à estimer")
+      : f.depart && (V = verdictDe(derniereFrise)) ? `<span class="point ${V.niveau}"></span>` + (V.niveau === "rouge" ? `Épargne épuisée en <b class="rouge">${moisAn(k.epuisement)}</b>`
+        : V.motif === "deficit-retraite" ? `Épargne : <b class="orange">s'épuise après la retraite</b>`
+        : V.motif === "marge-faible" ? `Épargne : tient, <b class="orange">de justesse</b>`
+        : `Épargne : <b>tient, même après la retraite</b>`)
       : k && k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>`
       : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
       : !f.depart ? "Retraite à estimer : étape 4"
@@ -1994,7 +2047,7 @@
   window.addEventListener("resize", () => { if (dernier && dernier.statut === "resultat") plusTard(); });
   adapterMotif(); adapterRetraite(); majAnnuel(); majNet(); calculer();
   // Arrivée par un lien vers une section : on ouvre le parcours complet au début.
-  if (/^#s[A-Z]/.test(location.hash)) { choisirObjectif("parcours", false); history.replaceState(null, "", location.pathname); }
+  if (/^#s[A-Z]/.test(location.hash)) { const cible = location.hash.slice(1); choisirObjectif("parcours", false); if ($(cible)) setTimeout(() => $(cible).scrollIntoView(), 60); }
   // Arrivée depuis une page thématique (?exemple=<code>, 19/12/2026) : étude complète préremplie avec le profil fictif
   // de la page (src/exemples.js), pour que le visiteur remplace les valeurs par les siennes. Arrivée comptée
   // (exemple-<code>) une fois la mesure chargée ; aucune saisie envoyée.
@@ -2008,7 +2061,6 @@
     adapterMotif(); majAnnuel(); majNet();
     choisirModeRetraite(s.modeRetraite, false);
     choisirObjectif("parcours", false);
-    history.replaceState(null, "", location.pathname);
     setTimeout(() => $("sContrat").scrollIntoView({ behavior: "smooth" }), 60);
     const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`exemple-${code}`) : n && setTimeout(() => compte(n - 1), 500);
     compte(20);
@@ -2020,7 +2072,6 @@
     if (!idcc || !Moteur.CONVENTIONS.some((c) => String(c.idcc) === idcc)) return;
     $("idccRecherche").value = ""; listerConventions(); $("idcc").value = idcc; reponses = [];
     choisirObjectif("indemnite", false);
-    history.replaceState(null, "", location.pathname);
     setTimeout(() => $("sContrat").scrollIntoView({ behavior: "smooth" }), 60);
     const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`convention-${idcc}`) : n && setTimeout(() => compte(n - 1), 500);
     compte(20);
