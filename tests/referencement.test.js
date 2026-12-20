@@ -59,7 +59,7 @@ test('page 404 : noindex, liens absolus vers le simulateur', () => {
 });
 
 test('pages exclues : noindex, sans canonique', () => {
-  for (const f of ['nouveau.html', 'mentions-legales.html']) {
+  for (const f of ['nouveau.html', 'mentions-legales.html', 'ce-qui-change.html']) {
     const h = lire(f);
     assert.ok(noindex(h), f);
     assert.doesNotMatch(h, /rel="canonical"/, f);

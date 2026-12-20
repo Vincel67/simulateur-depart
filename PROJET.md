@@ -483,3 +483,8 @@ Limites relevées (non corrigées) :
 - Formulaire prêt en bas de « Ce qui change » (`#lettre`), masqué tant que `window.LETTRE.action` est vide. Brevo : formulaire et liste distincts de ceux des fausses portes (« Site – à prévenir » n° 3), car le consentement porte sur un autre usage ; les adresses déjà collectées ne sont pas reprises. Double confirmation, champ piège, case de consentement non cochée, événement GoatCounter `lettre-inscription`. Testé avec envoi intercepté (EMAIL, champ piège, locale ; pas d'OPT_IN).
 - À l'activation : renseigner l'adresse sibforms, ajouter le renvoi dans la FAQ (« Le simulateur suit-il les changements de règles ? »), tester une inscription réelle avec une adresse non Microsoft.
 - Rythme : au plus une lettre par mois, tirée de la veille ; premier envoi vers 50 abonnés confirmés (seuil indicatif). Avant le premier envoi : vérifier l'identification de l'expéditeur exigée pour un envoi par email (anonymat de l'éditeur), l'adresse de réponse contact@ et le pied de campagne Brevo.
+
+## Renommage : « Nouvelles règles » (20/12/2026, 8 h 30, décision du propriétaire)
+- Page renommée `site/nouvelles-regles.html`, titre « Nouvelles règles : où en est-on ? » ; libellé « Nouvelles règles » dans le pied de page de l'accueil (événement `lien-nouvelles-regles`) et dans la FAQ. L'ancienne adresse `ce-qui-change.html` (publiée moins d'une heure) redirige, en noindex, hors sitemap. Dans le texte de ce fichier, « Ce qui change » désigne désormais cette page.
+- Vérification annoncée sur la page et dans la FAQ : toutes les deux semaines.
+- Brevo / lettre mensuelle : mis en pause par le propriétaire (formulaire prêt, masqué).
