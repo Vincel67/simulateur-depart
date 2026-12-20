@@ -751,11 +751,8 @@ export function simuler(e) {
     : indemniteNette({
       minimum: i && i.statut === "resultat" ? i.montant : 0, supplement, salaireAnnuel, retraitePossible, date: r.finContrat,
     });
-  // Budget 2027 : réforme des exonérations des indemnités de rupture (plafond unique d'un PASS) votée par le Sénat le
-  // 09/12/2026, non promulguée au 13/12/2026 ; l'Assemblée avait exclu les licenciements. Sources : Légifiscal
-  // (PLF 2027, Sénat, 09/12/2026), Selectra (amendements I-1300 et I-1591), vérifié le 13/12/2026.
-  if (!estCdd && r.finContrat >= "2027-01-01" && ((i && i.statut === "resultat" && i.montant > 0) || supplement > 0))
-    r.notes.push("Indemnité versée en 2027 : le budget 2027, encore en discussion au Parlement, pourrait réduire la part exonérée d'impôt et de cotisations. Le net affiché suit les règles de 2026.");
+  // Décision du propriétaire (20/12/2026) : le site applique la loi en vigueur et ne mentionne pas les réformes en
+  // discussion (budget 2027 et exonérations des indemnités de rupture compris). À intégrer à la promulgation (veille).
   if (retraitePossible) r.notes.push("Vous pourrez déjà percevoir votre retraite à la date de rupture : l'indemnité est imposable et soumise à cotisations dès le premier euro.");
   return { ...r, congesPayes, supplement, supraLegal, chomage, retraite, reprise, salaireAnnuel, indemniteNette: net, retraitePossible };
 }

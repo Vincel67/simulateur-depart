@@ -4,7 +4,7 @@
 //   conventionnelle est exonérée ; au-delà (somme négociée), CSG-CRDS ; cotisations et impôt au-delà des plafonds ;
 // - rupture conventionnelle quand le salarié peut déjà percevoir une pension de retraite de base (à taux plein
 //   ou non) : tout est soumis dès le premier euro (cotisations, CSG-CRDS, impôt).
-// La réforme prévue par le budget 2027 (plafond unique de 1 PASS) n'est pas intégrée tant qu'elle n'est pas promulguée.
+// Loi en vigueur seulement (décision du 20/12/2026) : une réforme en discussion n'est ni intégrée ni mentionnée sur le site.
 import { FISCAL, RETRAITE, passAnnee } from "./parametres.js";
 
 const arrondi = (n) => Math.round(n * 100) / 100;

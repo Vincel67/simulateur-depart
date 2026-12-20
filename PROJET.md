@@ -467,3 +467,8 @@ Limites relevées (non corrigées) :
 - Vidéo de démo publiée en Reel et en vidéo épinglée ; version Facebook avec 1,2 s de miniature (graphe « Sans revenu » + « Pouvez-vous vous permettre de partir ? ») en tête, faute de choix de miniature dans l'appli. Fichiers de travail hors dépôt.
 - Anonymat : aucune adresse postale, pas d'horaires, pas de partage depuis le profil personnel, réponses en tant que page.
 - Suite prévue : point 2 du plan de promotion (réponses utiles dans les forums et groupes, liens vers les pages par convention).
+
+## Loi en vigueur seulement (20/12/2026, matin)
+- Décision du propriétaire : le site applique la loi actuelle et ne mentionne pas les réformes en discussion. Retirés : la note du simulateur sur le budget 2027 (indemnités versées en 2027) et la phrase correspondante de la FAQ (et du brouillon). À intégrer seulement à la promulgation (veille mensuelle).
+- Pages par convention : « Montants bruts » remplacé par « versé sans retenue : dans la limite du montant légal ou conventionnel, l'indemnité de licenciement n'est soumise ni à l'impôt sur le revenu, ni aux cotisations sociales, ni à la CSG-CRDS » (montants des pages ≤ 54 000 €, sous 2 PASS).
+- Gardés, car ce sont des faits de la loi actuelle et non des réformes : CSP prolongé jusqu'au 31/12/2026 (reconduction 2027 non publiée), calendrier de retraite au-delà de 2027 non fixé.

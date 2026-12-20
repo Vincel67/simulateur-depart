@@ -70,8 +70,6 @@ compensatrice de congés payés reste due.
 L'indemnité légale ou conventionnelle de licenciement est exonérée d'impôt. Au-delà, une partie peut être imposable
 et soumise à cotisations selon des plafonds. Le simulateur donne l'indemnité en brut et en net ; le net après impôt
 utilise votre taux de prélèvement à la source si vous le renseignez, sinon une estimation (grille du taux neutre).
-Attention : le budget 2027, encore en discussion au Parlement, pourrait réduire fortement ces exonérations pour les
-indemnités versées à partir du 1er janvier 2027. Le simulateur applique les règles de 2026 et le signale.
 
 ### Puis-je négocier plus que le minimum ?
 Oui, en rupture conventionnelle comme en transaction. Vous pouvez saisir une somme négociée en plus : le simulateur

@@ -257,7 +257,7 @@ function pageConvention(d) {
     <p>Salaire de référence de ${euros(P.salaire)} brut par mois, ${ageFin}&nbsp;ans à la fin du contrat, licenciement pour motif personnel (hors faute grave ou lourde).</p>
   </div>
   ${ind.html}
-  <p class="doux">Montants bruts. Entre l'indemnité légale et celle de la convention, l'employeur doit la plus favorable&nbsp;: c'est le montant dû, en gras quand la convention fait mieux.</p>
+  <p class="doux">Entre l'indemnité légale et celle de la convention, l'employeur doit la plus favorable&nbsp;: c'est le montant dû, en gras quand la convention fait mieux. Il est versé sans retenue&nbsp;: dans la limite du montant légal ou conventionnel, l'indemnité de licenciement n'est soumise ni à l'impôt sur le revenu, ni aux cotisations sociales, ni à la CSG-CRDS.</p>
   ${phrasesResume(d, ind.groupes)}${d.noteExclusion ? `\n  <p class="doux">${esc(d.noteExclusion)}</p>` : ""}
 ${sectionHypotheses(d)}
   <h2>La formule, à 20&nbsp;ans d'ancienneté</h2>
