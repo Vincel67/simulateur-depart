@@ -528,3 +528,9 @@ Limites relevées (non corrigées) :
 - Seuil de 50 abonnés abandonné : première lettre (n° 1, décembre 2026) envoyée tout de suite, en test. Brouillon archivé : docs/lettres/2026-12.md.
 - Tâche programmée trig_01NenB4TxfxqNfw6aboqXK1w « Newsletter mensuelle – brouillon à valider » : le 5 de chaque mois à 8 h 47 (Paris), prochaine le 05/01/2027. Elle rédige la lettre à partir de la page Actualité juridique, l'archive par pull request, la propose à Vincent avec « Tu es OK pour l'envoyer ? ». Envoi par Vincent dans Brevo (pas d'accès de Claude à Brevo).
 - 20/12, 9 h 52 : lettre n° 1 validée en l'état (« Bonjour » conservé), envoi par le propriétaire depuis Brevo.
+
+## 20/12/2026 (10 h 10) – Routine newsletter via le connecteur Brevo (décision du propriétaire)
+- Fonctionnement : Claude rédige, crée le brouillon de campagne dans Brevo et envoie un test ; le propriétaire valide ou corrige ; il clique lui-même sur Envoyer dans Brevo (le connecteur ne permet pas l'envoi d'une campagne, seulement brouillon, modification et test). À chaque fois, Claude explique les étapes Brevo.
+- Lettre n° 1 : campagne Brevo n° 5 « Lettre n° 1 – décembre 2026 » (brouillon), liste « Site – lettre mensuelle » (id 4), expéditeur id 2, HTML sans image avec lien de désinscription propre et sans adresse postale. Brevo signale un pied de page par défaut : vérifier au test que l'adresse du compte n'apparaît pas.
+- Tâche programmée trig_01McHvffYiTnJneSzF3bzNdg « Newsletter mensuelle via Brevo », le 5 de chaque mois à 8 h 47 (Paris), avec le connecteur Brevo. L'ancienne tâche trig_01NenB4TxfxqNfw6aboqXK1w est désactivée (elle s'était exécutée dès sa création et avait produit une seconde lettre n° 1 ; sa pull request n° 1 est fermée sans fusion).
+- Reste : adresse de test à inscrire dans la tâche ; suivi des ouvertures à désactiver dans les réglages Brevo (non réglable par le connecteur).
