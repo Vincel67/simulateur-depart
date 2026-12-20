@@ -34,8 +34,8 @@ La date de dernière vérification des paramètres est indiquée en bas de page.
 ### Le simulateur suit-il les changements de règles ?
 Oui. Il applique la loi en vigueur, vérifiée toutes les deux semaines, et intègre un changement dès sa publication au Journal
 officiel, à sa date d'effet. Les changements récents ou annoncés, avec leur état exact, sont expliqués sur la page
-[Nouvelles règles](nouvelles-regles.html). Vous pouvez aussi les recevoir par email, au plus une fois
-par mois, en vous inscrivant en bas de cette page.
+[Actualité juridique](nouvelles-regles.html). Vous pouvez aussi recevoir la newsletter, au plus une
+fois par mois, en vous inscrivant en bas de cette page.
 
 ### Combien de conventions collectives sont prises en compte ?
 47, parmi les plus répandues. Toutes ont été passées en revue, et la plupart contrôlées à la main sur des cas types, à
@@ -110,7 +110,7 @@ après une rupture conventionnelle individuelle.
 ### Et le CSP ?
 En licenciement économique, le contrat de sécurisation professionnelle verse 75 % de l'ancien salaire journalier
 pendant 12 mois, sans délai. Il est en vigueur jusqu'au 31 décembre 2026 ; sa prolongation est en cours (voir
-[Nouvelles règles](nouvelles-regles.html#csp)).
+[Actualité juridique](nouvelles-regles.html#csp)).
 
 ### Et si je démissionne ?
 Une démission n'ouvre en principe pas droit au chômage, sauf démission dite légitime, projet de reconversion validé,

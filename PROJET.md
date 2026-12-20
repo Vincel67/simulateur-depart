@@ -501,3 +501,8 @@ Limites relevées (non corrigées) :
 - Pied de page de l'accueil : « Recevoir par email » à droite de « Nouvelles règles », vers nouvelles-regles.html#lettre (événement `lien-lettre`).
 - Sous les résultats (après « utile ? ») : « Ces montants dépendent de règles qui changent souvent. » + lien « Être prévenu par email quand une règle change › » qui ouvre le formulaire lettre au clic (événement `lettre-ouverte`, puis `email-lettre` à l'envoi). `window.LETTRE` dans index.html (même adresse Brevo que nouvelles-regles.html) ; `formulaireEmail("lettre")` envoie vers `data-action`. Aucune mention de réforme dans ce texte (règle de la loi en vigueur).
 - Rappel : délivrabilité à corriger (SPF), voir la section « À faire plus tard ».
+
+## Libellés du pied de page (20/12/2026, 9 h 30, décision du propriétaire)
+- Accueil : « FAQ · Actualité juridique · Newsletter · Nous écrire » (au lieu de Questions fréquentes, Nouvelles règles, Recevoir par email). Sur téléphone (≤ 560 px), grille de 2 × 2 liens.
+- Page nouvelles-regles.html (adresse inchangée) : titre « Actualité juridique : où en est-on ? », bloc d'inscription « S'inscrire à la newsletter » ; liens de la FAQ renommés « Actualité juridique ». Événements GoatCounter inchangés (lien-faq, lien-nouvelles-regles, lien-lettre).
+- Rappel : test mail-tester à faire (section « À faire plus tard : délivrabilité »).

@@ -294,7 +294,7 @@
   footer .liens-pied { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 40px; }
   footer .liens-pied a { font-size: 15.5px; font-weight: 600; color: var(--lien); text-decoration: none; white-space: nowrap; }
   footer .liens-pied a:hover { text-decoration: underline; }
-  @media (max-width: 420px) { footer .liens-pied { gap: 8px 18px; padding-left: 12px; padding-right: 12px; } footer .liens-pied a, body.accueil-seul footer .liens-pied a { font-size: 14.5px; } }
+  @media (max-width: 560px) { footer .liens-pied { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 10px 32px; padding-left: 12px; padding-right: 12px; } footer .liens-pied a, body.accueil-seul footer .liens-pied a { font-size: 15px; } }
   body.accueil-seul footer .liens-pied a { color: var(--ciel); }
   footer .ligne { text-align: center; }
   footer .une-ligne { white-space: nowrap; }
@@ -738,7 +738,7 @@
 </div>
 
 <footer>
-  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">Questions fréquentes</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Nouvelles règles</a><a href="nouvelles-regles.html#lettre" data-compter="lien-lettre">Recevoir par email</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
+  <nav class="liens-pied" aria-label="Aide"><a href="faq.html" data-compter="lien-faq">FAQ</a><a href="nouvelles-regles.html" data-compter="lien-nouvelles-regles">Actualité juridique</a><a href="nouvelles-regles.html#lettre" data-compter="lien-lettre">Newsletter</a><a href="#" data-ecrire data-compter="lien-ecrire">Nous écrire</a></nav>
   <div class="ligne">
     <span class="une-ligne">Confidentialité totale · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> ·
     <details><summary>Sources et méthode</summary>
