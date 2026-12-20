@@ -667,3 +667,9 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Tests utilisateurs : en cours chez le propriétaire.
 - Inflation : abandonnée définitivement (décision du propriétaire, 20/12/2026, 23 h 19 : « pas d'usine à gaz »). Annule l'option décidée le 20/12 à 12 h 47 et le point 7 de l'audit de 14 h 20 ; retour à la décision du 12/12 (euros d'aujourd'hui).
 - Ensuite : paramètres 2027 (janvier), vidéo courte 20-30 s pour les réseaux (une idée par image, retour de Tony).
+
+### 20/12/2026, 23 h 40 – Retraite lointaine rendue visible (publié directement, accord du propriétaire)
+- Constat du propriétaire : simulation avec une retraite en 2044, absente du graphe. Cause : règle du 13/12/2026 (retraite à plus de 10 ans de la fin du contrat → frise arrêtée 1 an après le chômage), conservée ; seule l'explication, enfouie dans « Le détail », posait problème.
+- Titre : « Votre épargne tient jusqu'en <mois an>, un an après votre chômage / contrat » (au lieu de « sur la période affichée »). Sous le titre : « Votre retraite (2044, dans N ans) est trop loin pour être projetée : vos futurs emplois changeront le calcul. »
+- Graphe en escalier : repère « Retraite en 2044 → » au bord droit. Tuile « Retraite / mois » : montant estimé, « en 2044, à 64 ans, hors futurs emplois » (au lieu de « à estimer plus bas »).
+- Vérifié (Playwright 390 et 1440 px, profil licenciement-60 né en 1980) ; aucune erreur ; 318 tests.

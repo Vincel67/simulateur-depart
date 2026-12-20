@@ -1838,6 +1838,14 @@
     // Titre : une seule idée, la réponse à « pouvez-vous vous permettre de partir ? ».
     const k0 = f && f.capital;
     let titre, sous = "";
+    // Retraite lointaine (seuil de 10 ans, décision du 13/12/2026) : on le dit dans le titre et sous le titre, et un
+    // repère au bord du graphe montre qu'elle existe (signalé par le propriétaire le 20/12/2026 : on la cherchait).
+    const loin = s && s.retraiteLointaine;
+    const finAffichee = f && f.mois && f.mois.length ? f.mois[f.mois.length - 1].debut : null;
+    const apresQuoi = c && c.statut === "indemnise" ? "votre chômage" : "votre contrat";
+    const nAns = loin ? Math.floor(Moteur.moisEntiers(aujourdHui, loin.depart) / 12) : 0;
+    const ligneLoin = loin ? `Votre retraite (${loin.depart.slice(0, 4)}, dans ${nAns} ans) est trop loin pour être projetée : vos futurs emplois changeront le calcul.` : "";
+    const tientAffiche = loin && finAffichee ? `Votre épargne tient jusqu'en ${moisAn(finAffichee)}, un an après ${apresQuoi}.` : "Votre épargne tient sur la période affichée.";
     // Verdict honnête (audit UX, lot 1, 20/12/2026) : marge en mois de dépenses, déficit après la retraite prolongé
     // au-delà de la frise, couleur vert / orange / rouge (Moteur.verdictBudget).
     const V = k0 ? verdictDe(s) : null;
@@ -1851,11 +1859,11 @@
       titre = `Votre épargne tient, <span class="orange">de justesse</span>.`;
       sous = `Au plus bas, il vous reste ${e0(V.pointBas.montant)}, soit ${V.margeMois ? `seulement ${mDep(V.margeMois)}` : "moins d'un mois de dépenses"}, fin ${moisAn(V.pointBas.mois)}.`;
     } else if (k0 && !k0.epuisement && V) {
-      titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite et au‑delà." : "Votre épargne tient sur la période affichée.";
+      titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite et au‑delà." : tientAffiche;
       sous = `Au plus bas, il vous reste ${e0(V.pointBas.montant)}, soit ${mDep(V.margeMois)}, fin ${moisAn(V.pointBas.mois)}.`
         + (V.motif === "baisse-lente" ? ` Votre retraite ne couvre pas tout à fait vos dépenses (${e0(V.deficitRetraite)} par mois) : l'épargne baisse ensuite lentement.` : "");
     } else if (k0 && !k0.epuisement) {
-      titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite." : "Votre épargne tient sur la période affichée.";
+      titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite." : tientAffiche;
       const bas = Moteur.pointBas(f);
       const auDepart = d && d.pension && k0.auDepart != null && Math.abs(bas.montant - k0.auDepart) < 1;
       sous = auDepart ? `Au plus bas, il vous reste ${e0(bas.montant)}, à votre départ en retraite.` : `Au plus bas, il vous reste ${e0(bas.montant)}, fin ${moisAn(bas.mois)}.`;
@@ -1887,6 +1895,7 @@
       // Étude complète sans âge au premier emploi : la retraite manque encore, on dit comment l'obtenir (20/12/2026).
       if (objectif === "parcours" && modeRetraite === "rapide" && !$("ageDebut").value) sous = "Indiquez votre âge au premier emploi (étape 2) pour estimer votre retraite.";
     }
+    if (loin) sous = sous ? `${sous} ${ligneLoin}` : ligneLoin;
     $("titreBudget").innerHTML = titre;
     $("sousTitre").textContent = sous; $("sousTitre").hidden = !sous;
     // Verdict fondé sur une retraite estimée (pas de relevé) : on le dit, avec le moyen de le fiabiliser (20/12/2026).
@@ -1897,7 +1906,8 @@
     const kpi = (titre, val, sous, ph) => `<div class="kpi">${ph ? `<i class="ph-${ph}"></i>` : `<i class="sans-pastille"></i>`}<div><small>${titre}</small><em>${sous}</em></div><strong>${val}</strong></div>`;
     let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}le ${court(r.finContrat)}` : "non due");
     k += c && c.statut === "indemnise" ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
-    k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
+    k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite")
+      : loin && loin.pension ? kpi("Retraite / mois", e0(net(loin.pension)), `en ${loin.depart.slice(0, 4)}, à ${ageTexte(loin)}, hors futurs emplois`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
     // Études limitées : le tableau de bord ne montre que ce qui a été demandé.
     $("phrase").hidden = true; // lot 4 (20/12/2026) : elle redisait le tableau de bord ; les dates sont dans Chômage et Retraite
     if (objectif === "indemnite") {
@@ -2101,6 +2111,7 @@
     h += dessinerAxe(ax, H);
     // Zones de clic, sur toute la hauteur de chaque phase.
     M.forEach((m, i) => { h += `<rect data-t="${m.type}" x="${ax.x(m.du)}" y="0" width="${Math.max(ax.x(m.au) - ax.x(m.du), 6)}" height="${base}" fill="transparent" style="cursor:pointer"/>`; });
+    if (s.retraiteLointaine) h += `<text x="${W - 2}" y="13" font-size="12" font-weight="600" text-anchor="end" fill="#9cc3ff">Retraite en ${s.retraiteLointaine.depart.slice(0, 4)} →</text>`;
     svg.innerHTML = h;
     svg.querySelectorAll("rect[data-t]").forEach((r) => r.addEventListener("click", () => montrerPhase(r.dataset.t)));
     // Légende : couleur, nom, revenu mensuel et durée ; puis la ligne des dépenses.
