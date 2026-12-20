@@ -664,5 +664,5 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Conformité (pixel Brevo dans les mentions légales, responsable du traitement) : reportée, à reprendre.
 - Référencement : gardé ouvert (indexation des 3 dernières pages thématiques à confirmer dans Search Console).
 - Tests utilisateurs : en cours chez le propriétaire.
-- Inflation en option : n'existe pas dans le code (le propriétaire pensait l'avoir) ; à confirmer : faire ou abandonner.
+- Inflation : abandonnée définitivement (décision du propriétaire, 20/12/2026, 23 h 19 : « pas d'usine à gaz »). Annule l'option décidée le 20/12 à 12 h 47 et le point 7 de l'audit de 14 h 20 ; retour à la décision du 12/12 (euros d'aujourd'hui).
 - Ensuite : paramètres 2027 (janvier), vidéo courte 20-30 s pour les réseaux (une idée par image, retour de Tony).
