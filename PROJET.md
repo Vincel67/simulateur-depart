@@ -506,3 +506,8 @@ Limites relevées (non corrigées) :
 - Accueil : « FAQ · Actualité juridique · Newsletter · Nous écrire » (au lieu de Questions fréquentes, Nouvelles règles, Recevoir par email). Sur téléphone (≤ 560 px), grille de 2 × 2 liens.
 - Page nouvelles-regles.html (adresse inchangée) : titre « Actualité juridique : où en est-on ? », bloc d'inscription « S'inscrire à la newsletter » ; liens de la FAQ renommés « Actualité juridique ». Événements GoatCounter inchangés (lien-faq, lien-nouvelles-regles, lien-lettre).
 - Rappel : test mail-tester à faire (section « À faire plus tard : délivrabilité »).
+
+## 20/12/2026 (9 h 45) – Formulaires newsletter : retour visible au clic
+- Constat du propriétaire : après « J'accepte » + bouton, rien ne semblait se passer.
+- Correctifs (accueil et Actualité juridique) : message d'erreur en rouge, placé juste sous le bouton (avant : en petit gris sous les mentions légales, hors écran sur téléphone) ; bouton grisé « Envoi en cours… » pendant l'envoi ; confirmation « ✓ Inscription enregistrée. Dernière étape : cliquez sur le lien de l'email… » avec défilement jusqu'au message.
+- Corrigé au passage : paragraphe d'intro du bloc newsletter abîmé (« nbsp; » visible, phrase en double). Test ajouté : tests/html-propre.test.js.

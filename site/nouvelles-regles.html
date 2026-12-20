@@ -67,6 +67,10 @@
   .lettre label.consent input { margin-top: 5px; }
   .lettre button { justify-self: start; font: inherit; font-weight: 600; color: #fff; background: #0b2a52; border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer; }
   .lettre .petit { font-size: 13.5px; color: #6b7686; margin: 0; }
+  .lettre .etat { margin: 0; font-size: 15px; font-weight: 600; color: #b3261e; }
+  .lettre .etat:empty { display: none; }
+  .lettre button[disabled] { opacity: .6; cursor: default; }
+  .lettre .merci { font-size: 16px; }
   @media (max-width: 480px) { h1 { font-size: 26px; } main { padding: 22px 18px 48px; } article { padding: 16px; } .bouton { display: block; text-align: center; } }
 </style>
 </head>
@@ -150,15 +154,15 @@
 
   <section class="lettre" id="lettre" hidden>
     <h2>S'inscrire à la newsletter</h2>
-    <p>Au plus une lettre par mois<p>Une lettre par mois, seulement quand une règle change&nbsp;: ce qui change, pour qui, et ce que cela modifie pour un départ.</p>nbsp;: ce qui a changé, pour qui, et ce que cela modifie pour un départ.</p>
+    <p>Au plus une lettre par mois&nbsp;: ce qui a changé, pour qui, et ce que cela modifie pour un départ.</p>
     <form novalidate>
       <label>Votre adresse email <input type="email" name="EMAIL" autocomplete="email" required></label>
       <label class="consent"><input type="checkbox" name="OPT_IN" value="1"> J'accepte de recevoir la lettre mensuelle de Maîtriser son départ sur les changements de règles (indemnités, chômage, retraite). Désinscription en un clic dans chaque lettre.</label>
       <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <input type="hidden" name="locale" value="fr">
       <button type="submit">M'inscrire</button>
+      <p class="etat" data-etat aria-live="polite"></p>
       <p class="petit">Votre adresse est confiée à Brevo, notre prestataire d'envoi établi en France, et sert uniquement à cette lettre. Un email de confirmation vous sera envoyé. Vous pouvez demander à tout moment l'accès ou la suppression&nbsp;: <span data-contact></span>. Responsable du traitement&nbsp;: l'éditeur du site.</p>
-      <p class="petit" data-etat aria-live="polite"></p>
     </form>
   </section>
 
@@ -179,13 +183,16 @@
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var email = f.EMAIL.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { etat.textContent = "Adresse email invalide."; return; }
-      if (!f.OPT_IN.checked) { etat.textContent = "Cochez la case pour accepter de recevoir la lettre."; return; }
+      var bouton = f.querySelector("button");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { etat.textContent = "Adresse email invalide : vérifiez-la."; f.EMAIL.focus(); return; }
+      if (!f.OPT_IN.checked) { etat.textContent = "Cochez la case « J'accepte… » pour valider l'inscription."; return; }
+      etat.textContent = ""; bouton.disabled = true; bouton.textContent = "Envoi en cours…";
       var donnees = new FormData(f); donnees.delete("OPT_IN");
       fetch(window.LETTRE.action, { method: "POST", mode: "no-cors", body: donnees }).then(function () {
         try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "lettre-inscription", title: "lettre-inscription", event: true }); } catch (e) {}
-        bloc.innerHTML = '<h2>Merci</h2><p>Un email de confirmation vient de vous être envoyé&nbsp;: cliquez sur le lien qu\'il contient pour valider votre inscription. Vous ne le voyez pas d\'ici quelques minutes&nbsp;? Regardez dans vos courriers indésirables.</p>';
-      }).catch(function () { etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; });
+        bloc.innerHTML = '<h2>✓ Inscription enregistrée</h2><p class="merci">Dernière étape&nbsp;: cliquez sur le lien de l\'email de confirmation que nous venons de vous envoyer. Vous ne le voyez pas d\'ici quelques minutes&nbsp;? Regardez dans vos courriers indésirables.</p>';
+        bloc.scrollIntoView({ behavior: "smooth", block: "center" });
+      }).catch(function () { bouton.disabled = false; bouton.textContent = "M'inscrire"; etat.textContent = "L'envoi n'a pas abouti. Réessayez plus tard."; });
     });
   })();
 </script>
