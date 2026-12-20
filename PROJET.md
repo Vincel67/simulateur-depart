@@ -516,3 +516,9 @@ Limites relevées (non corrigées) :
 - Note 9,2/10. Authentification SPF/DKIM/DMARC parfaite, serveur non listé, aucun lien brisé.
 - Pertes : SpamAssassin −0,3 ; « corps du message contient des erreurs » −0,5 (détails à relever dans le rapport).
 - Reste : marquer « non spam » chez OVH, test Gmail, retirer les contacts de test.
+
+## 20/12/2026 (9 h 50) – Mentions légales : section « Newsletter et adresses e-mail »
+- Ajout (RGPD art. 13) : données collectées, finalité, base légale (consentement + double opt-in, retrait à tout moment), conservation (jusqu'à désinscription ; 3 ans sans ouverture ni clic ; non confirmées supprimées sous 1 mois), destinataires (Brevo sous-traitant, UE, transferts encadrés), droits complets, CNIL. Lien « En savoir plus » sous chaque formulaire (#newsletter).
+- Éditeur inchangé (anonyme). Décision ouverte du propriétaire : identité du responsable du traitement (RGPD) vs anonymat (clause Merck) ; risque accru si le site devient payant.
+- Engagements à tenir dans Brevo : supprimer chaque mois les contacts non confirmés ; purger les inactifs à 3 ans ; désactiver le suivi des ouvertures (recommandation CNIL pixels du 14/04/2026, délibération 2026-042) ou recueillir un consentement séparé.
+- À faire hors dépôt : fiche de registre du traitement (une page, conservée par le propriétaire).
