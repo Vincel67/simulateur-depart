@@ -45,3 +45,59 @@ test('rupture conventionnelle après 55 ans : bouton vers le simulateur préremp
   assert.match(h, /href="\/\?exemple=rupture-55"/);
   assert.ok(M.EXEMPLES['rupture-55']);
 });
+
+// Lot 3, suite (20/12/2026) : licenciement ou rupture conventionnelle à 60 ans (deux profils, même page).
+test('licenciement à 60 ans : chiffres de la page = moteur', () => {
+  const calc = (code) => { const { entree, frise } = M.entreeExemple(code); const f = M.simulerAvecFrise(entree, frise); assert.equal(f.statut, 'resultat'); return f; };
+  const L = calc('licenciement-60'), R = calc('rupture-60');
+  const cL = L.simulation.chomage, cR = R.simulation.chomage;
+  assert.equal(cL.periodes.length, 1); assert.equal(cR.periodes.length, 1);
+  assert.equal(L.depart.depart, R.depart.depart);
+  const attendu = {
+    Lindemnite: euros(L.simulation.indemnite.montant), Rindemnite: euros(R.simulation.indemnite.montant),
+    Lmensuel: euros(cL.periodes[0].mensuelNet), Rmensuel: euros(cR.periodes[0].mensuelNet),
+    Lduree: String(cL.duree), Rduree: String(cR.duree),
+    LfinChomage: jour(cL.fin), RfinChomage: jour(cR.fin),
+    LsansRevenu: String(L.frise.chiffres.moisSansRevenu), RsansRevenu: String(R.frise.chiffres.moisSansRevenu),
+    Lreste: centaine(L.frise.capital.auDepart), Rreste: centaine(R.frise.capital.auDepart),
+    ecart: centaine((cL.duree - cR.duree) * cL.periodes[0].net),
+    ageLegal: `${L.depart.age} ans${L.depart.ageMois ? ` et ${L.depart.ageMois} mois` : ''}`,
+    dateRetraite: jour(L.depart.depart),
+    pension: euros(L.depart.pension),
+  };
+  const h = lire('licenciement-a-60-ans.html');
+  assert.deepEqual(valeurs(h), attendu);
+  assert.match(h, /href="\/\?exemple=licenciement-60"/);
+  assert.match(h, /href="\/\?exemple=rupture-60"/);
+});
+
+// Durées du chômage après 55 ans : le tableau de la page = src/parametres.js.
+test('chômage après 55 ans : durées de la page = paramètres', () => {
+  const k = CHOMAGE.coefficientConjoncture.valeur;
+  const [d0, d55, d57] = CHOMAGE.dureeMaxAvantCoefficient.valeur.map((x) => Math.ceil(x.jours * k));
+  const rc = CHOMAGE.ruptureConventionnelle.valeur;
+  const mois = (j) => `${String(Math.round(j / 30.42 * 2) / 2).replace('.', ',')} mois`;
+  const [p0, p55] = CHOMAGE.periodeReferenceMois.valeur.map((x) => String(x.mois));
+  const attendu = {
+    lic0: mois(d0), lic0j: String(d0), rc0: mois(rc.moins55Jours), rc0j: String(rc.moins55Jours),
+    lic55: mois(d55), lic55j: String(d55), rc55: mois(rc.plus55Jours), rc55j: String(rc.plus55Jours),
+    lic57: mois(d57), lic57j: String(d57), rc57: mois(rc.plus55Jours), rc57j: String(rc.plus55Jours),
+    periodeRef55: p55, periodeRef0: p0,
+  };
+  assert.deepEqual(valeurs(lire('chomage-apres-55-ans.html')), attendu);
+});
+
+// Indemnité légale ou conventionnelle : montants de la page = moteur (profil des pages par convention).
+test('indemnité légale ou conventionnelle : montants de la page = moteur', async () => {
+  const { PAGES_CONVENTIONS, donneesConvention } = await import('../src/pages-conventions.js');
+  const d = (idcc) => donneesConvention(PAGES_CONVENTIONS.find((p) => p.idcc === idcc)).indemnite;
+  const vingt = (idcc, col) => d(idcc).lignes.find((l) => l.annees === 20).valeurs[col].montant;
+  const legal = (a) => d(1979).lignes.find((l) => l.annees === a).valeurs[0].legal;
+  const attendu = {
+    legal2: euros(legal(2)), legal5: euros(legal(5)), legal10: euros(legal(10)), legal20: euros(legal(20)), legal30: euros(legal(30)),
+    c3248: euros(vingt(3248, 1)), c2148: euros(vingt(2148, 0)), c2120: euros(vingt(2120, 1)), c1486: euros(vingt(1486, 1)),
+    c1517: euros(vingt(1517, 0)), c1979: euros(vingt(1979, 0)),
+  };
+  assert.deepEqual(valeurs(lire('indemnite-legale-ou-conventionnelle.html')), attendu);
+  assert.equal(d(1979).lignes.find((l) => l.annees === 20).valeurs[0].retenu, 'legal', 'HCR : la loi fait mieux');
+});

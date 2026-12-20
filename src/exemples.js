@@ -24,6 +24,44 @@ export const EXEMPLES = {
       depenses: 2300,
     },
   },
+  // Page site/licenciement-a-60-ans.html (20/12/2026) : même profil, licenciement ou rupture conventionnelle,
+  // même date de fin de contrat (15/05/2027, à 60 ans). Licenciement : préavis de 2 mois depuis le 15/03/2027.
+  "licenciement-60": {
+    page: "licenciement-a-60-ans.html",
+    calculeLe: "2026-12-20",
+    saisie: {
+      typeContrat: "cdi",
+      naissance: "1967-04-10",
+      entree: "1996-09-02",
+      idcc: "",
+      salaire: 3400,
+      motif: "personnel",
+      notification: "2027-03-15",
+      modeRetraite: "rapide",
+      ageDebut: 21,
+      enfants: 0,
+      epargne: 50000,
+      depenses: 2400,
+    },
+  },
+  "rupture-60": {
+    page: "licenciement-a-60-ans.html",
+    calculeLe: "2026-12-20",
+    saisie: {
+      typeContrat: "cdi",
+      naissance: "1967-04-10",
+      entree: "1996-09-02",
+      idcc: "",
+      salaire: 3400,
+      motif: "rupture-conventionnelle",
+      notification: "2027-05-15",
+      modeRetraite: "rapide",
+      ageDebut: 21,
+      enfants: 0,
+      epargne: 50000,
+      depenses: 2400,
+    },
+  },
 };
 
 /** Entrée du moteur et options de la frise, comme les construit la page principale pour ce profil. */
