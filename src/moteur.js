@@ -10,7 +10,7 @@ import { construireFrise } from "./trajectoire.js";
 import { indemniteNette } from "./fiscal-rupture.js";
 import { generation, dateDepart, trimestresALaDate } from "./retraite.js";
 export { construireFrise, tauxNeutre } from "./trajectoire.js";
-export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas } from "./phases.js";
+export { phasesBudget, joursEntre, joursParType, moisDeJours, moisSansRevenu, apresImpot, pointBas, verdictBudget, VERDICT } from "./phases.js";
 import { DATE_PARAMETRES, FISCAL as PARAM_FISCAL } from "./parametres.js";
 const NET_SUR_BRUT = PARAM_FISCAL.netSurBrut.valeur;
 // Pour l'affichage du net estimé des éléments de salaire (préavis, congés), même hypothèse que la frise.

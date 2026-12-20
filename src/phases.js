@@ -62,3 +62,60 @@ export function pointBas(frise) {
   for (const l of frise.mois) if (l.capital != null && (!bas || l.capital < bas.montant)) bas = { montant: l.capital, mois: l.debut };
   return bas;
 }
+
+// Verdict du budget (20/12/2026, audit UX, lot 1). Pas une règle réglementaire : une lecture de la frise.
+// Seuils propres au projet, à valider par le propriétaire :
+// - marge faible : point bas avant la retraite inférieur à 6 mois de dépenses (ordre de grandeur courant d'une
+//   épargne de précaution, 3 à 6 mois ; on retient le haut de la fourchette pour une fin de carrière) ;
+// - épuisement après la retraite pris en compte jusqu'à 90 ans (au-delà, l'épargne baisse « lentement »).
+export const VERDICT = { margeMois: 6, ageLimite: 90, ageMax: 100 };
+
+const moisSuivant = (iso) => { const [a, m] = iso.split("-").map(Number); return m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`; };
+const moisEcoules = (de, a) => { const [y1, m1, j1] = de.split("-").map(Number), [y2, m2, j2] = a.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1) - (j2 < j1 ? 1 : 0); };
+
+/**
+ * Verdict sur l'épargne, à partir de la frise et des options du capital.
+ * o : { depart (date de retraite ISO ou null), finContrat (ISO, début de la période de marge), naissance (ISO ou null), depenses, depensesRetraite, rendement (0-1 annuel) }.
+ * Retourne null sans dépenses (rien à juger). Sinon { niveau: "vert" | "orange" | "rouge", motif, pointBas, margeMois,
+ * deficitRetraite (€/mois manquants après le départ, 0 sinon), epuisement (dans la frise), epuisementProjete (au-delà
+ * de la frise, en prolongeant le dernier mois), agePrevu ({ age, ageMois } à l'épuisement, si la naissance est connue) }.
+ */
+export function verdictBudget(frise, o = {}) {
+  if (!frise || !frise.capital || !o.depenses) return null;
+  const mois = frise.mois.filter((l) => l.capital != null);
+  if (!mois.length) return null;
+  const age = (date) => { if (!o.naissance) return null; const m = moisEcoules(o.naissance, date); return { age: Math.floor(m / 12), ageMois: m % 12 }; };
+  // Marge mesurée de la fin du contrat (le mois en cours, souvent incomplet, fausserait le point bas) jusqu'à la retraite.
+  const debut = o.finContrat ? `${o.finContrat.slice(0, 7)}-01` : null;
+  const avant = mois.filter((l) => (!debut || l.debut >= debut) && (!o.depart || l.debut < o.depart));
+  const bas = (avant.length ? avant : mois).reduce((b, l) => (!b || l.capital < b.montant ? { montant: l.capital, mois: l.debut } : b), null);
+  const margeMois = Math.floor(Math.max(0, bas.montant) / o.depenses);
+  const base = { pointBas: bas, margeMois, deficitRetraite: 0, epuisement: null, epuisementProjete: null, agePrevu: null };
+  if (frise.capital.epuisement) {
+    return { ...base, niveau: "rouge", motif: o.depart && frise.capital.epuisement < o.depart ? "avant-retraite" : "apres-retraite", epuisement: frise.capital.epuisement, agePrevu: age(frise.capital.epuisement) };
+  }
+  // Après le départ : flux mensuel du dernier mois de la frise (revenus réguliers − dépenses de retraite).
+  const der = mois.at(-1);
+  const enRetraite = o.depart && der.debut >= o.depart;
+  const depRetraite = enRetraite && o.depensesRetraite ? o.depensesRetraite : o.depenses;
+  const flux = enRetraite ? der.regulier - depRetraite : 0;
+  if (flux < 0) {
+    const taux = Math.pow(1 + (o.rendement || 0), 1 / 12) - 1;
+    let cap = der.capital, date = der.debut, projete = null;
+    const limite = o.naissance ? null : 12 * 40;
+    for (let i = 0; i < 12 * 60; i++) {
+      date = moisSuivant(date);
+      cap = (cap > 0 ? cap * (1 + taux) : cap) + flux;
+      if (cap < 0) { projete = date; break; }
+      if (limite && i >= limite) break;
+      const a = age(date); if (a && a.age >= VERDICT.ageMax) break;
+    }
+    const a = projete ? age(projete) : null;
+    const res = { ...base, deficitRetraite: Math.round(-flux), epuisementProjete: projete, agePrevu: a };
+    if (projete && (!a || a.age < VERDICT.ageLimite)) return { ...res, niveau: "orange", motif: "deficit-retraite" };
+    if (margeMois < VERDICT.margeMois) return { ...res, niveau: "orange", motif: "marge-faible" };
+    return { ...res, niveau: "vert", motif: "baisse-lente" };
+  }
+  if (margeMois < VERDICT.margeMois) return { ...base, niveau: "orange", motif: "marge-faible" };
+  return { ...base, niveau: "vert", motif: "marge" };
+}

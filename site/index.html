@@ -99,6 +99,13 @@
   .surtitre { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ciel); letter-spacing: .06em; text-transform: uppercase; }
   #titreBudget { margin: 10px 0 0; font-size: clamp(25px, 6.6vw, 30px); line-height: 1.15; color: #fff; }
   #titreBudget .rouge { color: var(--erreur-nuit); }
+  #titreBudget .orange, .carte-budget .orange { color: #ffc46b; }
+  /* Verdict (20/12/2026) : pastille de couleur devant le titre du budget. */
+  #sBudget[data-verdict] #titreBudget::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: 50%; margin: 0 .35em .08em 0; vertical-align: middle; }
+  #sBudget[data-verdict="vert"] #titreBudget::before { background: #4ade80; }
+  #sBudget[data-verdict="orange"] #titreBudget::before { background: #ffc46b; }
+  #sBudget[data-verdict="rouge"] #titreBudget::before { background: var(--erreur-nuit); }
+  #sBudget[data-verdict=""] #titreBudget::before { display: none; }
   #sousTitre { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: var(--pale); }
   .phrase { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--brume); }
   .phrase b { color: var(--pale); font-weight: 600; }
@@ -1409,7 +1416,23 @@
     // Titre : une seule idée, la réponse à « pouvez-vous vous permettre de partir ? ».
     const k0 = f && f.capital;
     let titre, sous = "";
-    if (k0 && !k0.epuisement) {
+    // Verdict honnête (audit UX, lot 1, 20/12/2026) : marge en mois de dépenses, déficit après la retraite prolongé
+    // au-delà de la frise, couleur vert / orange / rouge (Moteur.verdictBudget).
+    const V = k0 ? verdictDe(s) : null;
+    $("sBudget").dataset.verdict = V ? V.niveau : "";
+    const ageA = (a) => a ? `, à ${ageTexte(a)}` : "";
+    const mDep = (n) => n >= 24 ? `plus de ${Math.floor(n / 12)} ans de dépenses` : `${n} mois de dépenses`;
+    if (k0 && !k0.epuisement && V && V.motif === "deficit-retraite") {
+      titre = `Votre épargne tient jusqu'à la retraite, <span class="orange">pas au‑delà</span>.`;
+      sous = `Votre retraite ne couvre pas vos dépenses : il manque ${e0(V.deficitRetraite)} par mois. À ce rythme, votre épargne est épuisée vers ${moisAn(V.epuisementProjete)}${ageA(V.agePrevu)}.`;
+    } else if (k0 && !k0.epuisement && V && V.niveau === "orange") {
+      titre = `Votre épargne tient, <span class="orange">de justesse</span>.`;
+      sous = `Au plus bas, il vous reste ${e0(V.pointBas.montant)}, soit ${V.margeMois ? `seulement ${mDep(V.margeMois)}` : "moins d'un mois de dépenses"}, fin ${moisAn(V.pointBas.mois)}.`;
+    } else if (k0 && !k0.epuisement && V) {
+      titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite et au‑delà." : "Votre épargne tient sur la période affichée.";
+      sous = `Au plus bas, il vous reste ${e0(V.pointBas.montant)}, soit ${mDep(V.margeMois)}, fin ${moisAn(V.pointBas.mois)}.`
+        + (V.motif === "baisse-lente" ? ` Votre retraite ne couvre pas tout à fait vos dépenses (${e0(V.deficitRetraite)} par mois) : l'épargne baisse ensuite lentement.` : "");
+    } else if (k0 && !k0.epuisement) {
       titre = d && d.pension ? "Votre épargne tient jusqu'à la retraite." : "Votre épargne tient sur la période affichée.";
       const bas = Moteur.pointBas(f);
       const auDepart = d && d.pension && k0.auDepart != null && Math.abs(bas.montant - k0.auDepart) < 1;
@@ -1769,8 +1792,13 @@
     h += `<line x1="0" x2="${W}" y1="${H - bas}" y2="${H - bas}" stroke="#23406e"/>` + dessinerAxe(ax, H);
     svg.innerHTML = h;
   }
+  // Verdict du budget pour une simulation (Moteur.verdictBudget), avec les options de capital saisies.
+  function verdictDe(s) {
+    const o = optionsFrise();
+    return s && s.frise && o.capital ? Moteur.verdictBudget(s.frise, { depart: s.depart && s.depart.depart, finContrat: s.simulation && s.simulation.finContrat, naissance: $("naissance").value || null, depenses: o.capital.depenses, depensesRetraite: o.capital.depensesRetraite, rendement: o.capital.rendement }) : null;
+  }
   function chiffres(s) {
-    const f = s.frise, d = s.depart, c = f.chiffres, kc = f.capital;
+    const f = s.frise, d = s.depart, c = f.chiffres, kc = f.capital, V = verdictDe(s);
     const J = Moteur.joursParType(phases(s));
     const libSans = `Sans revenu${d ? " avant la retraite" : ""}, après ${s.simulation.chomage && s.simulation.chomage.statut === "indemnise" ? "le chômage" : "le contrat"}`;
     // Mois sans revenu avant la retraite : ils ne comptent pour la retraite qu'avec l'inscription à France Travail
@@ -1796,7 +1824,7 @@
           + `</table>`;
       } else {
         hc = `<table style="margin-top:8px">${finContrat}<tr><td>Point bas, fin ${moisAn(bas.mois)}</td><td>${e0(bas.montant)}</td></tr>${kc.auDepart != null ? `<tr><td>Épargne au départ en retraite</td><td>${e0(kc.auDepart)}</td></tr>` : ""}<tr class="retenu"><td>Épargne à l'horizon</td><td>${e0(kc.final)}</td></tr>`
-          + `<tr><td>Épargne épuisée</td><td>jamais</td></tr></table>`;
+          + (V && V.epuisementProjete ? `<tr><td>Épargne épuisée, au rythme de la retraite</td><td><b class="${V.niveau === "orange" ? "orange" : ""}">vers ${moisAn(V.epuisementProjete)}</b></td></tr>` : `<tr><td>Épargne épuisée</td><td>pas sur la période affichée</td></tr>`) + `</table>`;
       }
     }
     $("chiffres").innerHTML = h + hc;
@@ -1833,7 +1861,7 @@
           ["Total jusqu'à la retraite", (s) => k(s.frise.chiffres.totalJusquARetraite)],
           ["Retraite par mois", (s) => s.depart && s.depart.pension ? e0(s.depart.pension) : "–"],
         ];
-        if (o.capital) L.push(["Épargne à l'horizon", (s) => s.frise.capital.final < 0 ? "épuisée" : k(s.frise.capital.final)], ["Épuisée en", (s) => s.frise.capital.epuisement ? moisCourt(s.frise.capital.epuisement) : "jamais"]);
+        if (o.capital) L.push(["Épargne à l'horizon", (s) => s.frise.capital.final < 0 ? "épuisée" : k(s.frise.capital.final)], ["Épuisée en", (s) => s.frise.capital.epuisement ? moisCourt(s.frise.capital.epuisement) : "après l'horizon"]);
         const d0 = c.aujourdHui.statut === "resultat" && c.aujourdHui.depart;
         const horizon = d0 ? (num("horizon") ? `${num("horizon")} an${num("horizon") > 1 ? "s" : ""} après la retraite` : "la retraite") : "la fin de la période affichée";
         let intro = "";
