@@ -1627,7 +1627,7 @@
       // Sans épargne ni dépenses, ce n'est pas encore le verdict : on le dit (signalé par le propriétaire le 20/12/2026,
       // le titre « N mois sans revenu » se lisait comme la réponse finale).
       const apres = r.chomage && r.chomage.statut === "indemnise" ? "la fin du chômage" : "la fin du contrat";
-      titre = sans ? `Avant votre épargne&nbsp;: ${duree(sans)} sans revenu entre ${apres} et la retraite.` : "Avant votre épargne&nbsp;: pas de période sans revenu avant la retraite.";
+      titre = sans ? `Sans compter votre épargne&nbsp;: ${duree(sans)} sans revenu entre ${apres} et la retraite.` : "Sans compter votre épargne&nbsp;: pas de période sans revenu avant la retraite.";
       sous = "Indiquez votre épargne et vos dépenses (étape 3) pour savoir si vous pouvez tenir."
         + (differe ? ` S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : "");
     } else if (d && d.pension) {
