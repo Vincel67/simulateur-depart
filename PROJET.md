@@ -618,7 +618,7 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Vérifié (Playwright 390 × 844, 375 × 667, 1440 × 900, 820 × 1180) : pas de débordement, menu, entrée dans l'outil, retour, vidéo (téléphone et ordinateur) ; aucune erreur. 311 tests.
 - Formule validée par le propriétaire (16 h 50) : « Sans compter votre épargne » (au lieu de « Avant votre épargne »). La veille doit aussi proposer la mise à jour de l'accueil (date du bandeau, entrées d'actualité, nombre de conventions).
 
-### 20/12/2026 – Allègement du parcours (branche `allegement`, non publiée)
+### 20/12/2026 – Allègement du parcours (branche `allegement`, publiée le 20/12 vers 17 h 40 avec l'accord du propriétaire)
 - Décisions du propriétaire (17 h 27), après les retours de Grok commentés par Claude : alléger, surtout sur téléphone ; documents proposés par défaut, sobres mais très visibles, saisie manuelle en option.
 - Étape 1 « Votre départ » : naissance, motif, date (3 champs) ; type de contrat derrière « C'est un CDD ? » (CDI par défaut) ; préavis, congés, somme négociée toujours repliés ; aides raccourcies.
 - Étape 2 renommée « Votre carrière » : deux imports sobres (bulletin de salaire ; relevé de carrière, qui passe la retraite en mode relevé), puis « Ou saisir vous-même › » qui déplie date d'entrée, âge au premier emploi, convention, salaire, temps partiel. Saisie dépliée d'office si un bulletin est lu ou si une valeur existe (exemples, conventions). Compteurs GoatCounter `import-releve-etape2`, `saisie-manuelle`.
