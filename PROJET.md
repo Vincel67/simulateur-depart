@@ -596,3 +596,15 @@ Limites relevées (non corrigées) :
 - Corrigé : renvois périmés aux anciennes étapes (« étape 4 », « étape 5 », « Étape 5 » dans le HTML).
 - Compteurs GoatCounter : `vue-chomage`, `vue-retraite`, `vue-detail` (une fois par visite, parcours complet, résultat affiché).
 - Page remplie sur téléphone (profil licenciement-60) : 7 899 px → 7 352 px environ (−7 %).
+
+### 20/12/2026, 14 h 20 – Audit indépendant (conversation sans mémoire, sans navigateur) : améliorations retenues, à faire
+Audit limité aux pages statiques (simulateur non exécuté). Notes partielles : confiance 11, conformité 12,5, rédaction 14, contenu 14,5, utilité 14 provisoire. Cas A recalculé par l'auditeur : indemnité ≈ 21 956 €, chômage 27 mois, retraite au 1er septembre 2029 (cohérent avec le site).
+À traiter, après vérification :
+1. Congés payés : champ replié (« Préavis, congés et somme négociée », 0 par défaut) → délai avant le chômage sous-estimé par défaut. Demander le solde de congés explicitement.
+2. Textes statiques (méthode, FAQ) : vérifier qu'aucun ne dit encore que la projection s'arrête à la retraite (le verdict projette au-delà depuis le lot 1). Préciser les phrases FAQ sur la retraite et le CSP.
+3. Nombre de conventions : FAQ « 47 » contre 43 ou 44 comptées par l'auditeur → recompter et harmoniser partout.
+4. Date de vérification des paramètres sur l'accueil : vide sans JavaScript (probable faux positif) → vérifier, l'écrire en dur si utile.
+5. Contact : « Nous écrire » vide sans JavaScript (protection anti-robots voulue) → envisager une alternative visible.
+6. Identité du responsable du traitement (RGPD, collecte d'emails) : « l'éditeur du site » probablement insuffisant → décision du propriétaire, avis juridique à obtenir.
+7. Inflation : option décidée le matin du 20/12, pas faite. Vérifier l'affirmation « allocations non revalorisées en 2026 » avant de la reprendre.
+8. Audit à refaire avec un navigateur (incognito + Claude in Chrome, ou agent séparé avec navigateur cloud) pour noter exactitude, clarté, parcours, téléphone, accessibilité, performance.
