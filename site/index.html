@@ -596,6 +596,20 @@
   body.pas-a-pas:not(.ecran-resultat) .titre-comprendre { display: none; }
   .replier { display: none; }
   .kpi em a { color: var(--ciel); white-space: nowrap; }
+  .rapide { margin-top: 20px; padding: 18px 16px 14px; border: 1px solid #c9dcf3; border-radius: 16px; background: #eaf2fc; }
+  .rapide h3 { margin: 0; font-size: 18px; line-height: 1.25; color: var(--marine); }
+  .rapide > p { margin: 6px 0 0; font-size: 15px; }
+  .rapide ul { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 20px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--marine); }
+  .rapide li::before { content: "✓"; margin-right: 7px; color: var(--lien); }
+  .rapide .imports { margin-top: 14px !important; }
+  .rapide .import { margin: 0; font-weight: 400; }
+  .rapide #etatBulletin { margin-top: 12px !important; }
+  .rapide.lu > p, .rapide.lu ul, .rapide.lu .imports, .rapide [data-modifier], .bloc .rapide:not(.lu) .autre-bulletin { display: none; }
+  @media (min-width: 1000px) and (max-width: 1180px) { .bloc label.a-completer:has(> input[type=date])::before { content: "●"; } }
+  .avec-appareil { display: none; }
+  @media (pointer: coarse) { .avec-appareil { display: flex; } }
+  .bloc label.lien-releve { display: inline-block; color: var(--lien); font-size: 15px; cursor: pointer; padding: 8px 0 2px; }
+  #debutReleve .petit { display: block; }
   .sous-preciser { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--doux); }
   #ajouterEpargne { width: 100%; min-height: 50px; margin-top: 16px; border: 0; border-radius: 999px; background: #fff; color: var(--nuit); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
   #ajouterEpargne[hidden] { display: none; }
@@ -735,7 +749,7 @@
             <button type="button" class="inst-cta" data-objectif="parcours">Commencer l'étude<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9 1l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <p class="inst-retraite">Seulement votre retraite&nbsp;? <button type="button" data-objectif="retraite">Estimez-la</button></p>
           </div>
-          <ol class="inst-etapes" aria-label="Comment ça se passe"><li><span><b>1.</b> 6 questions, sans document</span></li><li><span><b>2.</b> Votre résultat</span></li><li><span><b>3.</b> Plus précis, si vous voulez</span></li></ol>
+          <ol class="inst-etapes" aria-label="Comment ça se passe"><li><span><b>1.</b> Votre bulletin, ou 6 questions</span></li><li><span><b>2.</b> Votre résultat</span></li><li><span><b>3.</b> Plus précis, si vous voulez</span></li></ol>
           <button type="button" class="inst-video" data-demo aria-label="Comment ça marche : démonstration du parcours en vidéo, 1 minute"><span class="vignette"><img src="video/demo-affiche.jpg" alt="" width="40" height="64" loading="lazy"></span><span><b>Comment ça marche</b><span class="sous">Démonstration du parcours · 1 min</span></span></button>
         </div>
         <figure class="inst-cadre"><button type="button" data-demo aria-label="Voir la démonstration du parcours, 1 minute"><img src="video/demo-affiche.jpg" alt="" width="184" height="384" loading="lazy"></button><figcaption>Démonstration du parcours · 1 min</figcaption></figure>
@@ -863,8 +877,21 @@
     <p id="objectifChoisi" class="petit" hidden></p>
     <!-- 1. Départ -->
     <section class="bloc" id="sDepart" hidden>
-      <p class="etape">Sans document ni inscription</p>
+      <p class="etape">Sans inscription</p>
       <h2>Votre situation</h2>
+      <div class="rapide" id="debutBulletin">
+        <h3>Le plus simple : votre bulletin de salaire</h3>
+        <p>Il remplit pour vous&nbsp;:</p>
+        <ul><li>date d'entrée</li><li>salaire</li><li>convention collective</li><li>congés restants</li></ul>
+        <div class="imports">
+          <label class="import avec-appareil" for="photoBulletin" data-lieu="debut"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span><b>Prendre une photo</b></span></label>
+          <label class="import" for="fichierBulletin" data-lieu="debut"><span class="ico" aria-hidden="true">⇪</span><span><b>Importer mon bulletin</b><span>PDF ou photo</span></span></label>
+        </div>
+        <div id="lieuEtatDebut"></div>
+        <label class="lien-releve autre-bulletin" for="fichierBulletin" data-lieu="debut">Importer un autre bulletin ›</label>
+        <p class="petit">Facultatif. Lu sur votre appareil, jamais envoyé.</p>
+      </div>
+      <p class="separateur" id="ouManuel">ou remplissez vous-même</p>
       <div class="grille deux" style="margin-top:20px">
         <label data-requis>Date de naissance <input type="date" id="naissance" autocomplete="bday"></label>
         <label id="ligTypeContrat" hidden>Type de contrat <select id="typeContrat"><option value="cdi">CDI</option><option value="cdd">CDD</option></select></label>
@@ -896,6 +923,7 @@
           <span class="petit">Moyenne des 12 ou 3 derniers mois, primes comprises.</span>
         </label>
         <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Pour estimer votre retraite, études exclues.</span></label>
+        <div id="debutReleve"><label class="lien-releve" id="lienReleve" for="fichierPdf">Ou importer mon relevé de carrière (PDF) ›</label><span class="petit" id="etatReleveDebut">Retraite plus précise. À télécharger sur info-retraite.fr.</span></div>
       </div>
       <p class="petit" id="conventionChoisie" hidden style="margin:18px 0 0"></p>
       <div id="resultatDepart"></div>
@@ -908,8 +936,8 @@
       <p class="sous-preciser">Photo ou PDF : convention collective, primes, congés</p>
       <p class="intro">Facultatif. Lu sur votre appareil, jamais envoyé.</p>
       <div class="imports" id="imports">
-        <label class="import" for="photoBulletin"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span><b>Photographier mon bulletin</b><span>Bulletin de salaire papier, bien à plat</span></span></label>
-        <label class="import" for="fichierBulletin"><span class="ico" aria-hidden="true">⇪</span><span><b>Importer mon bulletin</b><span>PDF, ou photo déjà prise</span></span></label>
+        <label class="import avec-appareil" for="photoBulletin" data-lieu="panneau"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span><b>Photographier mon bulletin</b><span>Bulletin de salaire papier, bien à plat</span></span></label>
+        <label class="import" for="fichierBulletin" data-lieu="panneau"><span class="ico" aria-hidden="true">⇪</span><span><b>Importer mon bulletin</b><span>PDF, ou photo déjà prise</span></span></label>
       </div>
       <input type="file" id="photoBulletin" accept="image/*" capture="environment" hidden>
       <input type="file" id="fichierBulletin" accept="application/pdf,image/*" hidden>
@@ -1332,7 +1360,7 @@
     const m = modeRetraite;
     $("champsPdf").hidden = m !== "pdf";
     $("champsReleve").hidden = !(m === "releve" || (m === "pdf" && releveImporte));
-    $("ligAgeDebut").hidden = !avecRetraite();
+    $("ligAgeDebut").hidden = !avecRetraite() || modeEffectif() === "pdf"; $("debutReleve").hidden = !avecRetraite();
     $("ligAnneesSans").hidden = m !== "rapide";
     $("ligTrimCot").hidden = !(m === "pdf" || Number($("ageDebut").value) < 21);
     $("ligBenef").hidden = !Number($("enfants").value);
@@ -1402,6 +1430,7 @@
         + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
         + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
       $("ouSaisir").textContent = "lu sur votre bulletin, à vérifier";
+      if (questionsAuDebut) { $("debutBulletin").classList.add("lu"); $("ouManuel").textContent = "vérifiez et complétez"; $("debutBulletin").querySelector("h3").textContent = "Votre bulletin est lu"; }
       majAnnuel(); majNet();
     } catch (err) {
       console.error(err);
@@ -1413,6 +1442,14 @@
     calculer();
   }
   // Valeur vidée après lecture : reprendre la même photo ou le même fichier relance bien la lecture.
+  // Le message de lecture s'affiche là où le bulletin a été demandé : écran de saisie ou « Mon bulletin de salaire ».
+  const lieuPanneau = document.createComment("etatBulletin"); $("etatBulletin").before(lieuPanneau);
+  document.addEventListener("click", (ev) => {
+    const l = ev.target.closest("[data-lieu]");
+    if (!l || lectureEnCours) return;
+    if (l.dataset.lieu === "debut") { $("lieuEtatDebut").append($("etatBulletin")); placerQuestionsAuDebut(); } else lieuPanneau.after($("etatBulletin"));
+  });
+  function placerQuestionsAuDebut() { questionsAuDebut = true; $("conventionChoisie").after($("questions")); }
   for (const id of ["fichierBulletin", "photoBulletin"]) $(id).addEventListener("change", async (ev) => { const f = ev.target.files[0]; if (f) { await importerBulletin(f); ev.target.value = ""; } });
 
   async function importerPdf(fichier) {
@@ -1442,6 +1479,10 @@
     if (!f) return;
     if (modeRetraite !== "pdf") choisirModeRetraite("pdf", false);
     await importerPdf(f);
+    ev.target.value = "";
+    $("etatReleveDebut").innerHTML = $("etatPdf").innerHTML.replace(/ ?Vous pouvez corriger les valeurs ci-dessous\./, "");
+    $("lienReleve").textContent = releveImporte ? "Importer un autre relevé ›" : "Importer mon relevé de carrière (PDF) ›";
+    adapterRetraite(); calculer();
   });
   // CDD : type de contrat caché derrière un lien (CDI par défaut).
   function majTypeContrat() { const cdd = $("typeContrat").value === "cdd"; if (cdd) $("ligTypeContrat").hidden = false; $("lienCdd").closest("p").hidden = !$("ligTypeContrat").hidden; }
@@ -1510,7 +1551,7 @@
     };
     if (retraiteSeule()) {
       // Moteur : contrat rompu aujourd'hui et repris demain au même salaire, soit une carrière sans interruption.
-      const debut = `${Number(e.naissance.slice(0, 4)) + num("ageDebut")}${e.naissance.slice(4)}`;
+      const debut = `${Number(e.naissance.slice(0, 4)) + (num("ageDebut") || 20)}${e.naissance.slice(4)}`;
       return { naissance: e.naissance, entree: debut < aujourdHui ? debut : Moteur.ajouterMois(aujourdHui, -1), notification: aujourdHui, motif: "rupture-conventionnelle",
         salaireReference: e.salaireReference, joursConges: 0, supplementNegocie: 0, retraite: e.retraite, reponses: {},
         reprise: { date: Moteur.ajouterJours(aujourdHui, 1), salaireAnnuel: 12 * e.salaireReference } };
@@ -1588,7 +1629,7 @@
   // Étude « retraite seule » (25/12/2026) : trois questions, en supposant que l'on travaille jusqu'à la retraite au même salaire.
   // Si le contrat a déjà été décrit (venue d'une autre étude), on garde le départ indiqué.
   const retraiteSeule = () => objectif === "retraite" && !$("entree").value;
-  const contratComplet = () => retraiteSeule() ? $("naissance").value && Number($("salaire").value) > 0 && num("ageDebut") : $("naissance").value && $("entree").value && Number($("salaire").value) > 0 && $("entree").value > $("naissance").value;
+  const contratComplet = () => retraiteSeule() ? $("naissance").value && Number($("salaire").value) > 0 && (num("ageDebut") || modeEffectif() === "pdf") : $("naissance").value && $("entree").value && Number($("salaire").value) > 0 && $("entree").value > $("naissance").value;
   let dernier = null;
   function montrer(id, oui) { $(id).hidden = !(oui && SECTIONS[objectif].includes(id)); }
 
@@ -1598,6 +1639,7 @@
     majTypeContrat();
     const seule = retraiteSeule();
     for (const id of ["blocMotif", "ligEntree"]) $(id).hidden = seule;
+    $("debutBulletin").hidden = $("ouManuel").hidden = objectif === "retraite";
     if (seule) $("ligLienCdd").hidden = true;
     majAnnuel();
     const ok = contratComplet();
@@ -1921,7 +1963,7 @@
       titre = `Votre contrat prend fin le ${dateLongue(r.finContrat)}.`;
       sous = sans ? `Puis ${duree(sans)} sans revenu sur la période affichée.` : "";
       // Étude complète sans âge au premier emploi : la retraite manque encore, on dit comment l'obtenir (20/12/2026).
-      if (objectif === "parcours" && !$("ageDebut").value) sous = "Indiquez votre âge au premier emploi pour estimer votre retraite.";
+      if (objectif === "parcours" && !$("ageDebut").value && modeEffectif() !== "pdf") sous = "Indiquez votre âge au premier emploi pour estimer votre retraite.";
     }
     if (loin) sous = sous ? `${sous} ${ligneLoin}` : ligneLoin;
     $("titreBudget").innerHTML = titre;
@@ -2630,7 +2672,7 @@
     const idcc = new URLSearchParams(location.search).get("convention");
     if (!idcc || !Moteur.CONVENTIONS.some((c) => String(c.idcc) === idcc)) return;
     $("idccRecherche").value = ""; listerConventions(); $("idcc").value = idcc; reponses = [];
-    questionsAuDebut = true; $("conventionChoisie").after($("questions"));
+    placerQuestionsAuDebut();
     choisirObjectif("indemnite", false);
     setTimeout(() => $("sDepart").scrollIntoView({ behavior: "smooth" }), 60);
     const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`convention-${idcc}`) : n && setTimeout(() => compte(n - 1), 500);
