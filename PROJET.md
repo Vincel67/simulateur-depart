@@ -689,14 +689,14 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Lecture : comparer dans l'ordre `etude-parcours`, `etape-parcours-sContrat`, `etape-parcours-sEpargne`, `ecran-resultat-parcours`. Limites : événements d'étape envoyés seulement en pas à pas (écran de moins de 1 000 px), alors que `etude-parcours` compte aussi les ordinateurs ; revenir en arrière puis avancer recompte l'étape.
 - Vérifié (Playwright, Pixel 7 émulé, requêtes GoatCounter bloquées) : parcours complet, faux PDF, bulletin fictif lisible, retour puis Continuer ; aucune exception JavaScript. 318 tests. Présence en ligne contrôlée à 9 h 31.
 
-### 25/12/2026, soir – Photo du bulletin de salaire (branche `photo-bulletin`, NON publiée, accord du propriétaire attendu)
+### 25/12/2026, soir – Photo du bulletin de salaire (publiée le 25/12/2026 avec le parcours simplifié)
 - Demande du propriétaire : photographier son bulletin, au même niveau que l'import PDF et que la saisie manuelle. Étape 2 : trois boutons égaux (« Photographier mon bulletin », « Importer mon bulletin » PDF ou photo déjà prise, « Saisir moi-même »), puis le relevé de carrière en complément facultatif.
 - Lecture sur l'appareil avec Tesseract.js (src/photo-lignes.js ; fichiers copiés dans site/ocr/ par `npm run build`, environ 2,2 Mo compressés, chargés seulement pour une photo). Aucun envoi à un tiers, vérifié par relevé des échanges réseau.
 - Garde-fous : salaire de base contrôlé par heures × taux ; valeurs invraisemblables ou incohérentes écartées (salaire sous 1 000 € refusé, à saisir) ; seconde lecture si la date d'entrée ou le salaire manque ; message « comparez chaque chiffre avec votre bulletin ».
 - Compteurs GoatCounter ajoutés : `import-photo-ok`, `import-photo-echec`. `import-bulletin-*` ne concerne plus que les PDF.
 - Essais : 3 bulletins fictifs × 3 qualités de photo simulées, photo couchée, image illisible, PDF ; 325 tests. À faire : vraies photos sur iPhone et Android (jamais dans le dépôt). Limite connue : PDF scanné (image) non lu.
 
-### 25/12/2026, nuit – Parcours simplifié (branche `parcours-simplifie`, issue de `photo-bulletin`, NON publiée, accord du propriétaire attendu)
+### 25/12/2026, nuit – Parcours simplifié (publié le 25/12/2026, accord du propriétaire)
 - Constat : le 24/12, 9 études commencées, aucune étape 2 terminée. Hypothèse, non prouvée : la demande de documents avant tout résultat bloque. Consigne du propriétaire : un site simple.
 - Un seul écran de saisie, 6 questions, sans document (naissance, type de départ, date, entrée dans l'entreprise, salaire brut, âge au premier emploi), puis le résultat, annoncé comme première estimation avec ses hypothèses.
 - Après le résultat, « Rendre ce résultat plus précis », facultatif : bulletin (photo ou PDF, convention, congés, préavis, somme négociée), retraite (enfants et interruptions ; trimestres et points ; relevé PDF), épargne et dépenses.
