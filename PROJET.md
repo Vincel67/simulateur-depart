@@ -715,3 +715,8 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - « À propos » : origine du site en dernière section, après la méthode et les limites (cadre du privé, 57 ans, s'est posé ces questions). Aucun nom. Décision du propriétaire : rien sur l'accueil, un auteur non spécialiste n'y rassure pas ; ce sont les sources et les contrôles qui doivent convaincre.
 - Corrigé : étiquette « À la retraite : manque… » coupée à gauche du graphique d'épargne sur téléphone.
 - Compteurs ajoutés : `ouvre-autre-date`, `ouvre-impot`, `ouvre-comprendre`. Ajoutés au rapport quotidien ; `vue-chomage` et `vue-detail` ne partent plus qu'après l'ouverture de « Comprendre le calcul ».
+
+### 25/12/2026, 23 h – Comptage question par question (accord du propriétaire)
+- Constat du premier soir Reddit : 25 saisies commencées, 12 avec date d'entrée ou salaire, aucun clic sur la photo ou l'import. But : savoir à quelle question les visiteurs s'arrêtent.
+- Compteurs ajoutés, étude complète seulement, une fois par visite : `question-naissance`, `question-motif` (seulement si le choix par défaut est modifié), `question-notification`, `question-entree`, `question-salaire`, `question-ageDebut`, et `vu-encadre-bulletin` (encadré du bulletin visible à l'écran). Jamais la réponse. Un bulletin lu remplit les champs sans déclencher `question-*`.
+- Mentions légales : « questions remplies, jamais vos réponses ».

@@ -2670,7 +2670,26 @@
   });
   const plusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(calculer, 250); };
   let saisieCommencee = false, saisieManuelle = false, epargneComptee = false;
+  // Questions remplies par le visiteur (25/12/2026) : une fois par visite et par question, le nom de la question seulement,
+  // jamais la réponse. Valeurs plausibles exigées : l'iPhone propose la date du jour dès l'ouverture du calendrier.
+  const questionsComptees = new Set();
+  const remplie = {
+    naissance: (v) => { const age = new Date().getFullYear() - Number(v.slice(0, 4)); return age >= 14 && age <= 90; },
+    motif: (v) => !!v, notification: (v) => !!v,
+    entree: (v) => !!v && v < new Date().toISOString().slice(0, 10) && Number(v.slice(0, 4)) > 1940,
+    salaire: (v) => Number(v) >= 100, ageDebut: (v) => Number(v) >= 14 && Number(v) <= 30,
+  };
+  const compterQuestion = (el) => {
+    if (objectif !== "parcours" || !Object.hasOwn(remplie, el.id) || questionsComptees.has(el.id) || !el.value || !remplie[el.id](el.value)) return;
+    questionsComptees.add(el.id); compter(`question-${el.id}`);
+  };
+  // Encadré « Votre bulletin de salaire remplit la suite » réellement affiché à l'écran.
+  const obsBulletin = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && objectif === "parcours") { obsBulletin.disconnect(); compter("vu-encadre-bulletin"); }
+  }, { threshold: 0.5 });
+  obsBulletin.observe($("debutBulletin"));
   $("parcours").addEventListener("input", (ev) => {
+    compterQuestion(ev.target);
     if (!saisieCommencee) { saisieCommencee = true; compter("saisie-commencee"); }
     // Date d'entrée ou salaire tapés sans bulletin lu : saisie manuelle.
     if (!saisieManuelle && !bulletinLu && ["entree", "salaire"].includes(ev.target.id)) { saisieManuelle = true; compter("saisie-manuelle"); }
