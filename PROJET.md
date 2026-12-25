@@ -695,3 +695,14 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Garde-fous : salaire de base contrôlé par heures × taux ; valeurs invraisemblables ou incohérentes écartées (salaire sous 1 000 € refusé, à saisir) ; seconde lecture si la date d'entrée ou le salaire manque ; message « comparez chaque chiffre avec votre bulletin ».
 - Compteurs GoatCounter ajoutés : `import-photo-ok`, `import-photo-echec`. `import-bulletin-*` ne concerne plus que les PDF.
 - Essais : 3 bulletins fictifs × 3 qualités de photo simulées, photo couchée, image illisible, PDF ; 325 tests. À faire : vraies photos sur iPhone et Android (jamais dans le dépôt). Limite connue : PDF scanné (image) non lu.
+
+### 25/12/2026, nuit – Parcours simplifié (branche `parcours-simplifie`, issue de `photo-bulletin`, NON publiée, accord du propriétaire attendu)
+- Constat : le 24/12, 9 études commencées, aucune étape 2 terminée. Hypothèse, non prouvée : la demande de documents avant tout résultat bloque. Consigne du propriétaire : un site simple.
+- Un seul écran de saisie, 6 questions, sans document (naissance, type de départ, date, entrée dans l'entreprise, salaire brut, âge au premier emploi), puis le résultat, annoncé comme première estimation avec ses hypothèses.
+- Après le résultat, « Rendre ce résultat plus précis », facultatif : bulletin (photo ou PDF, convention, congés, préavis, somme négociée), retraite (enfants et interruptions ; trimestres et points ; relevé PDF), épargne et dépenses.
+- Convention choisie mais question sans réponse : le résultat reste affiché sans la convention, et c'est écrit. Venue d'une page de convention : la question reste sur l'écran de saisie.
+- Bulletin en photo : si la date d'entrée diffère, ou le salaire de plus de 25 %, la saisie du visiteur est gardée et l'écart signalé.
+- « Seulement votre retraite ? Estimez-la » : 3 questions. Hypothèse affichée : travail jusqu'à la retraite au même salaire (moteur : contrat repris le lendemain, `reprise`).
+- Corrigé au passage : le texte du bouton « Choisir mon relevé (PDF) » était illisible (sombre sur sombre).
+- Compteurs : ajoutés `saisie-commencee`, `ouvre-sContrat`, `ouvre-sEpargne`. N'arrivent plus, leurs écrans ayant disparu : `etape-parcours-sContrat`, `etape-parcours-sEpargne`, `saisie-manuelle`, `import-releve-etape2`. À la publication : adapter le rapport d'audience quotidien, et refaire la vidéo de démonstration (elle montre l'ancien parcours).
+- Essais : 325 tests ; navigateur en 360, 412, 820 et 1440 px (étude complète, retraite seule, CDD, arrivée par convention et par exemple, photo, bulletin PDF, relevé PDF fictif). À faire : vrais téléphones.

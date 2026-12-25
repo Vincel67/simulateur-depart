@@ -114,8 +114,6 @@
   #sousTitre { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: var(--pale); }
   #noteEstimation { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--brume-2); }
   #noteEstimation a { color: var(--ciel); }
-  #noteHypotheses { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--brume-2); }
-  #noteHypotheses .lien { color: var(--ciel); padding: 0; font-size: inherit; }
   .phrase { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--brume); }
   .phrase b { color: var(--pale); font-weight: 600; }
   section.bloc .phrase { color: var(--doux); font-size: 15.5px; }
@@ -239,7 +237,7 @@
   @media (min-width: 560px) { .imports { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 720px) { .imports.trois { grid-template-columns: 1fr 1fr 1fr; } }
   @media (min-width: 560px) and (max-width: 719px) { .imports.trois { grid-template-columns: 1fr; } }
-  #imports .import, #importReleve { margin: 0; gap: 12px; font-weight: 400; color: var(--encre); }
+  #imports .import { margin: 0; gap: 12px; font-weight: 400; color: var(--encre); }
   .import.actif { border-color: var(--marine); box-shadow: inset 0 0 0 1px var(--marine); }
   .lien-discret { margin: 6px 0 0; font-size: 14.5px; }
   .lien-discret .lien { padding: 6px 0; }
@@ -289,7 +287,6 @@
   .separateur { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; font-size: 13px; color: var(--doux); }
   .separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--trait-clair); }
   .bouton-fichier { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--marine); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-  #changerMode { margin-top: 10px; padding: 0; }
   label.a-completer:has(> input[type=date])::before { right: 30px; }
   .tuile.actif { border-color: var(--marine); box-shadow: inset 0 0 0 1px var(--marine); background: var(--voile); }
   .tuile b { display: block; font-weight: 600; color: var(--encre); }
@@ -367,7 +364,7 @@
     .mise-en-page { display: flex; flex-direction: column; }
     .colonne-saisie { display: contents; }
     aside.colonne-budget { order: 1; margin-top: 32px; }
-    #sChomage, body[data-objectif="parcours"] #sRetraite { order: 2; }
+    #sChomage { order: 3; }
     #sRevenus, #suiteBas { order: 3; }
   }
   @media (min-width: 1000px) {
@@ -592,8 +589,22 @@
   .bloc label.a-completer::before { right: 14px; }
   .bloc label.a-completer:has(> input[type=date])::before { right: 44px; }
   .bloc label { color: var(--marine); font-weight: 600; }
+  .bloc label.bouton-fichier { color: #fff; }
   .bloc label .petit, .bloc label span.petit { color: var(--doux); font-weight: 400; }
-  .titre-comprendre, .retour-etape, .replier { display: none; }
+  .retour-etape { display: none; }
+  .titre-comprendre { margin: 26px 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); scroll-margin-top: 90px; }
+  body.pas-a-pas:not(.ecran-resultat) .titre-comprendre { display: none; }
+  .replier { display: none; }
+  .kpi em a { color: var(--ciel); white-space: nowrap; }
+  .sous-preciser { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--doux); }
+  #ajouterEpargne { width: 100%; min-height: 50px; margin-top: 16px; border: 0; border-radius: 999px; background: #fff; color: var(--nuit); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  #ajouterEpargne[hidden] { display: none; }
+  #resultatDepart.ok { display: none; }
+  body.outil section.bloc.repliable { background: #fff; border: 1px solid var(--trait-clair) !important; border-radius: 14px; padding: 14px 16px !important; margin-top: 10px !important; }
+  body.outil section.bloc.repliable h2 { font-size: 18px; letter-spacing: -.01em; margin-top: 2px; }
+  .voir-resultat { display: none; }
+  body.pas-a-pas .voir-resultat { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 24px; }
+  section.bloc.repliable > .etape { display: none; }
   /* Pas à pas sur téléphone et tablette en portrait : une étape par écran, puis l'écran du résultat. */
   body.pas-a-pas { background: #f6f8fb; }
   body.pas-a-pas footer { background: #f6f8fb; }
@@ -630,11 +641,15 @@
   .barre-suite .principal { display: block; width: 100%; max-width: 560px; margin: 0 auto; min-height: 54px; border-radius: 12px; font-size: 17px; }
   body.pas-a-pas .retour-etape { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 0 14px; padding: 0 6px; border: 0; background: none; color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
   body.pas-a-pas .retour-etape[hidden] { display: none; }
-  body.pas-a-pas.ecran-resultat .titre-comprendre { display: block; order: 2; margin: 22px 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
-  body.pas-a-pas.ecran-resultat section.bloc.repliable { order: 2; background: #fff; border: 1px solid var(--trait-clair) !important; border-radius: 14px; padding: 14px 16px !important; margin-top: 10px !important; }
-  body.pas-a-pas.ecran-resultat section.bloc.repliable h2 { font-size: 18px; letter-spacing: -.01em; margin-top: 2px; }
-  body.pas-a-pas.ecran-resultat section.bloc.repliable:not(.ouverte) > :not(.etape):not(h2):not(.replier) { display: none !important; }
-  body.pas-a-pas.ecran-resultat .replier { display: inline-flex; align-items: center; min-height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--lien); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  body.pas-a-pas.ecran-resultat .titre-comprendre { order: 3; }
+  body.pas-a-pas.ecran-resultat .colonne-saisie #sChomage { order: 3 !important; }
+  body.pas-a-pas.ecran-resultat #titrePreciser { order: 2; }
+  body.pas-a-pas.ecran-resultat section.bloc.repliable { order: 3; }
+  body.pas-a-pas.ecran-resultat #sEpargne, body.pas-a-pas.ecran-resultat #sContrat, body.pas-a-pas.ecran-resultat #sRetraite { order: 2 !important; }
+  section.bloc.repliable { background: #fff; border: 1px solid var(--trait-clair) !important; border-radius: 14px; padding: 14px 16px !important; margin-top: 10px !important; }
+  section.bloc.repliable h2 { font-size: 18px; letter-spacing: -.01em; margin-top: 2px; }
+  section.bloc.repliable:not(.ouverte) > :not(h2):not(.sous-preciser):not(.replier) { display: none !important; }
+  section.bloc.repliable .replier { display: inline-flex; align-items: center; min-height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; color: var(--lien); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
   body.pas-a-pas.ecran-resultat #sRevenus { order: 3; }
   /* En-tête compact du pas à pas (20/12/2026, 18 h 39) : une ligne « ‹ + nom du site », la frise en traits fins, puis le bandeau de l'étape. */
   .ligne-pas { display: none; }
@@ -690,7 +705,6 @@
   .apercu-depart p + p { margin-top: 6px; }
   .apercu-depart .doux { color: #44546a; font-size: 13.5px; }
   body.pas-a-pas section.bloc.courante > .apercu-depart { margin-top: 22px; }
-  body:not(.ecran-resultat) #sResumeDepart { display: none !important; }
 </style>
 </head>
 <body class="accueil-seul">
@@ -719,9 +733,9 @@
           <p class="inst-accroche">Indemnité, chômage, retraite et épargne, calculés selon les règles en vigueur et votre situation, mois par mois jusqu'à la retraite.</p>
           <div class="inst-actions">
             <button type="button" class="inst-cta" data-objectif="parcours">Commencer l'étude<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13M9 1l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <p class="inst-retraite">Seulement votre retraite&nbsp;? <button type="button" data-objectif="retraite">Importez votre relevé</button></p>
+            <p class="inst-retraite">Seulement votre retraite&nbsp;? <button type="button" data-objectif="retraite">Estimez-la</button></p>
           </div>
-          <ol class="inst-etapes" aria-label="Les 3 étapes"><li><span><b>1.</b> Votre départ</span></li><li><span><b>2.</b> Votre carrière</span></li><li><span><b>3.</b> Votre budget</span></li></ol>
+          <ol class="inst-etapes" aria-label="Comment ça se passe"><li><span><b>1.</b> 6 questions, sans document</span></li><li><span><b>2.</b> Votre résultat</span></li><li><span><b>3.</b> Plus précis, si vous voulez</span></li></ol>
           <button type="button" class="inst-video" data-demo aria-label="Comment ça marche : démonstration du parcours en vidéo, 1 minute"><span class="vignette"><img src="video/demo-affiche.jpg" alt="" width="40" height="64" loading="lazy"></span><span><b>Comment ça marche</b><span class="sous">Démonstration du parcours · 1 min</span></span></button>
         </div>
         <figure class="inst-cadre"><button type="button" data-demo aria-label="Voir la démonstration du parcours, 1 minute"><img src="video/demo-affiche.jpg" alt="" width="184" height="384" loading="lazy"></button><figcaption>Démonstration du parcours · 1 min</figcaption></figure>
@@ -787,8 +801,8 @@
         <p class="surtitre" id="surtitre">Votre budget jusqu'à la retraite</p>
         <h2 id="titreBudget"></h2>
         <p id="sousTitre" hidden></p>
-        <p id="noteHypotheses" hidden>Calcul fait avec 0 jour de congés restants. <button type="button" class="lien" id="preciserConges">Préciser ›</button></p>
-        <p id="noteEstimation" hidden>Retraite estimée à partir de votre âge au premier emploi. <a href="#sRetraite">Importer votre relevé pour un résultat fiable ›</a></p>
+        <button type="button" id="ajouterEpargne" hidden>Ajouter mon épargne et mes dépenses</button>
+        <p id="noteEstimation" hidden><span id="noteTexte"></span> <a href="#titrePreciser" id="versPreciser">Préciser ›</a></p>
         <div class="choix-impot" role="radiogroup" aria-label="Montants affichés">
           <button type="button" role="radio" aria-checked="true" data-impot="avant">Avant impôt</button>
           <button type="button" role="radio" aria-checked="false" data-impot="apres">Après impôt</button>
@@ -849,13 +863,13 @@
     <p id="objectifChoisi" class="petit" hidden></p>
     <!-- 1. Départ -->
     <section class="bloc" id="sDepart" hidden>
-      <p class="etape">Étape 1</p>
-      <h2>Votre départ</h2>
+      <p class="etape">Sans document ni inscription</p>
+      <h2>Votre situation</h2>
       <div class="grille deux" style="margin-top:20px">
         <label data-requis>Date de naissance <input type="date" id="naissance" autocomplete="bday"></label>
         <label id="ligTypeContrat" hidden>Type de contrat <select id="typeContrat"><option value="cdi">CDI</option><option value="cdd">CDD</option></select></label>
       </div>
-      <p class="lien-discret"><button type="button" class="lien" id="lienCdd">C'est un CDD&nbsp;?</button></p>
+      <p class="lien-discret" id="ligLienCdd"><button type="button" class="lien" id="lienCdd">C'est un CDD&nbsp;?</button></p>
       <div class="grille" id="blocCdd" hidden style="margin-top:16px">
         <div class="grille deux">
           <label>Nature du CDD <select id="cddType"></select></label>
@@ -864,8 +878,8 @@
         <label><span>Total des salaires bruts perçus pendant le CDD (€) <span class="petit">· facultatif</span></span><input type="number" id="cddTotal" min="0" step="any" inputmode="decimal">
           <span class="petit">La somme des salaires bruts de vos bulletins. Vide : estimée à partir du salaire mensuel et de la durée du contrat.</span></label>
       </div>
-      <div class="grille" style="margin-top:22px">
-        <label>Motif <select id="motif"></select><span class="petit" id="aideMotif" hidden>CSP : contrat de sécurisation professionnelle, proposé par l'employeur lors d'un licenciement économique (entreprises de moins de 1 000 salariés). Il remplace le préavis et ouvre une allocation plus élevée pendant 12 mois.</span></label>
+      <div class="grille" id="blocMotif" style="margin-top:22px">
+        <label>Type de départ <select id="motif"></select><span class="petit" id="aideMotif" hidden>CSP : contrat de sécurisation professionnelle, proposé par l'employeur lors d'un licenciement économique (entreprises de moins de 1 000 salariés). Il remplace le préavis et ouvre une allocation plus élevée pendant 12 mois.</span></label>
         <div class="grille deux" id="blocCddDepart" hidden>
           <label>À la fin, l'employeur vous propose un CDI <select id="cddCdi"><option value="">Non</option><option value="accepte">Oui, je l'accepte</option><option value="refuse">Oui, je le refuse</option></select></label>
           <label id="ligRefus2" class="consent" hidden><span><input type="checkbox" id="cddRefus2"> C'est mon deuxième refus de CDI après un CDD en 12 mois</span></label>
@@ -873,56 +887,42 @@
         <label data-requis><span id="libNotif">Date de notification</span> <input type="date" id="notification">
           <span class="petit" id="aideNotif">Le jour où la lettre de licenciement est présentée. Le préavis commence à cette date.</span></label>
       </div>
-      <details>
-        <summary id="titreOptionsDepart">Préavis et somme négociée</summary>
-        <div class="grille">
-          <label>Préavis
-            <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
+      <div class="grille deux" style="margin-top:22px">
+        <label data-requis id="ligEntree">Date d'entrée dans l'entreprise <input type="date" id="entree"></label>
           <label id="ligAnterieur" hidden>Mois travaillés chez d'autres employeurs dans les 2 dernières années (3 ans à partir de 55 ans)
             <input type="number" id="moisAnterieur" min="0" max="36" inputmode="numeric"><span class="petit">Ils comptent pour ouvrir vos droits au chômage.</span></label>
-          <label id="ligDateDepart" hidden>Date de départ convenue <input type="date" id="dateDepart"><span class="petit">Vide : le jour de la notification.</span></label>
-          <label><span>Somme négociée en plus du minimum (€) <span class="petit">· facultatif</span></span><input type="number" id="supplement" min="0" step="any" inputmode="decimal" value="0">
-            <span class="petit">Au-delà du minimum légal. Elle retarde le début du chômage.</span></label>
-        </div>
-      </details>
+        <label data-requis>Salaire brut mensuel (€)
+          <input type="number" id="salaire" min="0" step="any" inputmode="decimal" placeholder="Par exemple 3 200">
+          <span class="petit">Moyenne des 12 ou 3 derniers mois, primes comprises.</span>
+        </label>
+        <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Pour estimer votre retraite, études exclues.</span></label>
+      </div>
+      <p class="petit" id="conventionChoisie" hidden style="margin:18px 0 0"></p>
+      <div id="resultatDepart"></div>
     </section>
 
-    <!-- 2. Salaire -->
+    <p class="titre-comprendre" id="titrePreciser">Rendre ce résultat plus précis</p>
+    <!-- Précision : bulletin de salaire et contrat -->
     <section class="bloc" id="sContrat" hidden>
-      <p class="etape">Étape 2</p>
-      <h2>Votre carrière</h2>
-      <div class="apercu-depart" id="apercuDepart" hidden></div>
-      <p class="intro" id="introCarriere">Choisissez ce qui vous arrange. Vos documents restent sur votre appareil.</p>
-      <div class="imports trois" id="imports">
+      <h2>Mon bulletin de salaire</h2>
+      <p class="sous-preciser">Photo ou PDF : convention collective, primes, congés</p>
+      <p class="intro">Facultatif. Lu sur votre appareil, jamais envoyé.</p>
+      <div class="imports" id="imports">
         <label class="import" for="photoBulletin"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span><b>Photographier mon bulletin</b><span>Bulletin de salaire papier, bien à plat</span></span></label>
         <label class="import" for="fichierBulletin"><span class="ico" aria-hidden="true">⇪</span><span><b>Importer mon bulletin</b><span>PDF, ou photo déjà prise</span></span></label>
-        <button type="button" class="import" id="saisirMoiMeme" aria-expanded="false" aria-controls="saisieManuelle"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></span><span><b>Saisir moi-même</b><span>Sans document : date d'entrée et salaire</span></span></button>
       </div>
       <input type="file" id="photoBulletin" accept="image/*" capture="environment" hidden>
       <input type="file" id="fichierBulletin" accept="application/pdf,image/*" hidden>
       <div class="petit" id="etatBulletin" role="status" style="margin-top:8px"></div>
-      <div id="blocReleve">
-        <p class="petit" style="margin:18px 0 8px">En plus, pour une retraite plus précise (facultatif)</p>
-        <button type="button" class="import" id="importReleve"><span class="ico" aria-hidden="true">⇪</span><span><b>Relevé de carrière (PDF)</b><span>Vos trimestres et vos points</span></span></button>
-      </div>
-      <div class="petit" id="etatReleveCourt" style="margin-top:4px"></div>
-      <div id="saisieManuelle" hidden>
-      <p class="separateur" id="ouSaisir">vos informations</p>
-      <div class="grille deux">
-        <label data-requis>Date d'entrée dans l'entreprise <input type="date" id="entree"></label>
-        <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Pour estimer votre retraite.</span></label>
-      </div>
-      <div class="grille" style="margin-top:26px">
+      <p class="separateur" id="ouSaisir">ou complétez vous-même</p>
+      <div class="grille">
         <div style="display:grid;gap:6px">
           <label for="idccRecherche">Convention collective</label>
           <input type="search" id="idccRecherche" placeholder="Rechercher : métallurgie, Syntec, numéro…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <select id="idcc" aria-label="Convention collective"><option value="">Aucune ou je ne sais pas (règles du Code du travail)</option></select>
           <span class="petit" id="aideIdcc" aria-live="polite">Elle figure sur votre fiche de paie.</span>
         </div>
-        <label data-requis>Salaire brut mensuel (€)
-          <input type="number" id="salaire" min="0" step="any" inputmode="decimal" placeholder="Par exemple 3 200">
-          <span class="petit">Moyenne des 12 ou 3 derniers mois, primes comprises.</span>
-        </label>
+        <div id="questions"></div>
         <div class="deduit" id="resumeAnnuel">Sur 12 mois : <b class="chiffre" id="valAnnuel">–</b> <span id="origineAnnuel">(12 × salaire mensuel)</span>
           <button type="button" class="lien" id="modifierAnnuel">Modifier</button></div>
         <div class="deduit" id="resumeNet" style="margin-top:-22px">Net estimé : <b class="chiffre" id="valNet">–</b> <span id="origineNet">par mois, avant impôt (77 % du brut)</span>
@@ -953,15 +953,54 @@
           <span class="petit">Le « cumul brut annuel » de votre fiche de paie de décembre. Sert au chômage et à la retraite. Effacez pour revenir à 12 × le salaire mensuel.</span>
         </label>
       </div>
-      </div>
-      <div id="questions"></div>
-      <div id="resultatDepart"></div>
+      <details>
+        <summary id="titreOptionsDepart">Préavis et somme négociée</summary>
+        <div class="grille">
+          <label>Préavis
+            <select id="dispense"><option value="">Je l'effectue</option><option value="employeur">Dispensé par l'employeur (payé, même date de fin)</option><option value="salarie">Dispensé à ma demande (non payé, départ anticipé)</option></select></label>
+          <label id="ligDateDepart" hidden>Date de départ convenue <input type="date" id="dateDepart"><span class="petit">Vide : le jour de la notification.</span></label>
+          <label><span>Somme négociée en plus du minimum (€) <span class="petit">· facultatif</span></span><input type="number" id="supplement" min="0" step="any" inputmode="decimal" value="0">
+            <span class="petit">Au-delà du minimum légal. Elle retarde le début du chômage.</span></label>
+        </div>
+      </details>
     </section>
 
-    <!-- 3. Budget -->
+    <!-- Retraite : plus de précision -->
+    <section class="bloc" id="sRetraite" hidden>
+      <h2>Ma retraite</h2>
+      <p class="sous-preciser">Interruptions, enfants, trimestres ou relevé de carrière</p>
+      <div class="grille deux" style="margin-top:22px">
+        <label>Nombre d'enfants <input type="number" id="enfants" min="0" max="15" inputmode="numeric" value="0"></label>
+        <label id="ligBenef" hidden>Trimestres pour enfants
+          <select id="benef"><option value="tous">Je les ai tous (en général la mère)</option><option value="partiel">Partagés avec l'autre parent</option><option value="non">L'autre parent les a tous</option></select></label>
+        <label id="ligAnneesSans"><span>Années sans travail depuis votre premier emploi <span class="petit">· 0 si vous avez toujours travaillé</span></span><input type="number" id="anneesSans" min="0" inputmode="numeric" value="0"></label>
+      </div>
+      <p class="separateur" id="introRetraite">pour un montant plus sûr</p>
+      <div class="tuiles" id="modesRetraite">
+        <button type="button" class="tuile" data-mode="releve"><span class="ico">✎</span><span><b>Je connais mes trimestres et mes points</b><span>Deux chiffres à recopier.</span></span></button>
+        <button type="button" class="tuile" data-mode="pdf"><span class="ico">⇪</span><span><b>J'ai mon relevé de carrière (PDF)</b><span>Le plus précis. Lu sur votre appareil, jamais envoyé.</span></span></button>
+        <button type="button" class="tuile" data-mode="rapide"><span class="ico">≈</span><span><b>Revenir à l'estimation simple</b><span>Sans relevé.</span></span></button>
+      </div>
+      <div id="champsPdf" hidden style="margin-top:22px">
+        <label class="bouton-fichier" for="fichierPdf">Choisir mon relevé (PDF)</label>
+        <input type="file" id="fichierPdf" accept="application/pdf" hidden>
+        <p class="petit" id="etatPdf">Où le trouver&nbsp;: sur <b>info-retraite.fr</b>, « Mon relevé de carrière » › « Télécharger ». Nous ne vous demanderons jamais vos identifiants.</p>
+      </div>
+      <div id="champsReleve" hidden class="grille deux" style="margin-top:22px">
+        <label><span><span class="def" tabindex="0" data-def="Tous les trimestres retenus pour la retraite : travail, mais aussi chômage, maladie, maternité, service militaire. Total en haut du relevé.">Trimestres validés</span>, tous régimes</span> <input type="number" id="trim" min="0" inputmode="numeric"><span class="petit">Total en haut du relevé.</span></label>
+        <label>Points Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal"><span class="petit">Total de la partie Agirc-Arrco.</span></label>
+        <p class="petit" id="samCalcule" hidden style="grid-column:1/-1;margin:0"></p>
+        <label id="ligSam"><span id="libSam">Moyenne de vos 25 meilleures années de salaire (€), facultatif</span> <input type="number" id="sam" min="0" step="any" inputmode="decimal"><span class="petit" id="aideSam">Ne figure pas sur le relevé. Laissez vide : elle est estimée.</span></label>
+        <label id="ligTrimCot"><span><span class="def" tabindex="0" data-def="Trimestres où vous avez réellement travaillé et cotisé, sans chômage ni maladie. Ils comptent pour un départ anticipé « carrière longue ».">Trimestres travaillés</span></span> <input type="number" id="trimCot" min="0" inputmode="numeric"><span class="petit">Sans chômage ni maladie. Ne sert que pour un départ anticipé (carrière longue).</span></label>
+      </div>
+      <div id="resultatRetraite"></div>
+
+    </section>
+
+    <!-- Précision : épargne et dépenses -->
     <section class="bloc" id="sEpargne" hidden>
-      <p class="etape">Étape 3</p>
-      <h2>Votre budget</h2>
+      <h2>Mon épargne et mes dépenses</h2>
+      <p class="sous-preciser">Pour savoir jusqu'à quand vous pouvez tenir</p>
 
       <div class="grille deux" style="margin-top:22px">
         <label>Épargne disponible (€) <input type="number" id="epargne" min="0" step="any" inputmode="decimal" placeholder="Par exemple 40 000"></label>
@@ -991,41 +1030,6 @@
 
     </section>
 
-    <!-- Retraite : plus de précision -->
-    <section class="bloc" id="sRetraite" hidden>
-      <p class="etape">Plus tard</p>
-      <h2>Votre retraite</h2>
-      <p class="intro" id="introRetraite">Choisissez une méthode, une seule suffit.</p>
-      <div class="tuiles" id="modesRetraite" style="margin-top:16px">
-        <button type="button" class="tuile" data-mode="pdf"><span class="ico">⇪</span><span><b>Importer mon relevé de carrière (PDF)</b><span>Le plus précis. Rien à saisir. Le fichier reste sur votre appareil.</span></span></button>
-        <button type="button" class="tuile" data-mode="releve"><span class="ico">✎</span><span><b>Saisir les chiffres de mon relevé</b><span>Trimestres et points Agirc-Arrco.</span></span></button>
-        <button type="button" class="tuile" data-mode="rapide"><span class="ico">≈</span><span><b>Estimation rapide</b><span>Sans relevé, à partir de votre âge et de votre salaire. Moins fiable.</span></span></button>
-      </div>
-
-      <button type="button" class="lien" id="changerMode" hidden>Changer de méthode</button>
-      <div id="champsPdf" hidden style="margin-top:22px">
-        <label class="bouton-fichier" for="fichierPdf">Choisir mon relevé (PDF)</label>
-        <input type="file" id="fichierPdf" accept="application/pdf" hidden>
-        <p class="petit" id="etatPdf">Sur <b>info-retraite.fr</b>, connectez-vous avec FranceConnect, puis « Mon relevé de carrière » › « Télécharger ».</p>
-      </div>
-      <div id="champsReleve" hidden class="grille deux" style="margin-top:22px">
-        <label><span><span class="def" tabindex="0" data-def="Tous les trimestres retenus pour la retraite : travail, mais aussi chômage, maladie, maternité, service militaire. Total en haut du relevé.">Trimestres validés</span>, tous régimes</span> <input type="number" id="trim" min="0" inputmode="numeric"><span class="petit">Total en haut du relevé.</span></label>
-        <label>Points Agirc-Arrco <input type="number" id="points" min="0" step="any" inputmode="decimal"><span class="petit">Total de la partie Agirc-Arrco.</span></label>
-        <p class="petit" id="samCalcule" hidden style="grid-column:1/-1;margin:0"></p>
-        <label id="ligSam"><span id="libSam">Moyenne de vos 25 meilleures années de salaire (€), facultatif</span> <input type="number" id="sam" min="0" step="any" inputmode="decimal"><span class="petit" id="aideSam">Ne figure pas sur le relevé. Laissez vide : elle est estimée.</span></label>
-        <label id="ligTrimCot"><span><span class="def" tabindex="0" data-def="Trimestres où vous avez réellement travaillé et cotisé, sans chômage ni maladie. Ils comptent pour un départ anticipé « carrière longue ».">Trimestres travaillés</span></span> <input type="number" id="trimCot" min="0" inputmode="numeric"><span class="petit">Sans chômage ni maladie. Ne sert que pour un départ anticipé (carrière longue).</span></label>
-      </div>
-      <div class="grille deux" style="margin-top:22px">
-        <label>Nombre d'enfants <input type="number" id="enfants" min="0" max="15" inputmode="numeric" value="0"></label>
-        <label id="ligBenef" hidden>Trimestres pour enfants
-          <select id="benef"><option value="tous">Je les ai tous (en général la mère)</option><option value="partiel">Partagés avec l'autre parent</option><option value="non">L'autre parent les a tous</option></select></label>
-        <label id="ligAnneesSans"><span>Années sans travail depuis (études exclues) <span class="petit">· 0 si vous avez toujours travaillé</span></span><input type="number" id="anneesSans" min="0" inputmode="numeric" value="0"></label>
-      </div>
-      <div id="resultatRetraite"></div>
-
-    </section>
-
-    
     <!-- 6. Le détail -->
     <section class="bloc" id="sRevenus" hidden>
       <p class="etape">Le détail</p>
@@ -1184,16 +1188,16 @@
   $("notification").value = aujourdHui;
 
   // ---------- Objectif choisi à l'accueil ----------
-  // Parcours en 3 étapes (lot 3, 20/12/2026) : départ (et âge au premier emploi), salaire, budget ; chômage et retraite
+  // Sections de chaque étude. Saisie : sDepart seul ; sContrat, sRetraite et sEpargne précisent ; chômage et retraite
   // deviennent des résultats à préciser, après le verdict.
   const SECTIONS = { indemnite: ["sBudget", "sDepart", "sContrat"], chomage: ["sBudget", "sDepart", "sContrat", "sChomage"],
     retraite: ["sBudget", "sDepart", "sContrat", "sRetraite"], parcours: ["sBudget", "sDepart", "sContrat", "sEpargne", "sChomage", "sRetraite", "sRevenus"] };
   // Étapes de saisie numérotées ; les autres sections sont des résultats ou des compléments.
-  const etapesDe = (o) => SECTIONS[o].filter((id) => !["sBudget", "sRevenus", "sChomage"].includes(id) && !(o === "parcours" && id === "sRetraite"));
+  // Parcours simplifié (25/12/2026) : un seul écran de saisie, sans document ; le reste précise le résultat.
+  const etapesDe = () => ["sDepart"];
   const avecRetraite = () => !!objectif && SECTIONS[objectif].includes("sRetraite");
   const departComplet = () => !!($("naissance").value && $("notification").value);
   // Étape 2 complète : contrat, plus l'âge au premier emploi quand la retraite est estimée sans relevé.
-  const carriereComplete = () => contratComplet() && (modeRetraite !== "rapide" || !avecRetraite() || !!$("ageDebut").value);
   let objectif = null;
   // Historique : l'accueil et l'outil sont deux états de la même adresse. Entrer dans l'outil ajoute une entrée,
   // le bouton retour ramène à l'accueil (saisie conservée), « suivant » rouvre l'outil.
@@ -1216,8 +1220,7 @@
     $("objectifChoisi").hidden = true; // une seule entrée (« Faire le calcul ») : rien à rappeler
     $("changerObjectif").onclick = revenirAccueil;
     document.body.dataset.objectif = o;
-    if (o === "retraite" && !modeRetraite) choisirModeRetraite("pdf", false);
-    if (o === "parcours" && !modeRetraite) choisirModeRetraite("rapide", false);
+    if ((o === "retraite" || o === "parcours") && !modeRetraite) choisirModeRetraite("rapide", false);
     adapterRetraite();
     calculer();
     // Sur téléphone, le budget est en bas : sans résultat encore, on arrive sur la première étape.
@@ -1317,25 +1320,19 @@
   let modeRetraite = null, releveImporte = null, samRemplace = false, samCalc = null;
   function choisirModeRetraite(m, recalculer = true) {
     modeRetraite = m;
-    // Une fois la méthode choisie, les autres disparaissent : on ne croit pas devoir remplir les trois.
-    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.classList.toggle("actif", t.dataset.mode === m); t.hidden = !!m && t.dataset.mode !== m; });
-    $("changerMode").hidden = !m;
-    $("introRetraite").hidden = !!m; // méthode choisie : la consigne n'a plus lieu d'être (lot 4)
+    // La méthode en cours n'est pas reproposée ; l'estimation simple reste la base tant qu'aucune autre n'est remplie.
+    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.hidden = t.dataset.mode === (m || "rapide"); });
     adapterRetraite();
     if (recalculer) calculer();
   }
   document.querySelectorAll("#modesRetraite .tuile").forEach((t) => t.addEventListener("click", () => choisirModeRetraite(t.dataset.mode)));
-  $("changerMode").addEventListener("click", () => {
-    document.querySelectorAll("#modesRetraite .tuile").forEach((t) => { t.hidden = false; });
-    $("introRetraite").hidden = false;
-    $("changerMode").hidden = true;
-  });
+  // Méthode réellement utilisée : un relevé choisi mais pas encore importé ou saisi ne fait pas disparaître la retraite.
+  const modeEffectif = () => (modeRetraite === "pdf" && !releveImporte) || (modeRetraite === "releve" && !num("trim")) ? "rapide" : modeRetraite;
   function adapterRetraite() {
     const m = modeRetraite;
     $("champsPdf").hidden = m !== "pdf";
     $("champsReleve").hidden = !(m === "releve" || (m === "pdf" && releveImporte));
-    $("ligAgeDebut").hidden = m === "pdf" || !avecRetraite();
-    $("blocReleve").hidden = !avecRetraite();
+    $("ligAgeDebut").hidden = !avecRetraite();
     $("ligAnneesSans").hidden = m !== "rapide";
     $("ligTrimCot").hidden = !(m === "pdf" || Number($("ageDebut").value) < 21);
     $("ligBenef").hidden = !Number($("enfants").value);
@@ -1344,15 +1341,16 @@
     $("aideSam").textContent = m === "pdf" ? "Remplace le calcul fait à partir de votre relevé. Effacez pour revenir au calcul." : "Ne figure pas sur le relevé. Laissez vide : elle est estimée.";
   }
   function entreeRetraite() {
-    if (!modeRetraite || (modeRetraite === "pdf" && !releveImporte)) return undefined;
+    const mode = modeEffectif();
+    if (!mode || (mode === "rapide" && !$("ageDebut").value)) return undefined;
     const r = {
-      mode: modeRetraite === "rapide" ? "rapide" : "releve",
-      ageDebut: modeRetraite === "pdf" ? undefined : num("ageDebut"),
+      mode: mode === "rapide" ? "rapide" : "releve",
+      ageDebut: mode === "pdf" ? undefined : num("ageDebut"),
       anneesSansActivite: num("anneesSans") || 0,
       trimestres: num("trim") || 0, trimestresCotises: num("trimCot"), points: num("points") || 0, sam: num("sam"),
       enfants: num("enfants") || 0, beneficiaireEnfants: $("benef").value,
     };
-    if (modeRetraite === "pdf") Object.assign(r, { chomageCotisesPasses: releveImporte.chomageCotisesPasses, anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees, horsPerimetre: releveImporte.horsPerimetre, revenusAnnuels: releveImporte.revenus });
+    if (mode === "pdf") Object.assign(r, { chomageCotisesPasses: releveImporte.chomageCotisesPasses, anneeReleve: releveImporte.derniereAnnee, anneesReleve: releveImporte.annees, horsPerimetre: releveImporte.horsPerimetre, revenusAnnuels: releveImporte.revenus });
     return r;
   }
   // ---------- Bulletin de salaire ----------
@@ -1379,6 +1377,11 @@
       const idcc = Moteur.conventionDuBulletin(b, Moteur.CONVENTIONS);
       if (!v.salaireMensuel && !v.entree) throw new Error("rien de lu");
       bulletinLu = b;
+      // Photo : la saisie du visiteur l'emporte si la lecture s'en écarte nettement (chiffre mal lu possible).
+      const ecarts = [];
+      if (photo && v.entree && $("entree").value && v.entree !== $("entree").value) { ecarts.push(`date d'entrée lue : ${dateLongue(v.entree)}`); delete v.entree; }
+      const dejaSaisi = Number($("salaire").value);
+      if (photo && v.salaireMensuel && dejaSaisi && Math.abs(v.salaireMensuel / dejaSaisi - 1) > 0.25) { ecarts.push(`salaire lu : ${e0(v.salaireMensuel)}`); delete v.salaireMensuel; delete v.salaireAnnuel; delete v.netMensuel; }
       compter(photo ? "import-photo-ok" : "import-bulletin-ok");
       const lus = [];
       const mettre = (id, valeur, libelle) => { if (valeur == null) return; $(id).value = valeur; lus.push(libelle); };
@@ -1394,7 +1397,8 @@
       const mois = b.periode?.fin ? moisAn(b.periode.fin) : "";
       etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
         + (photo ? `<br><b>Lu sur une photo : comparez chaque chiffre avec votre bulletin.</b>` : "")
-        + (photo && !(v.entree && v.salaireMensuel) ? `<br><span class="pastille alerte">Non trouvé</span> ${v.entree ? "Le salaire" : "La date d'entrée"} : à compléter ci-dessous.` : "")
+        + (ecarts.length ? `<br><span class="pastille alerte">Différent de votre saisie</span> ${ecarts.join(", ")}. Votre saisie est conservée.` : "")
+        + `<br><button type="button" class="lien" data-modifier style="padding:4px 0">Modifier la date d'entrée ou le salaire ›</button>`
         + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
         + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
       $("ouSaisir").textContent = "lu sur votre bulletin, à vérifier";
@@ -1403,8 +1407,8 @@
       console.error(err);
       bulletinLu = null;
       compter(photo ? "import-photo-echec" : "import-bulletin-echec");
-      $("ouSaisir").textContent = "remplissez vous-même";
-      etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> ${photo ? "Reprenez la photo de près, bulletin à plat et bien éclairé, ou saisissez les valeurs ci-dessous." : "Ce PDF n'a pas pu être lu (document scanné ?). Photographiez votre bulletin, ou saisissez les valeurs ci-dessous."}`;
+      $("ouSaisir").textContent = "complétez vous-même";
+      etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> ${photo ? "Reprenez la photo de près, bulletin à plat et bien éclairé, ou complétez ci-dessous." : "Ce PDF n'a pas pu être lu (document scanné ?). Photographiez votre bulletin, ou complétez ci-dessous."}`;
     } finally { lectureEnCours = false; }
     calculer();
   }
@@ -1438,19 +1442,7 @@
     if (!f) return;
     if (modeRetraite !== "pdf") choisirModeRetraite("pdf", false);
     await importerPdf(f);
-    $("etatReleveCourt").innerHTML = releveImporte ? `<span class="pastille">Relevé lu</span> La retraite est calculée à partir de votre relevé.` : $("etatPdf").innerHTML;
   });
-  // Étape 2 (20/12/2026) : le relevé de carrière se choisit aussi ici, à côté du bulletin.
-  $("importReleve").addEventListener("click", () => { compter("import-releve-etape2"); $("fichierPdf").click(); });
-  // Saisie manuelle repliée tant qu'aucun document n'est lu ni aucune valeur saisie.
-  let saisieChoisie = false;
-  function majSaisie() {
-    const ouverte = saisieChoisie || !!($("entree").value || $("salaire").value || $("idcc").value || $("ageDebut").value || $("conges").value || $("etatBulletin").textContent.trim());
-    $("saisieManuelle").hidden = !ouverte;
-    $("saisirMoiMeme").classList.toggle("actif", saisieChoisie && !bulletinLu);
-    $("saisirMoiMeme").setAttribute("aria-expanded", String(ouverte));
-  }
-  $("saisirMoiMeme").addEventListener("click", () => { if (!saisieChoisie) compter("saisie-manuelle"); saisieChoisie = true; majSaisie(); $("entree").focus(); });
   // CDD : type de contrat caché derrière un lien (CDI par défaut).
   function majTypeContrat() { const cdd = $("typeContrat").value === "cdd"; if (cdd) $("ligTypeContrat").hidden = false; $("lienCdd").closest("p").hidden = !$("ligTypeContrat").hidden; }
   $("lienCdd").addEventListener("click", () => { $("ligTypeContrat").hidden = false; majTypeContrat(); $("typeContrat").focus(); });
@@ -1501,9 +1493,12 @@
   }
 
   // ---------- Entrée du moteur ----------
+  // Convention choisie mais question sans réponse : le résultat reste affiché, sans la convention, jusqu'à la réponse.
+  // Venue d'une page de convention : ses questions restent sur l'écran de saisie.
+  let conventionEnAttente = false, questionsAuDebut = false;
   function entree() {
     const e = {
-      idcc: $("idcc").value ? Number($("idcc").value) : undefined,
+      idcc: $("idcc").value && !conventionEnAttente ? Number($("idcc").value) : undefined,
       naissance: $("naissance").value, entree: $("entree").value, notification: dateEssai || $("notification").value,
       salaireReference: Number($("salaire").value), salaireAnnuel: Number($("annuel").value) || undefined,
       motif: $("motif").value, dispense: $("dispense").value || undefined, dateDepart: $("dispense").value === "salarie" ? $("dateDepart").value || undefined : undefined,
@@ -1511,8 +1506,15 @@
       moisEmploiAnterieur: num("moisAnterieur"),
       retraite: entreeRetraite(),
       // Même clé, choix différents selon le calcul (préavis, indemnité) : toutes les réponses sont transmises.
-      reponses: reponses.reduce((o, r) => { const v = o[r.cle]; o[r.cle] = v == null ? r.valeur : [...new Set([].concat(v, r.valeur))]; return o; }, {}),
+      reponses: conventionEnAttente ? {} : reponses.reduce((o, r) => { const v = o[r.cle]; o[r.cle] = v == null ? r.valeur : [...new Set([].concat(v, r.valeur))]; return o; }, {}),
     };
+    if (retraiteSeule()) {
+      // Moteur : contrat rompu aujourd'hui et repris demain au même salaire, soit une carrière sans interruption.
+      const debut = `${Number(e.naissance.slice(0, 4)) + num("ageDebut")}${e.naissance.slice(4)}`;
+      return { naissance: e.naissance, entree: debut < aujourdHui ? debut : Moteur.ajouterMois(aujourdHui, -1), notification: aujourdHui, motif: "rupture-conventionnelle",
+        salaireReference: e.salaireReference, joursConges: 0, supplementNegocie: 0, retraite: e.retraite, reponses: {},
+        reprise: { date: Moteur.ajouterJours(aujourdHui, 1), salaireAnnuel: 12 * e.salaireReference } };
+    }
     const d = $("repriseDate").value, s = Number($("repriseSal").value);
     if (d && s) e.reprise = { date: d, salaireAnnuel: s * 12 };
     const tp = [];
@@ -1583,36 +1585,53 @@
   }
 
   // ---------- Calcul et affichage ----------
-  const contratComplet = () => $("naissance").value && $("entree").value && Number($("salaire").value) > 0 && $("entree").value > $("naissance").value;
+  // Étude « retraite seule » (25/12/2026) : trois questions, en supposant que l'on travaille jusqu'à la retraite au même salaire.
+  // Si le contrat a déjà été décrit (venue d'une autre étude), on garde le départ indiqué.
+  const retraiteSeule = () => objectif === "retraite" && !$("entree").value;
+  const contratComplet = () => retraiteSeule() ? $("naissance").value && Number($("salaire").value) > 0 && num("ageDebut") : $("naissance").value && $("entree").value && Number($("salaire").value) > 0 && $("entree").value > $("naissance").value;
   let dernier = null;
   function montrer(id, oui) { $(id).hidden = !(oui && SECTIONS[objectif].includes(id)); }
 
   function calculer() {
     if (!objectif) return;
     montrer("sDepart", true);
-    majSaisie(); majTypeContrat(); majApercu();
-    montrer("sContrat", departComplet() || contratComplet());
+    majTypeContrat();
+    const seule = retraiteSeule();
+    for (const id of ["blocMotif", "ligEntree"]) $(id).hidden = seule;
+    if (seule) $("ligLienCdd").hidden = true;
     majAnnuel();
     const ok = contratComplet();
     // Emplois antérieurs : utile seulement si l'ancienneté est courte.
     $("ligAnterieur").hidden = !($("entree").value && $("notification").value && Moteur.moisEntiers($("entree").value, $("notification").value) < 8);
-    if (!$("ligAnterieur").hidden) $("ligAnterieur").closest("details").open = true;
-    let r = null;
+    let r = null, question = null;
+    conventionEnAttente = false;
     if (ok && $("notification").value) {
-      try { r = Moteur.simuler(entree()); } catch (err) { console.error(err); r = null; }
+      try { 
+        r = Moteur.simuler(entree());
+        if (r.statut === "question") { question = r; conventionEnAttente = true; r = Moteur.simuler(entree()); }
+      } catch (err) { console.error(err); r = null; }
     }
     dernier = r;
     const resultat = r && r.statut === "resultat";
+    $("resultatDepart").classList.toggle("ok", !!resultat);
+    if (!r) $("resultatDepart").innerHTML = "";
     if (r && r.statut === "erreur") { $("questions").innerHTML = ""; $("resultatDepart").innerHTML = `<p style="margin-top:14px"><span class="pastille alerte">À corriger</span> ${esc(r.message)}</p>`; }
-    else if (r && r.statut === "question") { afficherQuestion(r); $("resultatDepart").innerHTML = ""; }
+    else if (question) afficherQuestion(question);
     else $("questions").innerHTML = reponses.length ? `<div class="petit" style="margin-top:14px">Vos réponses sur la convention :</div>${listeReponses()}` : "";
-    for (const s of ["sChomage", "sRetraite", "sEpargne", "sRevenus"]) montrer(s, resultat);
-    $("sResumeDepart").hidden = !resultat;
+    for (const s of ["sContrat", "sChomage", "sRetraite", "sEpargne", "sRevenus"]) montrer(s, resultat);
+    if (seule) $("sContrat").hidden = true;
+    $("titrePreciser").hidden = !resultat;
+    $("titreComprendre").hidden = !resultat || seule;
+    const conv = $("idcc").selectedOptions[0];
+    $("conventionChoisie").hidden = !$("idcc").value;
+    $("conventionChoisie").innerHTML = $("idcc").value ? `Convention collective : <b>${esc(conv.textContent)}</b>` : "";
+    if (question && resultat && !questionsAuDebut && !$("sContrat").classList.contains("ouverte")) ouvrirSection($("sContrat"), true);
+    $("sResumeDepart").hidden = !resultat || seule;
     $("sBudget").hidden = false;
     if (resultat) {
       $("sBudget").classList.remove("vide");
       afficherDepart(r);
-      afficherChomage(r);
+      if (!seule) afficherChomage(r);
       remplirAges(r.retraite);
       afficherRetraite(r);
       const f = Moteur.simulerAvecFrise(entree(), optionsFrise());
@@ -1626,10 +1645,9 @@
       $("offres").hidden = objectif !== "parcours";
       $("plusLoin").hidden = $("offres").hidden && $("lettreRes").hidden;
       $("porteNegocier").hidden = objectif !== "parcours";
-    } else budgetVide(!ok ? (departComplet() ? "Les montants apparaîtront avec votre carrière (étape 2)." : "Commencez par votre départ : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite.")
-      : r && r.statut === "question" ? "Répondez à la question de votre convention collective pour compléter le calcul."
+    } else budgetVide(!ok ? "Répondez aux questions : vos revenus apparaîtront ici, mois par mois, jusqu'à la retraite."
       : r && r.statut === "erreur" ? "Corrigez la saisie signalée pour afficher votre budget." : "Indiquez la date de notification.");
-    if (!resultat) { $("avis").hidden = true; $("lettreRes").hidden = true; $("plusLoin").hidden = true; }
+    if (!resultat) { $("ajouterEpargne").hidden = $("noteEstimation").hidden = true; $("avis").hidden = true; $("lettreRes").hidden = true; $("plusLoin").hidden = true; }
     majManques(r);
     majBarre(resultat);
     majReperes(resultat);
@@ -1650,19 +1668,11 @@
     lEntree.classList.toggle("en-erreur", !!erreur);
     if (erreur) lEntree.dataset.erreur = erreur; else delete lEntree.dataset.erreur;
     if (erreur) manques.push($("entree"));
-    if (r && r.statut === "question") manques.push($("questions"));
-    if (!contratComplet() && $("saisieManuelle").hidden && !$("sContrat").hidden) manques.push($("imports"));
-    if (r && r.statut === "resultat" && SECTIONS[objectif].includes("sRetraite") && (!modeRetraite || (modeRetraite === "pdf" && !releveImporte))) manques.push($("sRetraite"));
+    if (conventionEnAttente) manques.push($("questions"));
     // Estimation rapide : l'âge du premier emploi est indispensable.
-    const lAge = $("ligAgeDebut"), ageManque = modeRetraite === "rapide" && !$("ageDebut").value && visible(lAge);
+    const lAge = $("ligAgeDebut"), ageManque = avecRetraite() && !$("ageDebut").value && visible(lAge);
     lAge.classList.toggle("a-completer", ageManque);
     if (ageManque) manques.push($("ageDebut"));
-    const epargneVisible = !$("sEpargne").hidden;
-    for (const id of ["epargne", "depenses"]) {
-      const l = $(id).closest("label"), vide = epargneVisible && !$(id).value;
-      l.classList.toggle("a-completer", vide);
-      if (vide) manques.push($(id));
-    }
     document.querySelectorAll("label.a-completer").forEach((l) => {
       const champ = l.querySelector("input, select");
       if (champ) l.style.setProperty("--haut-champ", champ.offsetTop + "px");
@@ -1684,7 +1694,7 @@
       const id = a.dataset.s;
       a.hidden = !etapesDe(objectif).includes(id); // la barre ne montre que les étapes de saisie
       a.classList.toggle("inactif", $(id).hidden);
-      const fait = id === "sEpargne" ? resultat && !!num("epargne") && !!num("depenses") : id === "sBudget" ? resultat : id === "sContrat" ? carriereComplete() : id === "sDepart" ? departComplet() : id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
+      const fait = id === "sEpargne" ? resultat && !!num("epargne") && !!num("depenses") : id === "sBudget" ? resultat : id === "sDepart" ? contratComplet() : id === "sChomage" ? resultat : id === "sRetraite" ? resultat && !!(dernier.retraite && dernier.retraite.statut === "resultat") : id === "sRevenus" ? resultat && !!optionsFrise().capital : false;
       a.classList.toggle("fait", !!fait);
       a.classList.remove("courant");
     });
@@ -1692,11 +1702,7 @@
     // libellés étaient fixes (« Étape 1 », « Étape 2 », « Après le contrat », « Plus tard », « Étape 5 »).
     // Total fixé par l'étude choisie, pas par les sections déjà dévoilées (corrigé le 13/12/2026 : « Étape 1 sur 1 »,
     // puis « 1 sur 2 », avant « sur 5 » au début de l'étude complète).
-    const etapes = etapesDe(objectif);
-    etapes.forEach((id, i) => { $(id).querySelector(".etape").textContent = `Étape ${i + 1} sur ${etapes.length}`; });
-    $("sChomage").querySelector(".etape").textContent = "Résultat";
-    if (!etapes.includes("sRetraite")) $("sRetraite").querySelector(".etape").textContent = "Pour plus de précision";
-    $("sRevenus").querySelector(".etape").textContent = "Pour aller plus loin";
+    $("reperes").hidden = etapesDe(objectif).length < 2;
     document.querySelectorAll("#reperes a").forEach((a) => { const sec = $(a.dataset.s); if (sec) sec.classList.toggle("fait", a.classList.contains("fait") && !a.hidden); });
     // Étape en cours : la première visible, accessible et pas encore faite (cercle bleu).
     const courant = [...document.querySelectorAll("#reperes a")].find((a) => !a.hidden && !a.classList.contains("inactif") && !a.classList.contains("fait"));
@@ -1733,7 +1739,7 @@
     if (dateEssai) h = `<p class="petit" style="margin-top:12px"><span class="pastille faible">Date testée</span> Résultats pour une notification le ${dateLongue(dateEssai)}.</p>` + h;
     h += alertes(r.notes);
     $("resultatDepart").innerHTML = h;
-    // Copie pour « Comprendre le calcul » en pas à pas (l'étape 2 est masquée sur l'écran du résultat).
+    // Copie pour « Comprendre le calcul » en pas à pas (l'écran de saisie est masqué sur celui du résultat).
     $("resultatDepartCopie").innerHTML = h.replace("<h3>Résultat</h3>", "");
   }
 
@@ -1787,7 +1793,6 @@
     const imp = impotActif(), m = (x) => imp ? apres(x) : x;
     let h = `<h3>Résultat <span class="pastille ${fiab[0]}">${fiab[1]}</span></h3>`;
     // Estimation rapide : lien direct vers l'import du relevé, plus précis (14/12/2026).
-    if (t.fiabilite === "faible" && modeRetraite === "rapide") h += `<p class="petit" style="margin:-4px 0 8px"><button type="button" class="lien" id="versReleve" style="padding:0;color:var(--vif)">Importer votre relevé de carrière, plus précis ›</button></p>`;
     // Consigne utile seulement s'il y a un choix à faire (lot 4).
     h += `${lignes.length > 1 ? `<p class="petit">Touchez un âge pour l'utiliser dans le résumé et les revenus.</p>` : ""}<table><tr><td class="petit">Départ</td><td class="petit">Par mois, ${imp ? defImpot("après impôt") : "avant impôt"}</td></tr>`;
     for (const x of lignes) {
@@ -1800,15 +1805,14 @@
     const st = t.situation;
     const legal = t.resultats.find((y) => y.motif === "legal") || t.resultats[0];
     const lointaine = dernier && dernier.finContrat && legal && legal.depart > Moteur.ajouterMois(dernier.finContrat, 12 * Moteur.SEUIL_RETRAITE_LOINTAINE);
-    if (lointaine) h += `<p class="petit" style="margin-top:8px">Calcul sans nouvel emploi d'ici votre départ : chaque année travaillée d'ici là l'augmentera.</p>`;
+    if (lointaine && !retraiteSeule()) h += `<p class="petit" style="margin-top:8px">Calcul sans nouvel emploi d'ici votre départ : chaque année travaillée d'ici là l'augmentera.</p>`;
     $("resultatRetraite").innerHTML = h + alertes(t.notes);
-    if ($("versReleve")) $("versReleve").onclick = () => { choisirModeRetraite("pdf"); $("modesRetraite").scrollIntoView({ behavior: "smooth", block: "center" }); };
     $("resultatRetraite").querySelectorAll("tr[data-age]").forEach((tr) => tr.addEventListener("click", (ev) => {
       if (ev.target.closest(".def")) return;
       ageChoisi = JSON.parse(tr.dataset.age); calculer();
     }));
     samCalc = st.sam;
-    if (modeRetraite === "pdf") {
+    if (modeEffectif() === "pdf") {
       $("sam").placeholder = `calculée : ${Math.round(st.sam).toLocaleString("fr-FR")} €`;
       $("samCalcule").innerHTML = `Moyenne de vos ${st.anneesSam} meilleures années de salaire, calculée depuis le relevé : <b>${e0(st.sam)}</b> <button type="button" class="lien" id="remplacerSam">remplacer</button>`;
       $("remplacerSam").onclick = () => { samRemplace = true; adapterRetraite(); $("sam").focus(); };
@@ -1832,12 +1836,12 @@
   }
 
   // ---------- Résumé ----------
-  $("preciserConges").addEventListener("click", () => {
-    saisieChoisie = true; majSaisie();
-    allerVers($("conges")); setTimeout(() => $("conges").focus({ preventScroll: true }), 400);
-  });
+  $("ajouterEpargne").addEventListener("click", () => { allerVers($("sEpargne")); setTimeout(() => $("epargne").focus({ preventScroll: true }), 450); });
+  $("versPreciser").addEventListener("click", (ev) => { ev.preventDefault(); $("titrePreciser").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  // Retour à l'écran de saisie depuis le panneau du bulletin.
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-modifier]")) allerVers($("entree")); });
   function afficherSynthese(r, s) {
-    $("noteEstimation").hidden = true; $("noteHypotheses").hidden = true;
+    $("noteEstimation").hidden = true;
     const c = r.chomage, i = r.indemnite, f = s && s.statut === "resultat" ? s.frise : null, d = s && s.depart;
     const notif = dateEssai || $("notification").value, o = optionsFrise();
     const avantImpot = !f || f.chiffres.avantImpot;
@@ -1850,14 +1854,14 @@
     // Après impôt : seule la part imposable de l'indemnité (au-delà des plafonds d'exonération) est taxée.
     const montantIndemnite = r.indemniteNette ? (avantImpot ? r.indemniteNette.net : Moteur.indemniteApresImpot(r.indemniteNette, optionsFrise())) : (i && i.statut !== "non-due" ? i.montant : 0) + (r.supplement || 0);
     if (montantIndemnite) ph += ` Vous percevez ${r.supplement ? "une indemnité, somme négociée comprise, d'environ" : "une indemnité d'environ"} <b>${e0(montantIndemnite)} net</b>`;
-    const finChomage = c && c.statut === "indemnise" ? (d && d.depart <= c.fin ? new Date(Date.parse(d.depart) - 864e5).toISOString().slice(0, 10) : c.fin) : null;
+    const finChomage = c && c.statut === "indemnise" && c.periodes.length ? (d && d.depart <= c.fin ? new Date(Date.parse(d.depart) - 864e5).toISOString().slice(0, 10) : c.fin) : null;
     if (finChomage) ph += `${montantIndemnite ? ", puis" : " Vous percevez"}${differe ? `, après un délai de ${duree(differe)} sans allocation,` : ""} environ <b>${e0(net(c.periodes[0].mensuelNet))} par mois</b> de chômage jusqu'au <b>${dateLongue(finChomage)}</b>.`;
     else if (montantIndemnite) ph += ", sans allocation chômage.";
     if (d && d.pension) {
       ph += sans ? ` Ensuite, <b>${duree(sans)} sans revenu</b> avant votre retraite` : ` Votre retraite`;
       ph += ` le <b>${dateLongue(d.depart)}</b>, d'environ <b>${e0(net(d.pension))} par mois</b>.`;
     }
-    if (s && s.retraiteLointaine) ph += ` Votre retraite est à plus de ${Moteur.SEUIL_RETRAITE_LOINTAINE} ans : le calcul s'arrête un an après la fin ${c && c.statut === "indemnise" ? "du chômage" : "du contrat"}.`;
+    if (s && s.retraiteLointaine) ph += ` Votre retraite est à plus de ${Moteur.SEUIL_RETRAITE_LOINTAINE} ans : le calcul s'arrête un an après la fin ${c && c.statut === "indemnise" && c.periodes.length ? "du chômage" : "du contrat"}.`;
     $("phrase").innerHTML = ph;
     $("ligHorizon").hidden = !(d && d.depart);
     // Titre : une seule idée, la réponse à « pouvez-vous vous permettre de partir ? ».
@@ -1867,7 +1871,7 @@
     // repère au bord du graphe montre qu'elle existe (signalé par le propriétaire le 20/12/2026 : on la cherchait).
     const loin = s && s.retraiteLointaine;
     const finAffichee = f && f.mois && f.mois.length ? f.mois[f.mois.length - 1].debut : null;
-    const apresQuoi = c && c.statut === "indemnise" ? "votre chômage" : "votre contrat";
+    const apresQuoi = c && c.statut === "indemnise" && c.periodes.length ? "votre chômage" : "votre contrat";
     const nAns = loin ? Math.floor(Moteur.moisEntiers(aujourdHui, loin.depart) / 12) : 0;
     const ligneLoin = loin ? `Votre retraite (${loin.depart.slice(0, 4)}, dans ${nAns} ans) est trop loin pour être projetée : vos futurs emplois changeront le calcul.` : "";
     const tientAffiche = loin && finAffichee ? `Votre épargne tient jusqu'en ${moisAn(finAffichee)}, un an après ${apresQuoi}.` : "Votre épargne tient sur la période affichée.";
@@ -1909,8 +1913,7 @@
       // le titre « N mois sans revenu » se lisait comme la réponse finale).
       const apres = r.chomage && r.chomage.statut === "indemnise" ? "la fin du chômage" : "la fin du contrat";
       titre = sans ? `Sans compter votre épargne&nbsp;: ${duree(sans)} sans revenu entre ${apres} et la retraite.` : "Sans compter votre épargne&nbsp;: pas de période sans revenu avant la retraite.";
-      sous = "Indiquez votre épargne et vos dépenses (étape 3) pour savoir si vous pouvez tenir."
-        + (differe ? ` S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : "");
+      sous = differe ? `Le premier versement du chômage arrive après ${duree(differe)} d'attente.` : "";
     } else if (d && d.pension) {
       titre = sans ? `${duree(sans)} sans revenu avant la retraite.` : "Pas de période sans revenu avant la retraite.";
       sous = differe ? `S'y ajoute un délai de ${duree(differe)} avant le premier versement du chômage.` : objectif === "parcours" ? "Indiquez votre épargne : vous saurez si elle tient." : "";
@@ -1918,20 +1921,26 @@
       titre = `Votre contrat prend fin le ${dateLongue(r.finContrat)}.`;
       sous = sans ? `Puis ${duree(sans)} sans revenu sur la période affichée.` : "";
       // Étude complète sans âge au premier emploi : la retraite manque encore, on dit comment l'obtenir (20/12/2026).
-      if (objectif === "parcours" && modeRetraite === "rapide" && !$("ageDebut").value) sous = "Indiquez votre âge au premier emploi (étape 2) pour estimer votre retraite.";
+      if (objectif === "parcours" && !$("ageDebut").value) sous = "Indiquez votre âge au premier emploi pour estimer votre retraite.";
     }
     if (loin) sous = sous ? `${sous} ${ligneLoin}` : ligneLoin;
     $("titreBudget").innerHTML = titre;
     $("sousTitre").textContent = sous; $("sousTitre").hidden = !sous;
     // Verdict fondé sur une retraite estimée (pas de relevé) : on le dit, avec le moyen de le fiabiliser (20/12/2026).
-    $("noteEstimation").hidden = !(k0 && d && d.pension && modeRetraite === "rapide");
-    // Hypothèse par défaut rendue visible (audit du 20/12/2026) : sans solde de congés, le délai avant le chômage est sous-estimé.
-    $("noteHypotheses").hidden = !(k0 && objectif === "parcours" && !Number($("conges").value));
+    const suppose = [], avecContrat = !retraiteSeule();
+    if (!avecContrat) suppose.push("vous travaillez jusqu'à la retraite, au même salaire");
+    if (avecRetraite() && modeEffectif() === "rapide" && !num("anneesSans")) suppose.push("carrière sans interruption");
+    if (avecContrat && !$("idcc").value) suppose.push("sans convention collective");
+    if (conventionEnAttente) suppose.push("convention collective pas encore comptée (une question reste sans réponse)");
+    if (avecContrat && !Number($("conges").value)) suppose.push("sans congés restants");
+    $("noteEstimation").hidden = !suppose.length;
+    $("noteTexte").textContent = `${suppose.length > 1 ? "Première estimation" : "Hypothèse retenue"} : ${suppose.join(", ")}.`;
+    $("ajouterEpargne").hidden = objectif !== "parcours" || !!(num("epargne") != null && num("depenses"));
     // Lignes de chiffres : la pastille de couleur renvoie au bloc du graphe.
     const kpi = (titre, val, sous, ph) => `<div class="kpi">${ph ? `<i class="ph-${ph}"></i>` : `<i class="sans-pastille"></i>`}<div><small>${titre}</small><em>${sous}</em></div><strong>${val}</strong></div>`;
     let k = kpi("Indemnité nette", montantIndemnite ? e0(montantIndemnite) : "0 €", montantIndemnite ? `${r.supplement ? "négocié compris, " : ""}le ${court(r.finContrat)}` : "non due");
-    k += c && c.statut === "indemnise" ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
-    k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}`, "retraite")
+    k += c && c.statut === "indemnise" && c.periodes.length ? kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), `pendant ${Math.round(c.duree / 30.42)} mois`, "chomage") : kpi("Chômage / mois", "–", "pas de droits", "chomage");
+    k += d && d.pension ? kpi("Retraite / mois", e0(net(d.pension)), `à ${ageTexte(d)}${modeEffectif() === "rapide" ? ` · <a href="#sRetraite">Préciser ›</a>` : ""}`, "retraite")
       : loin && loin.pension ? kpi("Retraite / mois", e0(net(loin.pension)), `en ${loin.depart.slice(0, 4)}, à ${ageTexte(loin)}, hors futurs emplois`, "retraite") : `<a href="#sRetraite" class="kpi"><i class="ph-retraite"></i><div><small>Retraite / mois</small><em>${SECTIONS[objectif].includes("sRetraite") ? "à estimer plus bas" : "voir le parcours complet"}</em></div><strong>›</strong></a>`;
     // Études limitées : le tableau de bord ne montre que ce qui a été demandé.
     $("phrase").hidden = true; // lot 4 (20/12/2026) : elle redisait le tableau de bord ; les dates sont dans Chômage et Retraite
@@ -1943,7 +1952,7 @@
         + kpi("Préavis", p ? `${String(p.duree).replace(".", ",")} ${uniteDuree(p.duree, p.unite)}` : "aucun", p && !p.effectue ? (r.compensatrice ? "payé, non effectué" : "non effectué, non payé") : "effectué")
         + kpi("Fin du contrat", court(r.finContrat), dateLongue(r.finContrat));
     } else if (objectif === "chomage") {
-      if (c && c.statut === "indemnise") {
+      if (c && c.statut === "indemnise" && c.periodes.length) {
         $("titreBudget").innerHTML = `Environ ${e0(net(c.periodes[0].mensuelNet))} par mois de chômage.`;
         $("sousTitre").textContent = `Du ${dateLongue(c.debut)} au ${dateLongue(c.fin)}.`;
         k = kpi("Chômage / mois", e0(net(c.periodes[0].mensuelNet)), c.periodes.length > 1 ? "au début, puis il diminue" : "pendant toute la durée", "chomage")
@@ -1955,12 +1964,13 @@
       }
       $("sousTitre").hidden = !$("sousTitre").textContent;
     } else if (objectif === "retraite") {
-      if (d && d.pension) {
-        $("titreBudget").innerHTML = `Environ ${e0(net(d.pension))} par mois de retraite.`;
-        $("sousTitre").textContent = `À partir du ${dateLongue(d.depart)}, à ${ageTexte(d)}.`;
-        k = kpi("Retraite / mois", e0(net(d.pension)), d.libelle && d.libelle !== `${d.age} ans` ? d.libelle : "nette", "retraite")
-          + kpi("Âge de départ", ageTexte(d), "touchez un autre âge plus bas pour comparer")
-          + kpi("Date de départ", court(d.depart), dateLongue(d.depart));
+      const lointain = !(d && d.pension) && loin && loin.pension, dr = lointain ? loin : d;
+      if (dr && dr.pension) {
+        $("titreBudget").innerHTML = `Environ ${e0(net(dr.pension))} par mois de retraite.`;
+        $("sousTitre").textContent = `À partir du ${dateLongue(dr.depart)}, à ${ageTexte(dr)}.${lointain ? " Départ lointain : ordre de grandeur, les règles et votre carrière changeront." : ""}`;
+        k = kpi("Retraite / mois", e0(net(dr.pension)), modeEffectif() === "rapide" ? `<a href="#sRetraite">Préciser ›</a>` : "nette", "retraite")
+          + kpi("Âge de départ", ageTexte(dr), lointain ? "âge légal ou carrière longue" : "touchez un autre âge plus bas pour comparer")
+          + kpi("Date de départ", court(dr.depart), dateLongue(dr.depart));
       } else {
         $("titreBudget").innerHTML = "Votre retraite apparaîtra ici.";
         $("sousTitre").textContent = "Choisissez plus bas comment l'estimer.";
@@ -2171,7 +2181,7 @@
     }
     if (m.type === "chomage") return `<b>Chômage</b>, ${periode} : environ ${e0(m.montant)} par mois.`;
     if (m.type === "emploi") return `<b>Nouvel emploi</b>, ${periode} : environ ${e0(m.montant)} par mois.`;
-    if (m.type === "sans") return `<b>Épargne seule</b>, ${periode} : aucun revenu${c && c.statut === "indemnise" && m.du > c.debut ? ", vos droits au chômage sont épuisés" : ""}.`;
+    if (m.type === "sans") return `<b>Épargne seule</b>, ${periode} : aucun revenu${c && c.statut === "indemnise" && c.periodes.length && m.du > c.debut ? ", vos droits au chômage sont épuisés" : ""}.`;
     if (m.type === "retraite") return `<b>Retraite</b> à partir du ${dateLongue(m.du)} : environ ${e0(m.montant)} par mois.`;
     return "";
   }
@@ -2191,7 +2201,7 @@
   function afficherBudget(s) {
     if (!s || s.statut !== "resultat") return;
     derniereFrise = s;
-    $("blocEpargne").hidden = objectif !== "parcours"; $("bandeauBas").hidden = false;
+    $("blocEpargne").hidden = objectif !== "parcours" || !$("ajouterEpargne").hidden; $("bandeauBas").hidden = retraiteSeule();
     ajusterHauteurs();
     $("frise").hidden = !["parcours", "chomage"].includes(objectif);
     dessinerEscalier(s); graphCapital(s); chiffres(s);
@@ -2204,7 +2214,7 @@
   function budgetVide(message) {
     derniereFrise = null; phaseChoisie = null;
     $("sBudget").classList.add("vide");
-    $("noteEstimation").hidden = true; $("noteHypotheses").hidden = true;
+    $("noteEstimation").hidden = true;
     $("blocEpargne").hidden = true; $("bandeauBas").hidden = true; $("suite").hidden = true; $("suiteBas").hidden = true;
     $("frise").hidden = !["parcours", "chomage"].includes(objectif); $("phrase").hidden = true;
     $("titreBudget").textContent = "Votre budget apparaîtra ici.";
@@ -2236,17 +2246,17 @@
     const net = (x) => f.chiffres.avantImpot ? x : Moteur.apresImpot(x, optionsFrise());
     let V = null;
     $("miniTexte").innerHTML = objectif === "indemnite" ? `Indemnité : <b>${e0(r.indemniteNette ? r.indemniteNette.net : 0)}</b> net`
-      : objectif === "chomage" ? (c && c.statut === "indemnise" ? `Chômage : <b>${e0(net(c.periodes[0].mensuelNet))}</b> par mois` : "Pas d'allocation chômage")
+      : objectif === "chomage" ? (c && c.statut === "indemnise" && c.periodes.length ? `Chômage : <b>${e0(net(c.periodes[0].mensuelNet))}</b> par mois` : "Pas d'allocation chômage")
       : objectif === "retraite" ? (d && d.pension ? `Retraite : <b>${e0(net(d.pension))}</b> par mois` : "Retraite à estimer")
       : f.depart && (V = verdictDe(derniereFrise)) ? `<span class="point ${V.niveau}"></span>` + (V.niveau === "rouge" ? `Épargne épuisée en <b class="rouge">${moisAn(k.epuisement)}</b>`
         : V.motif === "deficit-retraite" ? `Épargne : <b class="orange">s'épuise après la retraite</b>`
         : V.motif === "marge-faible" ? `Épargne : tient, <b class="orange">de justesse</b>`
         : `Épargne : <b>tient, même après la retraite</b>`)
       : k && k.epuisement ? `Épargne épuisée en <b>${moisAn(k.epuisement)}</b>`
-      : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
+      : !f.depart && derniereFrise.retraiteLointaine ? (k ? `Épargne : <b>elle tient</b>, 1 an après ${c && c.statut === "indemnise" && c.periodes.length ? "le chômage" : "le contrat"}` : "Retraite dans plus de 10 ans")
       : !f.depart ? "Retraite à estimer"
       : k ? `Épargne : <b>elle tient</b>`
-      : objectif === "parcours" ? "Budget : <b>étape 3 à remplir</b>"
+      : objectif === "parcours" ? "Budget : <b>épargne à ajouter</b>"
       : `<b>${duree(Moteur.joursParType(phases(derniereFrise)).sans || 0)}</b> sans revenu avant la retraite`;
   }
   $("miniBudget").addEventListener("click", () => $("sBudget").scrollIntoView({ behavior: "smooth" }));
@@ -2465,23 +2475,6 @@
       ? `<p>Merci&nbsp;! Si un proche prépare son départ, ce simulateur peut l'aider.</p>`
       : `<p>Merci. Dites-nous ce qui manque ou ce qui vous a surpris&nbsp;: <a data-ecrire style="color:inherit" href="mailto:${["contact", "maitrisersondepart.fr"].join("@")}">nous écrire</a>.</p>`;
   }));
-  // Aperçu honnête après l'étape 1 (moteur : apercuDepart, cas de référence dans tests/apercu.test.js).
-  function majApercu() {
-    const a = Moteur.apercuDepart({ naissance: $("naissance").value, notification: $("notification").value, motif: $("motif").value });
-    const montrerA = !!a && departComplet() && !contratComplet() && $("typeContrat").value !== "cdd";
-    $("apercuDepart").hidden = !montrerA;
-    if (!montrerA) return;
-    const mois = (m) => String(m).replace(".", ",") + " mois";
-    const lignes = [];
-    if (a.retraite && avecRetraite()) lignes.push(`<p><b>Âge légal de départ en retraite&nbsp;:</b> ${ageTexte({ age: a.retraite.age, ageMois: a.retraite.ageMois })}, en ${moisAn(a.retraite.date)}. Plus tôt possible si vous avez commencé jeune.</p>`);
-    if (objectif && SECTIONS[objectif].includes("sChomage")) lignes.push(a.chomageJoursMax == null
-      ? `<p><b>Chômage&nbsp;:</b> en principe aucun après une démission, sauf démission reconnue légitime.</p>`
-      : `<p><b>Chômage&nbsp;:</b> ${mois(a.chomageMoisMax)} au plus ${$("motif").value === "rupture-conventionnelle" ? "après une rupture conventionnelle" : "à votre âge"}, selon le temps travaillé.</p>`);
-    if (!lignes.length) { $("apercuDepart").hidden = true; return; }
-    lignes.push(`<p class="doux">Les montants s'affichent avec votre carrière.</p>`);
-    $("apercuDepart").innerHTML = lignes.join("");
-  }
-
   // ---------- Pas à pas (téléphone et tablette en portrait, refonte du 20/12/2026) ----------
   // Une étape de saisie par écran, un bouton « Continuer », puis l'écran du résultat. Chaque écran est une entrée
   // d'historique : le bouton retour du navigateur revient à l'étape précédente. Sur ordinateur, rien ne change.
@@ -2500,7 +2493,7 @@
     document.querySelectorAll("section.bloc").forEach((sec) => {
       sec.classList.toggle("etape-saisie", liste.includes(sec.id));
       sec.classList.toggle("courante", sec.id === courant);
-      sec.classList.toggle("repliable", actif && !liste.includes(sec.id));
+      sec.classList.toggle("repliable", !!objectif && !liste.includes(sec.id));
     });
     $("barreSuite").hidden = !actif || res;
     $("continuer").textContent = etape === liste.length - 1 ? "Voir mon résultat" : "Continuer";
@@ -2522,12 +2515,9 @@
   // Première information manquante de l'écran en cours (null si l'étape est complète).
   function manqueEtape(id) {
     calculer();
-    if (id === "sContrat" && !contratComplet() && $("saisieManuelle").hidden) { saisieChoisie = true; majSaisie(); return $("entree"); }
-    if (id === "sContrat" && dernier && dernier.statut === "question") return $("questions");
-    if (id === "sRetraite" && (!modeRetraite || (modeRetraite === "pdf" && !releveImporte))) return $("modesRetraite");
+    if (questionsAuDebut && conventionEnAttente) return $("questions");
     const champ = $(id).querySelector("label.a-completer input, label.a-completer select, label.en-erreur input");
     if (champ) return champ;
-    if (id === "sContrat" && !carriereComplete()) return $("ageDebut");
     if (id === etapesDe(objectif).at(-1) && !(dernier && dernier.statut === "resultat")) return $("manque").hidden ? $(id) : $("resultatDepart");
     return null;
   }
@@ -2553,30 +2543,36 @@
       if (i >= 0 && i !== etape) allerEtape(i);
       else if (i < 0 && !(dernier && dernier.statut === "resultat")) { if (etape !== 0) allerEtape(0); el = $(ecrans()[0]); }
       else if (i < 0 && etape !== ecrans().length - 1) allerEtape(ecrans().length - 1);
-      if (sec.classList.contains("repliable")) ouvrirSection(sec, true);
     }
+    if (sec && sec.classList.contains("repliable") && !sec.classList.contains("ouverte")) ouvrirSection(sec, true);
     setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: el === sec ? "start" : "center" }), 30);
   }
+  const A_PRECISER = ["sEpargne", "sContrat", "sRetraite"];
   function ouvrirSection(sec, ouvrir) {
     sec.classList.toggle("ouverte", ouvrir);
     const b = sec.querySelector(".replier");
-    if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.textContent = ouvrir ? "Masquer le détail" : "Afficher le détail ›"; }
+    if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.textContent = ouvrir ? (A_PRECISER.includes(sec.id) ? "Fermer" : "Masquer le détail") : (A_PRECISER.includes(sec.id) ? "Préciser ›" : "Afficher le détail ›"); }
     if (ouvrir) compter(`ouvre-${sec.id}`);
   }
-  for (const id of ["sResumeDepart", "sChomage", "sRetraite", "sRevenus"]) {
-    const sec = $(id), h = sec.querySelector("h2");
-    h.insertAdjacentHTML("afterend", `<button type="button" class="replier" aria-expanded="false">Afficher le détail ›</button>`);
+  for (const id of ["sEpargne", "sContrat", "sRetraite", "sResumeDepart", "sChomage", "sRevenus"]) {
+    const sec = $(id), h = sec.querySelector(".sous-preciser") || sec.querySelector("h2");
+    h.insertAdjacentHTML("afterend", `<button type="button" class="replier" aria-expanded="false">${A_PRECISER.includes(id) ? "Préciser ›" : "Afficher le détail ›"}</button>`);
     sec.querySelector(".replier").addEventListener("click", () => ouvrirSection(sec, !sec.classList.contains("ouverte")));
+    if (A_PRECISER.includes(id)) {
+      sec.insertAdjacentHTML("beforeend", `<button type="button" class="principal voir-resultat">Voir le résultat mis à jour</button>`);
+      sec.querySelector(".voir-resultat").addEventListener("click", () => { calculer(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    }
   }
   window.addEventListener("resize", () => { if (objectif) majPasAPas(); });
 
   function continuer(o) {
     compter(`continuer-${objectif}-vers-${o}`);
     const avant = new Set(SECTIONS[objectif].filter((id) => !$(id).hidden));
-    if (!modeRetraite && (o === "retraite" || o === "parcours")) choisirModeRetraite(o === "parcours" ? "rapide" : "pdf", false);
+    if (!modeRetraite && (o === "retraite" || o === "parcours")) choisirModeRetraite("rapide", false);
     choisirObjectif(o, false);
     // On amène l'utilisateur à la première section nouvelle (ce qui reste à remplir).
     const nouvelle = SECTIONS[o].find((id) => !avant.has(id) && !$(id).hidden && id !== "sBudget");
+    if (!dernier || dernier.statut !== "resultat") { if (enPasAPas()) allerEtape(0); setTimeout(() => $("sDepart").scrollIntoView({ behavior: "smooth" }), 60); return; }
     if (enPasAPas()) { const i = ecrans().indexOf(nouvelle); allerEtape(i >= 0 ? i : ecrans().length - 1); return; }
     setTimeout(() => $(nouvelle || "sBudget").scrollIntoView({ behavior: "smooth" }), 60);
   }
@@ -2585,7 +2581,9 @@
   // ---------- Événements ----------
   let minuteur = null;
   const plusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(calculer, 250); };
+  let saisieCommencee = false;
   $("parcours").addEventListener("input", (ev) => {
+    if (!saisieCommencee) { saisieCommencee = true; compter("saisie-commencee"); }
     if (ev.target.id === "curseurDate" || ev.target.id === "idccRecherche") return;
     if (ev.target.id === "horizon") $("valHorizon").textContent = `${ev.target.value} an${ev.target.value > 1 ? "s" : ""}`;
     if (["salaire", "annuel", "salNet"].includes(ev.target.id)) majAnnuel();
@@ -2632,6 +2630,7 @@
     const idcc = new URLSearchParams(location.search).get("convention");
     if (!idcc || !Moteur.CONVENTIONS.some((c) => String(c.idcc) === idcc)) return;
     $("idccRecherche").value = ""; listerConventions(); $("idcc").value = idcc; reponses = [];
+    questionsAuDebut = true; $("conventionChoisie").after($("questions"));
     choisirObjectif("indemnite", false);
     setTimeout(() => $("sDepart").scrollIntoView({ behavior: "smooth" }), 60);
     const compte = (n) => window.goatcounter && window.goatcounter.count ? compter(`convention-${idcc}`) : n && setTimeout(() => compte(n - 1), 500);
