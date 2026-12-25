@@ -1359,6 +1359,7 @@
       const idcc = Moteur.conventionDuBulletin(b, Moteur.CONVENTIONS);
       if (!v.salaireMensuel && !v.entree) throw new Error("rien de lu");
       bulletinLu = b;
+      compter("import-bulletin-ok");
       const lus = [];
       const mettre = (id, valeur, libelle) => { if (valeur == null) return; $(id).value = valeur; lus.push(libelle); };
       mettre("entree", v.entree, `date d'entrée ${v.entree ? dateLongue(v.entree) : ""}`);
@@ -1379,6 +1380,7 @@
     } catch (err) {
       console.error(err);
       bulletinLu = null;
+      compter("import-bulletin-echec");
       $("ouSaisir").textContent = "remplissez vous-même";
       etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> Ce bulletin n'a pas pu être lu (scan ou photo ?). Saisissez les valeurs ci-dessous.`;
     }
@@ -2490,7 +2492,9 @@
     if (mode === "pousser") history.pushState(etat, "", ADRESSE); else if (mode === "remplacer") history.replaceState(etat, "", ADRESSE);
     majPasAPas();
     window.scrollTo(0, 0);
-    if (ecrans()[etape] === "resultat") compter(`ecran-resultat-${objectif}`);
+    const ecran = ecrans()[etape];
+    if (ecran === "resultat") compter(`ecran-resultat-${objectif}`);
+    else if (etape > avant) compter(`etape-${objectif}-${ecran}`);
   }
   // Première information manquante de l'écran en cours (null si l'étape est complète).
   function manqueEtape(id) {
