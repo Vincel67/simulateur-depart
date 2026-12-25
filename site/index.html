@@ -176,7 +176,6 @@
   .carte-budget .petit { color: var(--brume-2); }
   .carte-budget .rouge { color: var(--erreur-nuit); }
   /* Curseur de date, dans « Votre départ » (fond blanc) */
-  .curseur { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nuit-trait); }
   .curseur .ligne-curseur { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
   .curseur label { font-weight: 600; font-size: 14.5px; color: var(--pale); }
   .curseur .date { font-size: 15px; font-weight: 650; color: #fff; font-variant-numeric: tabular-nums; }
@@ -191,7 +190,7 @@
   .plus-loin { margin-top: 18px; border-top: 1px solid var(--nuit-trait, #24406b); padding-top: 4px; }
   .plus-loin > summary { list-style: none; cursor: pointer; display: grid; gap: 2px; padding: 10px 24px 6px 0; position: relative; font-size: 15px; font-weight: 600; color: #fff; }
   .plus-loin > summary::-webkit-details-marker { display: none; }
-  .plus-loin > summary::after { content: "›"; position: absolute; right: 4px; top: 10px; font-size: 20px; color: var(--ciel); transition: transform .2s; }
+  .plus-loin > summary::after { content: "›"; position: absolute; right: 0; top: 10px; width: 20px; height: 20px; line-height: 17px; text-align: center; font-size: 20px; color: var(--ciel); transition: transform .2s; }
   .plus-loin[open] > summary::after { transform: rotate(90deg); }
   .plus-loin > summary span { font-size: 12.5px; font-weight: 400; color: var(--brume-2); }
   .avis-bas:empty { display: none; }
@@ -424,8 +423,6 @@
     .pied-carte { padding-top: 8px; }
     .avis { margin-top: 6px; }
     /* Curseur compact : une ligne (date testée + revenir), le curseur ; la question reste lue par les lecteurs d'écran. */
-    .curseur { margin-top: 8px; padding-top: 6px; }
-    .curseur label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .curseur .ligne-curseur { flex-wrap: nowrap; }
     .curseur .date { font-size: 13.5px; }
     .curseur #essaiInfo { flex-basis: auto; margin: 0; }
@@ -499,6 +496,8 @@
   .inst-cta:hover { background: #12345e; }
   .inst-retraite { margin: -4px 0 0; font-size: 14px; text-align: center; }
   .inst-retraite button { background: none; border: 0; padding: 4px; font: inherit; color: var(--lien); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .inst-origine { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--inst-texte); }
+  .inst-origine a { color: var(--lien); white-space: nowrap; }
   .inst-etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12.5px; color: var(--inst-texte); }
   .inst-etapes li { display: flex; flex-direction: column; gap: 5px; }
   .inst-etapes li::before { content: ""; height: 3px; border-radius: 2px; background: var(--lien); }
@@ -617,6 +616,30 @@
   #resultatDepart.ok { display: none; }
   body.outil section.bloc.repliable { background: #fff; border: 1px solid var(--trait-clair) !important; border-radius: 14px; padding: 14px 16px !important; margin-top: 10px !important; }
   body.outil section.bloc.repliable h2 { font-size: 18px; letter-spacing: -.01em; margin-top: 2px; }
+  body.outil section.bloc.repliable { position: relative; }
+  body.outil section.bloc.repliable > h2, body.outil section.bloc.repliable > .sous-preciser { padding-right: 86px; }
+  body.outil section.bloc.repliable > .replier { position: absolute; top: 0; right: 0; left: 0; height: 62px; min-height: 62px; margin: 0; padding: 0 16px; justify-content: flex-end; width: 100%; }
+  body.outil section.bloc.repliable:not(.ouverte) > .replier { height: 100%; }
+  .comprendre { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--trait-clair); border-radius: 14px; background: #fff; color: var(--doux); font: inherit; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .comprendre[hidden], body.pas-a-pas:not(.ecran-resultat) .comprendre { display: none; }
+  .comprendre b { display: block; font-size: 18px; color: var(--marine); }
+  .comprendre::after { content: "›"; width: 22px; line-height: 1; text-align: center; font-size: 22px; color: var(--lien); transition: transform .15s; }
+  .comprendre[aria-expanded=true]::after { transform: rotate(90deg); }
+  body.pas-a-pas.ecran-resultat .comprendre { order: 3; }
+  body:not(.details-ouverts) :is(#sResumeDepart, #sChomage, #sRevenus) { display: none !important; }
+  .plus-loin > summary b { font-weight: 600; }
+  @media (min-width: 1000px) and (max-height: 920px) {
+    .plus-loin { margin-top: 8px; padding-top: 0; }
+    .plus-loin > summary { padding: 7px 24px 5px 0; font-size: 14px; }
+    .plus-loin > summary::after { top: 7px; }
+    .plus-loin > summary span { display: none; }
+    .curseur > summary { min-height: 0; }
+    #ajouterEpargne { min-height: 42px; margin-top: 10px; font-size: 15px; }
+  }
+  .curseur > summary { min-height: 40px; align-content: center; }
+  .curseur .ligne-curseur label { font-size: 13px; font-weight: 400; }
+  #blocImpot .choix-impot { margin-top: 8px; }
+  #blocImpot .note-kpis { margin-top: 12px; }
   .voir-resultat { display: none; }
   body.pas-a-pas .voir-resultat { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 24px; }
   section.bloc.repliable > .etape { display: none; }
@@ -752,6 +775,7 @@
           </div>
           <ol class="inst-etapes" aria-label="Comment ça se passe"><li><span><b>1.</b> Votre bulletin, ou 6 questions</span></li><li><span><b>2.</b> Votre résultat</span></li><li><span><b>3.</b> Plus précis, si vous voulez</span></li></ol>
           <button type="button" class="inst-video" data-demo aria-label="Comment ça marche : démonstration du parcours en vidéo, 1 minute"><span class="vignette"><img src="video/demo-affiche.jpg" alt="" width="40" height="64" loading="lazy"></span><span><b>Comment ça marche</b><span class="sous">Démonstration du parcours · 1 min</span></span></button>
+          <p class="inst-origine">Créé par un cadre du privé de 57 ans, qui se posait les mêmes questions que vous. <a href="a-propos.html" data-compter="lien-origine">Lire son histoire ›</a></p>
         </div>
         <figure class="inst-cadre"><button type="button" data-demo aria-label="Voir la démonstration du parcours, 1 minute"><img src="video/demo-affiche.jpg" alt="" width="184" height="384" loading="lazy"></button><figcaption>Démonstration du parcours · 1 min</figcaption></figure>
       </div>
@@ -817,19 +841,8 @@
         <h2 id="titreBudget"></h2>
         <p id="sousTitre" hidden></p>
         <button type="button" id="ajouterEpargne" hidden>Ajouter mon épargne et mes dépenses</button>
-        <p id="noteEstimation" hidden><span id="noteTexte"></span> <a href="#titrePreciser" id="versPreciser">Préciser ›</a></p>
-        <div class="choix-impot" role="radiogroup" aria-label="Montants affichés">
-          <button type="button" role="radio" aria-checked="true" data-impot="avant">Avant impôt</button>
-          <button type="button" role="radio" aria-checked="false" data-impot="apres">Après impôt</button>
-        </div>
-        <div id="panneauImpot" hidden>
-          <p id="tauxRepris" hidden>Taux de prélèvement de <b id="tauxReprisVal"></b> repris de votre fiche de paie. <button type="button" class="lien" id="modifierTaux">Modifier</button></p>
-          <div id="saisieTaux">
-            <label>Votre taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal"><span class="petit">Sur votre fiche de paie, ligne « Impôt sur le revenu prélevé à la source ».</span></label>
-            <label class="case"><input type="checkbox" id="estimerPas"> <span>Je ne le connais pas : l'estimer<br><span class="petit">Grille officielle « personne seule » : surestime l'impôt d'un couple ou d'un parent.</span></span></label>
-          </div>
-        </div>
         <div class="kpis" id="kpis"></div>
+        <p id="noteEstimation" hidden><span id="noteTexte"></span> <a href="#titrePreciser" id="versPreciser">Préciser ›</a></p>
         <div class="frise" id="frise">
           <svg id="escalier" role="img" aria-label="Vos revenus mensuels, phase par phase, et vos dépenses" style="width:100%;height:200px;display:block"></svg>
           <button type="button" class="bascule-legende" id="basculeLegende" aria-expanded="false" aria-controls="legendeBande">Détail des phases</button>
@@ -842,12 +855,28 @@
           <div id="resultatCapital"></div>
         </div>
         <!-- Curseur de date, sous les graphes pour voir l'effet directement (14/12/2026, déplacé de l'étape Départ). -->
-        <div class="curseur" id="bandeauBas" hidden>
-          <div class="ligne-curseur"><label for="curseurDate">Et si vous partiez à une autre date&nbsp;?</label><span class="date" id="curseurLibelle"></span>
+        <details class="plus-loin curseur" id="bandeauBas" data-repli="autre-date" hidden>
+          <summary>Et si vous partiez à une autre date&nbsp;?</summary>
+          <div class="ligne-curseur"><label for="curseurDate">Date testée</label><span class="date" id="curseurLibelle"></span>
             <div id="essaiInfo" class="bornes" hidden><span id="essaiRef"></span><button type="button" class="lien" id="revenir">↺ revenir</button></div></div>
           <input type="range" id="curseurDate" min="0" max="48" step="1" value="0" aria-label="Date de départ testée, en mois à partir d'aujourd'hui">
           <div class="bornes bornes-dates"><span>aujourd'hui</span><span>dans 4 ans</span></div>
+        </details>
+        <details class="plus-loin" id="blocImpot" data-repli="impot" hidden>
+          <summary><b id="libImpot">Avant ou après impôt</b><span>Ce que comprennent ces montants</span></summary>
+        <div class="choix-impot" role="radiogroup" aria-label="Montants affichés">
+          <button type="button" role="radio" aria-checked="true" data-impot="avant">Avant impôt</button>
+          <button type="button" role="radio" aria-checked="false" data-impot="apres">Après impôt</button>
         </div>
+        <div id="panneauImpot" hidden>
+          <p id="tauxRepris" hidden>Taux de prélèvement de <b id="tauxReprisVal"></b> repris de votre fiche de paie. <button type="button" class="lien" id="modifierTaux">Modifier</button></p>
+          <div id="saisieTaux">
+            <label>Votre taux de prélèvement à la source (%) <input type="number" id="tauxPas" min="0" max="60" step="0.1" inputmode="decimal"><span class="petit">Sur votre fiche de paie, ligne « Impôt sur le revenu prélevé à la source ».</span></label>
+            <label class="case"><input type="checkbox" id="estimerPas"> <span>Je ne le connais pas : l'estimer<br><span class="petit">Grille officielle « personne seule » : surestime l'impôt d'un couple ou d'un parent.</span></span></label>
+          </div>
+        </div>
+          <div id="noteKpis"></div>
+        </details>
         <!-- Allègement du 20/12/2026 (retour de testeur : écran de résultat trop chargé) : fausses portes et newsletter
              regroupées dans un seul bloc replié, sous les graphes. -->
         <details class="plus-loin" id="plusLoin" hidden>
@@ -1036,7 +1065,7 @@
       </div>
     </section>
 
-    <p class="titre-comprendre" id="titreComprendre">Comprendre le calcul</p>
+    <button type="button" class="comprendre" id="titreComprendre" aria-expanded="false" hidden><span><b>Comprendre le calcul</b>Indemnité, chômage, reprise d'emploi, année par année</span></button>
     <section class="bloc" id="sResumeDepart" hidden>
       <p class="etape">Résultat</p>
       <h2>Votre départ</h2>
@@ -1594,6 +1623,7 @@
   function majPanneauImpot() {
     document.querySelectorAll(".choix-impot button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.impot === modeImpot)));
     $("panneauImpot").hidden = modeImpot !== "apres";
+    $("libImpot").textContent = modeImpot === "apres" ? "Montants après impôt" : "Montants avant impôt";
     const repris = tauxDuBulletin != null && num("tauxPas") === tauxDuBulletin && !editionTaux;
     $("tauxRepris").hidden = !repris;
     $("saisieTaux").hidden = repris;
@@ -2025,7 +2055,7 @@
     const taux = num("tauxPas");
     // Ce qui est retenu, en une ligne : cotisations, CSG-CRDS, impôt ; indemnité exonérée dans la limite légale ou conventionnelle.
     const exo = "L'indemnité n'est soumise ni à l'impôt ni à la CSG-CRDS dans la limite légale ou conventionnelle.";
-    k += `<p class="note-kpis">${avantImpot
+    $("noteKpis").innerHTML = `<p class="note-kpis">${avantImpot
       ? (modeImpot === "apres" ? "Indiquez votre taux pour voir les montants après impôt. " : "") + `Montants nets de cotisations et de CSG-CRDS, avant impôt sur le revenu. ${exo}`
       : `Montants nets de cotisations, de CSG-CRDS et d'impôt ${taux != null ? `au taux de ${String(taux).replace(".", ",")}&nbsp;%` : "estimé (grille du taux neutre)"}. ${exo} Taux actuel gardé sur toute la période : au chômage et à la retraite, l'impôt réel sera probablement plus bas.`}</p>`;
     $("kpis").innerHTML = k;
@@ -2246,7 +2276,7 @@
   function afficherBudget(s) {
     if (!s || s.statut !== "resultat") return;
     derniereFrise = s;
-    $("blocEpargne").hidden = objectif !== "parcours" || !$("ajouterEpargne").hidden; $("bandeauBas").hidden = retraiteSeule();
+    $("blocEpargne").hidden = objectif !== "parcours" || !$("ajouterEpargne").hidden; $("bandeauBas").hidden = retraiteSeule(); $("blocImpot").hidden = false;
     ajusterHauteurs();
     $("frise").hidden = !["parcours", "chomage"].includes(objectif);
     dessinerEscalier(s); graphCapital(s); chiffres(s);
@@ -2260,7 +2290,7 @@
     derniereFrise = null; phaseChoisie = null;
     $("sBudget").classList.add("vide");
     $("noteEstimation").hidden = true;
-    $("blocEpargne").hidden = true; $("bandeauBas").hidden = true; $("suite").hidden = true; $("suiteBas").hidden = true;
+    $("blocEpargne").hidden = true; $("bandeauBas").hidden = $("blocImpot").hidden = true; $("suite").hidden = true; $("suiteBas").hidden = true;
     $("frise").hidden = !["parcours", "chomage"].includes(objectif); $("phrase").hidden = true;
     $("titreBudget").textContent = "Votre budget apparaîtra ici.";
     $("sousTitre").hidden = false; $("sousTitre").textContent = message;
@@ -2337,7 +2367,7 @@
       const i = f.mois.findIndex((l) => l.debut === f.capital.epuisement);
       if (i >= 0) { const xe = pts[i + 1][0], g = xe > W - 150; h += `<circle cx="${xe}" cy="${y(0)}" r="4.5" fill="${ROUGE}"/><text x="${g ? xe - 8 : xe + 8}" y="${y(0) - 8}" font-size="12" font-weight="700" text-anchor="${g ? "end" : "start"}" fill="${ROUGE}">Épuisée en ${moisAn(f.capital.epuisement)}</text>`; }
     }
-    if (auDep != null) { const xd = ax.x(s.depart.depart), yd = y(auDep); h += `<circle cx="${xd}" cy="${yd}" r="3" fill="${ROUGE}"/><text x="${xd - 6}" y="${Math.min(yd + 15, H - bas - 3)}" font-size="11.5" text-anchor="end" fill="${ROUGE}">À la retraite : manque ${e0(-auDep)}</text>`; }
+    if (auDep != null) { const xd = ax.x(s.depart.depart), yd = y(auDep), aDroite = xd < 175; h += `<circle cx="${xd}" cy="${yd}" r="3" fill="${ROUGE}"/><text x="${aDroite ? 2 : xd - 6}" y="${Math.min(yd + 15, H - bas - 3)}" font-size="11.5" text-anchor="${aDroite ? "start" : "end"}" fill="${ROUGE}">À la retraite : manque ${e0(-auDep)}</text>`; }
     if (s.depart && s.depart.depart) { const xd = ax.x(s.depart.depart); h += `<line x1="${xd}" x2="${xd}" y1="${haut}" y2="${H - bas}" stroke="#a8cdf5" stroke-dasharray="2 3"/><text x="${Math.min(xd + 4, W - 50)}" y="${haut - 6}" font-size="11" fill="#a8cdf5">retraite</text>`; }
     h += `<line x1="0" x2="${W}" y1="${H - bas}" y2="${H - bas}" stroke="#23406e"/>` + dessinerAxe(ax, H);
     svg.innerHTML = h;
@@ -2499,6 +2529,9 @@
     rep.remove();
     if (porte) { porte.setAttribute("aria-expanded", "false"); porte.focus({ preventScroll: true }); }
   });
+  // Résultat allégé (25/12/2026) : date et impôt repliés, ouverts d'office pour la date sur ordinateur.
+  $("bandeauBas").open = window.innerWidth >= 1000;
+  document.querySelectorAll("[data-repli] > summary").forEach((x) => x.addEventListener("click", () => { if (!x.parentNode.open) compter(`ouvre-${x.parentNode.dataset.repli}`); }));
   $("plusLoin").addEventListener("toggle", () => { if ($("plusLoin").open) compter("ouvre-plus-loin"); });
   // Lettre sous les résultats : le formulaire s'ouvre au clic (aucune case email imposée à la lecture des résultats).
   if ($("lettreBouton")) $("lettreBouton").addEventListener("click", () => {
@@ -2589,19 +2622,28 @@
       else if (i < 0 && !(dernier && dernier.statut === "resultat")) { if (etape !== 0) allerEtape(0); el = $(ecrans()[0]); }
       else if (i < 0 && etape !== ecrans().length - 1) allerEtape(ecrans().length - 1);
     }
+    if (sec && DETAILS.includes(sec.id) && !document.body.classList.contains("details-ouverts")) ouvrirDetails(true);
     if (sec && sec.classList.contains("repliable") && !sec.classList.contains("ouverte")) ouvrirSection(sec, true);
     setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: el === sec ? "start" : "center" }), 30);
   }
   const A_PRECISER = ["sEpargne", "sContrat", "sRetraite"];
+  // Les trois blocs de détail sont derrière un seul bouton.
+  const DETAILS = ["sResumeDepart", "sChomage", "sRevenus"];
+  function ouvrirDetails(ouvrir) {
+    document.body.classList.toggle("details-ouverts", ouvrir);
+    $("titreComprendre").setAttribute("aria-expanded", String(ouvrir));
+    if (ouvrir) compter("ouvre-comprendre");
+  }
+  $("titreComprendre").addEventListener("click", () => ouvrirDetails(!document.body.classList.contains("details-ouverts")));
   function ouvrirSection(sec, ouvrir) {
     sec.classList.toggle("ouverte", ouvrir);
     const b = sec.querySelector(".replier");
-    if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.textContent = ouvrir ? (A_PRECISER.includes(sec.id) ? "Fermer" : "Masquer le détail") : (A_PRECISER.includes(sec.id) ? "Préciser ›" : "Afficher le détail ›"); }
+    if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.textContent = ouvrir ? (A_PRECISER.includes(sec.id) ? "Fermer" : "Masquer") : (A_PRECISER.includes(sec.id) ? "Préciser ›" : "Voir ›"); }
     if (ouvrir) compter(`ouvre-${sec.id}`);
   }
   for (const id of ["sEpargne", "sContrat", "sRetraite", "sResumeDepart", "sChomage", "sRevenus"]) {
     const sec = $(id), h = sec.querySelector(".sous-preciser") || sec.querySelector("h2");
-    h.insertAdjacentHTML("afterend", `<button type="button" class="replier" aria-expanded="false">${A_PRECISER.includes(id) ? "Préciser ›" : "Afficher le détail ›"}</button>`);
+    h.insertAdjacentHTML("afterend", `<button type="button" class="replier" aria-expanded="false">${A_PRECISER.includes(id) ? "Préciser ›" : "Voir ›"}</button>`);
     sec.querySelector(".replier").addEventListener("click", () => ouvrirSection(sec, !sec.classList.contains("ouverte")));
     if (A_PRECISER.includes(id)) {
       sec.insertAdjacentHTML("beforeend", `<button type="button" class="principal voir-resultat">Voir le résultat mis à jour</button>`);
