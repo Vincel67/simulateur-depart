@@ -16,6 +16,8 @@ test("bandeau : la date écrite en dur est celle des paramètres (lisible sans J
   const attendu = `${j === 1 ? "1er" : j} ${MOIS[m - 1]} ${a}`;
   const lu = accueil.match(/<span id="dateBandeau">([^<]*)<\/span>/)[1];
   assert.equal(lu, attendu);
+  const aPropos = readFileSync(new URL("../site/a-propos.html", import.meta.url), "utf8");
+  assert.equal(aPropos.match(/<span id="dateParam">([^<]*)<\/span>/)[1], attendu, "date à mettre à jour aussi dans site/a-propos.html");
 });
 
 test("nombre de conventions : accueil et FAQ égaux au moteur", () => {
