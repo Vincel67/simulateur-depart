@@ -38,6 +38,7 @@ export function analyserReleve(lignes) {
   return { ...r, revenus, trimestresCotises: Math.min(cot.cotises, r.trimestres ?? cot.cotises), chomageCotisesPasses: Math.min(4, passe) };
 }
 export { lignesDuPdf } from "./pdf-lignes.js";
+export { lirePhoto } from "./photo-lignes.js";
 export { lireBulletin, valeursDuBulletin, conventionDuBulletin } from "./bulletin.js";
 export { filtrerConventions } from "./conventions-recherche.js";
 

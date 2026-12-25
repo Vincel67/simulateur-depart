@@ -237,6 +237,10 @@
   .import b { display: block; font-size: 15.5px; font-weight: 600; }
   .import span span { display: block; font-size: 13px; color: var(--doux); }
   @media (min-width: 560px) { .imports { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 720px) { .imports.trois { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (min-width: 560px) and (max-width: 719px) { .imports.trois { grid-template-columns: 1fr; } }
+  #imports .import, #importReleve { margin: 0; gap: 12px; font-weight: 400; color: var(--encre); }
+  .import.actif { border-color: var(--marine); box-shadow: inset 0 0 0 1px var(--marine); }
   .lien-discret { margin: 6px 0 0; font-size: 14.5px; }
   .lien-discret .lien { padding: 6px 0; }
   .sous-bloc { margin: 0 0 -6px; font-size: 13px; font-weight: 600; color: var(--doux); }
@@ -888,15 +892,20 @@
       <p class="etape">Étape 2</p>
       <h2>Votre carrière</h2>
       <div class="apercu-depart" id="apercuDepart" hidden></div>
-      <p class="intro">Le plus simple&nbsp;: vos documents. Ils restent sur votre appareil.</p>
-      <div class="imports" id="imports">
-        <label class="import" for="fichierBulletin"><span class="ico" aria-hidden="true">⇪</span><span><b>Bulletin de salaire</b><span>Date d'entrée, convention, salaire</span></span></label>
-        <button type="button" class="import" id="importReleve"><span class="ico" aria-hidden="true">⇪</span><span><b>Relevé de carrière</b><span>Vos trimestres, pour la retraite</span></span></button>
+      <p class="intro" id="introCarriere">Choisissez ce qui vous arrange. Vos documents restent sur votre appareil.</p>
+      <div class="imports trois" id="imports">
+        <label class="import" for="photoBulletin"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span><b>Photographier mon bulletin</b><span>Bulletin de salaire papier, bien à plat</span></span></label>
+        <label class="import" for="fichierBulletin"><span class="ico" aria-hidden="true">⇪</span><span><b>Importer mon bulletin</b><span>PDF, ou photo déjà prise</span></span></label>
+        <button type="button" class="import" id="saisirMoiMeme" aria-expanded="false" aria-controls="saisieManuelle"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg></span><span><b>Saisir moi-même</b><span>Sans document : date d'entrée et salaire</span></span></button>
       </div>
-      <input type="file" id="fichierBulletin" accept="application/pdf" hidden>
-      <div class="petit" id="etatBulletin" style="margin-top:8px"></div>
+      <input type="file" id="photoBulletin" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fichierBulletin" accept="application/pdf,image/*" hidden>
+      <div class="petit" id="etatBulletin" role="status" style="margin-top:8px"></div>
+      <div id="blocReleve">
+        <p class="petit" style="margin:18px 0 8px">En plus, pour une retraite plus précise (facultatif)</p>
+        <button type="button" class="import" id="importReleve"><span class="ico" aria-hidden="true">⇪</span><span><b>Relevé de carrière (PDF)</b><span>Vos trimestres et vos points</span></span></button>
+      </div>
       <div class="petit" id="etatReleveCourt" style="margin-top:4px"></div>
-      <p class="lien-discret"><button type="button" class="lien" id="saisirMoiMeme" aria-expanded="false" aria-controls="saisieManuelle">Ou saisir vous-même ›</button></p>
       <div id="saisieManuelle" hidden>
       <p class="separateur" id="ouSaisir">vos informations</p>
       <div class="grille deux">
@@ -1326,7 +1335,7 @@
     $("champsPdf").hidden = m !== "pdf";
     $("champsReleve").hidden = !(m === "releve" || (m === "pdf" && releveImporte));
     $("ligAgeDebut").hidden = m === "pdf" || !avecRetraite();
-    $("importReleve").hidden = !avecRetraite();
+    $("blocReleve").hidden = !avecRetraite();
     $("ligAnneesSans").hidden = m !== "rapide";
     $("ligTrimCot").hidden = !(m === "pdf" || Number($("ageDebut").value) < 21);
     $("ligBenef").hidden = !Number($("enfants").value);
@@ -1347,19 +1356,30 @@
     return r;
   }
   // ---------- Bulletin de salaire ----------
-  let bulletinLu = null;
+  let bulletinLu = null, lectureEnCours = false;
   async function importerBulletin(fichier) {
     const etat = $("etatBulletin");
-    etat.textContent = "Lecture du bulletin…";
+    const photo = fichier.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(fichier.name);
+    if (lectureEnCours) return;
+    lectureEnCours = true;
+    etat.textContent = photo ? "Préparation de la photo…" : "Lecture du bulletin…";
     try {
+      let b;
+      if (photo) {
+        const Tesseract = (await import("./ocr/tesseract.esm.min.js")).default;
+        const d = new Date(), jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        b = await Moteur.lirePhoto(Tesseract, fichier, new URL("./ocr/", location.href).href, jour, (p) => { etat.textContent = `Lecture de la photo sur votre appareil… ${Math.round(p * 100)} %`; });
+      } else {
       const pdfjs = await import("./pdf/pdf.min.mjs");
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("./pdf/pdf.worker.min.mjs", location.href).href;
       const lignes = await Moteur.lignesDuPdf(pdfjs, new Uint8Array(await fichier.arrayBuffer()));
-      const b = Moteur.lireBulletin(lignes), v = Moteur.valeursDuBulletin(b);
+      b = Moteur.lireBulletin(lignes);
+      }
+      const v = Moteur.valeursDuBulletin(b);
       const idcc = Moteur.conventionDuBulletin(b, Moteur.CONVENTIONS);
       if (!v.salaireMensuel && !v.entree) throw new Error("rien de lu");
       bulletinLu = b;
-      compter("import-bulletin-ok");
+      compter(photo ? "import-photo-ok" : "import-bulletin-ok");
       const lus = [];
       const mettre = (id, valeur, libelle) => { if (valeur == null) return; $(id).value = valeur; lus.push(libelle); };
       mettre("entree", v.entree, `date d'entrée ${v.entree ? dateLongue(v.entree) : ""}`);
@@ -1373,6 +1393,8 @@
       mettre("conges", v.joursConges, `${String(v.joursConges).replace(".", ",")} jours de congés et de CET`);
       const mois = b.periode?.fin ? moisAn(b.periode.fin) : "";
       etat.innerHTML = `<span class="pastille">Bulletin lu${mois ? " · " + mois : ""}</span> Valeurs reportées dans le formulaire, à vérifier : ${lus.join(", ")}.`
+        + (photo ? `<br><b>Lu sur une photo : comparez chaque chiffre avec votre bulletin.</b>` : "")
+        + (photo && !(v.entree && v.salaireMensuel) ? `<br><span class="pastille alerte">Non trouvé</span> ${v.entree ? "Le salaire" : "La date d'entrée"} : à compléter ci-dessous.` : "")
         + (b.apprenti ? `<br><span class="pastille alerte">Apprentissage</span> Ce bulletin semble concerner un contrat d'apprentissage : le simulateur ne couvre que les CDI, ses résultats ne s'appliquent pas.` : "")
         + (b.brutCumul && b.periode && !b.periode.fin.includes("-12-") ? `<br>Salaire annuel estimé sur l'année civile : cumul brut à fin ${mois}, plus le salaire de base pour les mois restants.` : "");
       $("ouSaisir").textContent = "lu sur votre bulletin, à vérifier";
@@ -1380,13 +1402,14 @@
     } catch (err) {
       console.error(err);
       bulletinLu = null;
-      compter("import-bulletin-echec");
+      compter(photo ? "import-photo-echec" : "import-bulletin-echec");
       $("ouSaisir").textContent = "remplissez vous-même";
-      etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> Ce bulletin n'a pas pu être lu (scan ou photo ?). Saisissez les valeurs ci-dessous.`;
-    }
+      etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> ${photo ? "Reprenez la photo de près, bulletin à plat et bien éclairé, ou saisissez les valeurs ci-dessous." : "Ce PDF n'a pas pu être lu (document scanné ?). Photographiez votre bulletin, ou saisissez les valeurs ci-dessous."}`;
+    } finally { lectureEnCours = false; }
     calculer();
   }
-  $("fichierBulletin").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) importerBulletin(f); });
+  // Valeur vidée après lecture : reprendre la même photo ou le même fichier relance bien la lecture.
+  for (const id of ["fichierBulletin", "photoBulletin"]) $(id).addEventListener("change", async (ev) => { const f = ev.target.files[0]; if (f) { await importerBulletin(f); ev.target.value = ""; } });
 
   async function importerPdf(fichier) {
     const etat = $("etatPdf");
@@ -1424,10 +1447,10 @@
   function majSaisie() {
     const ouverte = saisieChoisie || !!($("entree").value || $("salaire").value || $("idcc").value || $("ageDebut").value || $("conges").value || $("etatBulletin").textContent.trim());
     $("saisieManuelle").hidden = !ouverte;
-    $("saisirMoiMeme").closest("p").hidden = ouverte;
+    $("saisirMoiMeme").classList.toggle("actif", saisieChoisie && !bulletinLu);
     $("saisirMoiMeme").setAttribute("aria-expanded", String(ouverte));
   }
-  $("saisirMoiMeme").addEventListener("click", () => { saisieChoisie = true; compter("saisie-manuelle"); majSaisie(); $("entree").focus(); });
+  $("saisirMoiMeme").addEventListener("click", () => { if (!saisieChoisie) compter("saisie-manuelle"); saisieChoisie = true; majSaisie(); $("entree").focus(); });
   // CDD : type de contrat caché derrière un lien (CDI par défaut).
   function majTypeContrat() { const cdd = $("typeContrat").value === "cdd"; if (cdd) $("ligTypeContrat").hidden = false; $("lienCdd").closest("p").hidden = !$("ligTypeContrat").hidden; }
   $("lienCdd").addEventListener("click", () => { $("ligTypeContrat").hidden = false; majTypeContrat(); $("typeContrat").focus(); });
@@ -2569,7 +2592,7 @@
     if (["ageDebut", "enfants"].includes(ev.target.id)) adapterRetraite();
     plusTard();
   });
-  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "idccRecherche" && ev.target.id !== "fichierPdf" && ev.target.id !== "fichierBulletin") plusTard(); });
+  $("parcours").addEventListener("change", (ev) => { if (ev.target.id !== "curseurDate" && ev.target.id !== "idccRecherche" && ev.target.id !== "fichierPdf" && ev.target.id !== "fichierBulletin" && ev.target.id !== "photoBulletin") plusTard(); });
   const nav = $("hautCollant");
   // Trait sous la barre quand elle est collée en haut.
   new IntersectionObserver(([e]) => nav.classList.toggle("colle", e.intersectionRatio < 1), { threshold: [1], rootMargin: "-1px 0px 0px 0px" }).observe(nav);

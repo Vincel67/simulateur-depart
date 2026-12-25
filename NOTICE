@@ -6,3 +6,9 @@ Ces règles sont utilisées sans modification.
 
 La lecture des PDF utilise pdf.js (Mozilla, pdfjs-dist), licence Apache 2.0 :
 https://github.com/mozilla/pdf.js
+
+La lecture des photos de bulletins utilise Tesseract.js et tesseract.js-core
+(Tesseract OCR), licence Apache 2.0, et les données de langue française de
+Tesseract (tessdata_best), licence Apache 2.0 :
+https://github.com/naptha/tesseract.js
+https://github.com/tesseract-ocr/tessdata_best

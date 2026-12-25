@@ -159,3 +159,4 @@ vite.config.ts.timestamp-*
 # Généré par npm run build
 site/moteur.js
 site/pdf/
+site/ocr/

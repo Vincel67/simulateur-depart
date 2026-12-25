@@ -5,15 +5,17 @@
   "description": "Simulateur de fin de contrat pour les salariés du privé",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/moteur.js --bundle --minify --format=iife --global-name=Moteur --outfile=site/moteur.js && mkdir -p site/pdf && cp node_modules/pdfjs-dist/build/pdf.min.mjs node_modules/pdfjs-dist/build/pdf.worker.min.mjs site/pdf/",
+    "build": "esbuild src/moteur.js --bundle --minify --format=iife --global-name=Moteur --outfile=site/moteur.js && mkdir -p site/pdf && cp node_modules/pdfjs-dist/build/pdf.min.mjs node_modules/pdfjs-dist/build/pdf.worker.min.mjs site/pdf/ && mkdir -p site/ocr && cp node_modules/tesseract.js/dist/tesseract.esm.min.js node_modules/tesseract.js/dist/worker.min.js node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js node_modules/@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz site/ocr/",
     "test": "node --test \"tests/*.test.js\"",
     "faq": "node scripts/faq-donnees.mjs",
     "pages": "node scripts/pages-conventions.mjs"
   },
   "dependencies": {
     "@socialgouv/modeles-social": "4.257.0",
+    "@tesseract.js-data/fra": "1.0.0",
     "pdfjs-dist": "^4.10.38",
-    "publicodes": "1.0.0-beta.60"
+    "publicodes": "1.0.0-beta.60",
+    "tesseract.js": "6.0.1"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"
