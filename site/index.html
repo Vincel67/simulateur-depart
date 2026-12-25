@@ -923,7 +923,7 @@
           <span class="petit">Moyenne des 12 ou 3 derniers mois, primes comprises.</span>
         </label>
         <label id="ligAgeDebut">Âge à votre premier emploi <input type="number" id="ageDebut" min="14" max="30" inputmode="numeric" placeholder="Par exemple 20"><span class="petit">Pour estimer votre retraite, études exclues.</span></label>
-        <div id="debutReleve"><label class="lien-releve" id="lienReleve" for="fichierPdf">Ou importer mon relevé de carrière (PDF) ›</label><span class="petit" id="etatReleveDebut">Retraite plus précise. À télécharger sur info-retraite.fr.</span></div>
+        <div id="debutReleve"><label class="lien-releve" id="lienReleve" for="fichierPdf" data-compter="import-releve-etape2">Ou importer mon relevé de carrière (PDF) ›</label><span class="petit" id="etatReleveDebut">Retraite plus précise. À télécharger sur info-retraite.fr.</span></div>
       </div>
       <p class="petit" id="conventionChoisie" hidden style="margin:18px 0 0"></p>
       <div id="resultatDepart"></div>
@@ -1447,6 +1447,7 @@
   document.addEventListener("click", (ev) => {
     const l = ev.target.closest("[data-lieu]");
     if (!l || lectureEnCours) return;
+    compter(`clic-${l.htmlFor === "photoBulletin" ? "photo" : "bulletin"}-${l.dataset.lieu}`);
     if (l.dataset.lieu === "debut") { $("lieuEtatDebut").append($("etatBulletin")); placerQuestionsAuDebut(); } else lieuPanneau.after($("etatBulletin"));
   });
   function placerQuestionsAuDebut() { questionsAuDebut = true; $("conventionChoisie").after($("questions")); }
@@ -1462,6 +1463,7 @@
       const r = Moteur.analyserReleve(lignes);
       if (r.trimestres == null || r.points == null) throw new Error(r.erreurs.join(" "));
       releveImporte = r; samRemplace = false;
+      compter("import-releve-ok");
       $("trim").value = r.trimestres; $("points").value = Math.round(r.points * 100) / 100; $("trimCot").value = r.trimestresCotises; $("sam").value = "";
       const alertes = [...r.erreurs, ...r.avertissements];
       etat.innerHTML = `<span class="pastille">Relevé lu</span> Arrêté au 31/12/${r.derniereAnnee} : <b>${r.trimestres} trimestres</b>, <b>${Math.round(r.points).toLocaleString("fr-FR")} points</b>. Vous pouvez corriger les valeurs ci-dessous.`
@@ -1469,6 +1471,7 @@
     } catch (err) {
       console.error(err);
       releveImporte = null;
+      compter("import-releve-echec");
       etat.innerHTML = `<span class="pastille alerte">Lecture impossible</span> Ce fichier n'a pas pu être lu. Choisissez « Saisir les chiffres de mon relevé ».`;
     }
     adapterRetraite(); calculer();
@@ -2622,10 +2625,16 @@
 
   // ---------- Événements ----------
   let minuteur = null;
+  // Épargne et dépenses remplies par le visiteur : le verdict complet est affiché.
+  for (const id of ["epargne", "depenses"]) $(id).addEventListener("change", () => {
+    if (!epargneComptee && num("epargne") != null && num("depenses")) { epargneComptee = true; compter("epargne-renseignee"); }
+  });
   const plusTard = () => { clearTimeout(minuteur); minuteur = setTimeout(calculer, 250); };
-  let saisieCommencee = false;
+  let saisieCommencee = false, saisieManuelle = false, epargneComptee = false;
   $("parcours").addEventListener("input", (ev) => {
     if (!saisieCommencee) { saisieCommencee = true; compter("saisie-commencee"); }
+    // Date d'entrée ou salaire tapés sans bulletin lu : saisie manuelle.
+    if (!saisieManuelle && !bulletinLu && ["entree", "salaire"].includes(ev.target.id)) { saisieManuelle = true; compter("saisie-manuelle"); }
     if (ev.target.id === "curseurDate" || ev.target.id === "idccRecherche") return;
     if (ev.target.id === "horizon") $("valHorizon").textContent = `${ev.target.value} an${ev.target.value > 1 ? "s" : ""}`;
     if (["salaire", "annuel", "salNet"].includes(ev.target.id)) majAnnuel();
