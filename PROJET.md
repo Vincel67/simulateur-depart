@@ -682,3 +682,9 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
   3. 2 ou 3 pages de référencement (ex. âge de départ né en 1966, chômage après 57 ans, simulateur rupture conventionnelle).
   4. Plus tard, selon les inscriptions : guide PDF (« 10 points à vérifier avant de signer une rupture conventionnelle après 55 ans ») envoyé par Brevo.
 - Côté propriétaire : réponses régulières dans les groupes Facebook retraite avec liens vers la page qui répond à la question. Écartés pour l'instant : compte avec mot de passe, démarchage des CSE.
+
+### 25/12/2026, 9 h 30 – Mesure des abandons par étape et de l'import du bulletin (publié directement, accord du propriétaire)
+- But : savoir à quelle étape du parcours les visiteurs abandonnent, et si l'import du bulletin de salaire fonctionne.
+- Nouveaux événements GoatCounter (site/index.html) : `etape-<étude>-<section>` à l'arrivée sur une étape, seulement en avançant (parcours complet : `etape-parcours-sContrat` = étape 2, `etape-parcours-sEpargne` = étape 3) ; `import-bulletin-ok` et `import-bulletin-echec`. Aucun événement existant renommé ni supprimé (le rapport quotidien en dépend).
+- Lecture : comparer dans l'ordre `etude-parcours`, `etape-parcours-sContrat`, `etape-parcours-sEpargne`, `ecran-resultat-parcours`. Limites : événements d'étape envoyés seulement en pas à pas (écran de moins de 1 000 px), alors que `etude-parcours` compte aussi les ordinateurs ; revenir en arrière puis avancer recompte l'étape.
+- Vérifié (Playwright, Pixel 7 émulé, requêtes GoatCounter bloquées) : parcours complet, faux PDF, bulletin fictif lisible, retour puis Continuer ; aucune exception JavaScript. 318 tests. Présence en ligne contrôlée à 9 h 31.
