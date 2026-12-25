@@ -712,6 +712,6 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 
 ### 25/12/2026, nuit – Résultat allégé et présentation de l'auteur (branche `resultat-allege`, NON publiée, accord du propriétaire attendu)
 - Écran du résultat : restent visibles la conclusion, le bouton épargne, les trois montants, l'hypothèse et les graphiques. Repliés : autre date de départ (ouvert sur ordinateur), avant/après impôt et note sur les montants, « Aller plus loin ». Les trois blocs de détail sont derrière un seul bouton « Comprendre le calcul ». Cartes « Préciser » plus courtes, entièrement cliquables.
-- « À propos » et accueil : présentation de l'auteur à partir des faits qu'il a donnés (cadre du privé, 57 ans, s'est posé ces questions). Aucun nom.
+- « À propos » : origine du site en dernière section, après la méthode et les limites (cadre du privé, 57 ans, s'est posé ces questions). Aucun nom. Décision du propriétaire : rien sur l'accueil, un auteur non spécialiste n'y rassure pas ; ce sont les sources et les contrôles qui doivent convaincre.
 - Corrigé : étiquette « À la retraite : manque… » coupée à gauche du graphique d'épargne sur téléphone.
-- Compteurs ajoutés : `ouvre-autre-date`, `ouvre-impot`, `ouvre-comprendre`, `lien-origine`. À la publication : les ajouter au rapport quotidien, et préciser que `vue-chomage` et `vue-detail` ne partent plus qu'après l'ouverture de « Comprendre le calcul ».
+- Compteurs ajoutés : `ouvre-autre-date`, `ouvre-impot`, `ouvre-comprendre`. À la publication : les ajouter au rapport quotidien, et préciser que `vue-chomage` et `vue-detail` ne partent plus qu'après l'ouverture de « Comprendre le calcul ».
