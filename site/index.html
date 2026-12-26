@@ -2600,6 +2600,8 @@
     const id = ecrans()[etape], manque = manqueEtape(id);
     if (manque) {
       compter(`continuer-bloque-${id}`);
+      // Quelle information manque au clic (26/12/2026) : le nom du champ seulement, jamais sa valeur.
+      compter(`manque-${manque.id || "autre"}`);
       manque.scrollIntoView({ behavior: "smooth", block: "center" });
       if (manque.matches("input, select")) setTimeout(() => manque.focus({ preventScroll: true }), 350);
       return;
