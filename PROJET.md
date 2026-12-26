@@ -720,3 +720,10 @@ Audit limité aux pages statiques (simulateur non exécuté). Notes partielles :
 - Constat du premier soir Reddit : 25 saisies commencées, 12 avec date d'entrée ou salaire, aucun clic sur la photo ou l'import. But : savoir à quelle question les visiteurs s'arrêtent.
 - Compteurs ajoutés, étude complète seulement, une fois par visite : `question-naissance`, `question-motif` (seulement si le choix par défaut est modifié), `question-notification`, `question-entree`, `question-salaire`, `question-ageDebut`, et `vu-encadre-bulletin` (encadré du bulletin visible à l'écran). Jamais la réponse. Un bulletin lu remplit les champs sans déclencher `question-*`.
 - Mentions légales : « questions remplies, jamais vos réponses ».
+
+### 26/12/2026, 9 h 22 – Information manquante au clic sur « Voir mon résultat » (publié, accord du propriétaire)
+- But : savoir quelle information manque quand un visiteur clique alors que le formulaire est incomplet.
+- Compteur ajouté : `manque-<champ>`, envoyé juste après `continuer-bloque-<section>` (inchangé). Seulement l'identifiant du premier champ manquant dans l'ordre de l'écran, jamais sa valeur : surtout `manque-naissance`, `manque-notification`, `manque-entree` (vide ou date incohérente), `manque-salaire`, `manque-ageDebut` ; `manque-questions` = question de la convention sans réponse ; `manque-autre` = élément sans identifiant.
+- Limites : téléphone et tablette droite seulement (bouton absent en grand écran) ; les champs suivants peuvent manquer aussi.
+- Vérifié (Playwright, Pixel 7 simulé, faux GoatCounter) : naissance, entree, salaire, ageDebut dans l'ordre, puis résultat ; aucune valeur envoyée ; 325 tests. Présence en ligne contrôlée à 9 h 22.
+- Ajouté aux consignes du rapport d'audience quotidien.
